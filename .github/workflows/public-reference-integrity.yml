@@ -1,0 +1,116 @@
+name: Public reference simulator integrity
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-reference-integrity.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-reference-integrity
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install public reference dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Run bounded synthetic integrity fixtures
+        env:
+          PYTHONPATH: reference
+          PYTHONHASHSEED: '0'
+        run: |
+          python - <<'PY'
+          import copy, hashlib, json, random
+          from poker_lab.game import HoldemState, GameSpec, Action
+
+          SPEC = GameSpec(stack=400, small_blind=1, big_blind=2)
+          FIXTURES = 32
+          def seed(i, purpose):
+              return int.from_bytes(hashlib.sha256(
+                  f"public-reference-integrity-v1:{purpose}:{i}".encode()).digest()[:4], "big")
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          def alternative(state, shift):
+              actor = state.current_player()
+              data = copy.deepcopy(state.to_dict())
+              hidden = list(range(2*(1-actor), 2*(1-actor)+2)) + list(range(state._dealt, 52))
+              cards = [data["deck"][i] for i in hidden]
+              cards = cards[shift:] + cards[:shift]
+              for i, card in zip(hidden, cards):
+                  data["deck"][i] = card
+              return HoldemState.from_dict(data)
+          def legal_code(state, a):
+              return {"fold":0, "call":1}.get(a.kind) if a.kind != "raise_to" else a.amount + state._street_start[state.current_player()]
+          def fixture(i, audit):
+              s = HoldemState.new(seed(i,"deck"), SPEC)
+              rng = random.Random(seed(i,"script"))
+              trace = []
+              n = 0
+              while not s.is_terminal():
+                  actor = s.current_player()
+                  raw = set(s.raw.legal_actions())
+                  menu = s.action_menu()
+                  valid = [a for a in menu if a is not None]
+                  require(all(legal_code(s,a) in raw for a in valid), "illegal menu")
+                  require(list(s.legal_mask()) == [float(a is not None) for a in menu], "mask mismatch")
+                  if audit:
+                      streets.add(s.street)
+                      counts["states"] += 1
+                      base_view = s.public_view(actor)
+                      base_obs = s.observe(actor)
+                      require(base_view["opponent_cards"] == [], "opponent cards disclosed")
+                      for k in (1, 7):
+                          alt = alternative(s,k)
+                          require(alt.current_player() == actor, "actor mismatch")
+                          require(alt.public_view(actor) == base_view, "public view leaks hidden cards")
+                          require(alt.observe(actor) == base_obs, "observation leaks hidden cards")
+                          require(set(alt.raw.legal_actions()) == raw, "hidden-dependent legality")
+                          counts["hidden_checks"] += 1
+                      clone = s.clone()
+                      before = clone.to_dict()
+                      try:
+                          clone.apply_action(Action("raise_to", SPEC.stack+1))
+                      except ValueError:
+                          require(clone.to_dict() == before, "invalid raise mutated state")
+                      else:
+                          raise RuntimeError("invalid raise accepted")
+                      counts["illegal_rejections"] += 1
+                  chosen = Action("call") if i % 2 == 0 else rng.choice(valid)
+                  require(legal_code(s,chosen) in raw, "script action illegal")
+                  trace.append((actor, chosen.kind, chosen.amount))
+                  s.apply_action(chosen)
+                  n += 1
+                  require(n < 1000, "nonterminating fixture")
+              r = s.returns()
+              require(len(r)==2 and sum(r)==0 and all(abs(x)<=SPEC.stack for x in r), "chip conservation")
+              replay = HoldemState.from_dict(s.to_dict())
+              require(replay.is_terminal() and replay.returns()==r, "terminal replay mismatch")
+              return trace,r
+          counts = dict(states=0, hidden_checks=0, illegal_rejections=0, exact_replays=0, zero_sum=0)
+          streets = set()
+          for i in range(FIXTURES):
+              trace, result = fixture(i, True)
+              other, result2 = fixture(i, False)
+              require(trace==other and result==result2, "deterministic replay mismatch")
+              require(result[0]+result2[1]==0, "viewpoint conservation")
+              counts["exact_replays"] += 1
+              counts["zero_sum"] += 1
+              print("FIXTURE",i,"actions",len(trace),"PASS")
+          require(streets=={0,1,2,3}, "incomplete street coverage")
+          print("PUBLIC_FIXTURE_RESULT "+json.dumps(dict(
+              reference="0b39291ff8e971041594ce351dd21c263c024f50",
+              fixtures=FIXTURES, streets=sorted(streets), **counts,
+              scope="public reference engine; scripted synthetic nonredeemable fixtures",
+              private_data=False, candidate_evaluation=False, training=False),sort_keys=True))
+          PY
