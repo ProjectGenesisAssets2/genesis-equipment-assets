@@ -1,0 +1,149 @@
+name: Public reference history learning control
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-history-learning-control.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-history-learning-control
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install public reference dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Compare reconstruction of recorded public events
+        env:
+          PYTHONPATH: reference
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, pathlib
+          import numpy as np
+          from poker_lab.game import HoldemState, GameSpec, Action
+
+          # A diagnostic classification task, not a player policy:
+          # recover the first recorded public event in a scripted trajectory.
+          # Balanced labels and identical snapshots within each deal group
+          # make 25% the exact snapshot-only ceiling.
+          SPEC=GameSpec(stack=400, small_blind=1, big_blind=2)
+          SPLITS={"train":128,"validation":32,"test":64}
+          WIDTHS=(128,256,512)
+          REPEATS=(43101,43102,43103)
+          SIZES=(4,6,8,10)
+          EPOCHS=16
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          def seed(domain,i):
+              return int.from_bytes(hashlib.sha256(f"public-history-learning-v1:{domain}:{i}".encode()).digest()[:4],"big")
+          def snapshot(v):
+              cards=np.zeros(52,np.float32)
+              for c in v["hole_cards"]+v["board"]:
+                  idx="23456789TJQKA".index(c[0])*4+"cdhs".index(c[1])
+                  cards[idx]=1
+              return np.concatenate([cards,np.array([v["street"]/3,v["pot"]/800,*[x/400 for x in v["stacks"]],v["current_player"]],np.float32)])
+          data={}; all_seeds=set()
+          for split,n in SPLITS.items():
+              xs=[]; hist=[]; ys=[]; groups=[]
+              for i in range(n):
+                  ds=seed(split,i)
+                  require(ds not in all_seeds,"duplicate deal seed")
+                  all_seeds.add(ds)
+                  baseline=None
+                  for y,first in enumerate(SIZES):
+                      s=HoldemState.new(ds,SPEC)
+                      for a in (Action("raise_to",first),Action("raise_to",20),Action("call")):
+                          code=1 if a.kind=="call" else a.amount+s._street_start[s.current_player()]
+                          require(code in s.raw.legal_actions(),"illegal scripted event")
+                          s.apply_action(a)
+                      require(s.street==1,"not flop")
+                      v=s.public_view(s.current_player())
+                      require(not v["opponent_cards"],"hidden card exposure")
+                      a=snapshot(v)
+                      h=float(v["history"][0]["street_total"])/20
+                      require(abs(h-first/20)<1e-8,"history inconsistent")
+                      if baseline is None: baseline=a
+                      else: require(np.array_equal(a,baseline),"snapshot differs")
+                      xs.append(a); hist.append([h]); ys.append(y); groups.append(ds)
+              x=np.asarray(xs,np.float32); y=np.asarray(ys,np.int64)
+              data[split]=(x,np.concatenate([x,np.asarray(hist,np.float32)],axis=1),y,groups)
+          def acc(x,y,params):
+              a=np.maximum(x@params[0]+params[1],0)
+              b=np.maximum(a@params[2]+params[3],0)
+              z=b@params[4]+params[5]
+              return float(np.mean(np.argmax(z,axis=1)==y))
+          def train(mode,w,repeat):
+              trainx=data["train"][mode]; trainy=data["train"][2]
+              valx=data["validation"][mode]; valy=data["validation"][2]
+              testx=data["test"][mode]; testy=data["test"][2]
+              rng=np.random.default_rng(repeat)
+              d=trainx.shape[1]
+              params=[(rng.normal(size=(d,w))*np.sqrt(2/d)).astype(np.float32),np.zeros(w,np.float32),
+                      (rng.normal(size=(w,w))*np.sqrt(2/w)).astype(np.float32),np.zeros(w,np.float32),
+                      (rng.normal(size=(w,4))*np.sqrt(2/w)).astype(np.float32),np.zeros(4,np.float32)]
+              m=[np.zeros_like(p) for p in params]; v=[np.zeros_like(p) for p in params]
+              best=-1.; bestp=None; step=0; chosen=0
+              for ep in range(EPOCHS):
+                  order=rng.permutation(len(trainy))
+                  for batch in np.array_split(order,8):
+                      x=trainx[batch]; y=trainy[batch]
+                      a=np.maximum(x@params[0]+params[1],0)
+                      b=np.maximum(a@params[2]+params[3],0)
+                      z=b@params[4]+params[5]; z-=z.max(axis=1,keepdims=True)
+                      prob=np.exp(z); prob/=prob.sum(axis=1,keepdims=True)
+                      prob[np.arange(len(y)),y]-=1; prob/=len(y)
+                      db=(prob@params[4].T)*(b>0)
+                      da=(db@params[2].T)*(a>0)
+                      grads=[x.T@da,da.sum(0),a.T@db,db.sum(0),b.T@prob,prob.sum(0)]
+                      step+=1
+                      for k,g in enumerate(grads):
+                          require(np.isfinite(g).all(),"nonfinite gradient")
+                          m[k]=.9*m[k]+.1*g; v[k]=.999*v[k]+.001*g*g
+                          params[k]-=.003*(m[k]/(1-.9**step))/(np.sqrt(v[k]/(1-.999**step))+1e-8)
+                  score=acc(valx,valy,params)
+                  if score>best:
+                      best=score; bestp=[p.copy() for p in params]; chosen=ep+1
+              test=acc(testx,testy,bestp)
+              if mode==0: require(abs(test-.25)<1e-12,"snapshot-only ceiling violated")
+              return dict(representation=("snapshot","snapshot_plus_recorded_event")[mode],width=w,seed=repeat,
+                          parameters=sum(p.size for p in bestp),selected_epoch=chosen,
+                          train_accuracy=acc(trainx,trainy,bestp),validation_accuracy=best,test_accuracy=test)
+          rows=[]
+          for mode in (0,1):
+              for w in WIDTHS:
+                  for repeat in REPEATS:
+                      row=train(mode,w,repeat); rows.append(row)
+                      print("CONTROL "+json.dumps(row),flush=True)
+          out=pathlib.Path("learning-evidence");out.mkdir()
+          with (out/"metrics.csv").open("w",newline="") as f:
+              writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+          with (out/"split-seeds.csv").open("w",newline="") as f:
+              writer=csv.writer(f);writer.writerow(["split","deck_seed"])
+              for split,(_,_,_,groups) in data.items():
+                  writer.writerows((split,s) for s in sorted(set(groups)))
+          summary=dict(scope="public scripted event reconstruction only; not gameplay or policy training",reference="0b39291ff8e971041594ce351dd21c263c024f50",groups=SPLITS,unique_seeds=len(all_seeds),trajectories=4*len(all_seeds),epochs=EPOCHS,results=rows,private_data=False,candidate_evaluation=False,limitations="The recorded event contains the target by design; this is a positive control for representation and learning, not strategic competence or evidence of superiority.")
+          (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print("PUBLIC_LEARNING_RESULT "+json.dumps(summary),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-history-learning-control
+          path: learning-evidence/
+          retention-days: 3
+          if-no-files-found: error
