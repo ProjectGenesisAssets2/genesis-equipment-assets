@@ -1,0 +1,115 @@
+name: Public reference history integrity
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-reference-history-integrity.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-reference-history-integrity
+  cancel-in-progress: false
+jobs:
+  history-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned public reference dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Validate public history and replay on real engine trajectories
+        env:
+          PYTHONPATH: reference
+          PYTHONHASHSEED: '0'
+        run: |
+          python - <<'PY'
+          import copy, hashlib, itertools, json, pathlib, csv
+          from poker_lab.game import HoldemState, GameSpec, Action
+
+          SPEC = GameSpec(stack=400, small_blind=1, big_blind=2)
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+          def digest(i):
+              return int.from_bytes(hashlib.sha256(f"public-history-fixture-v1:{i}".encode()).digest()[:4], "big")
+          def legal(s, action):
+              raw=set(s.raw.legal_actions())
+              code={"fold":0,"call":1}.get(action.kind)
+              if code is None:
+                  code=action.amount+s._street_start[s.current_player()]
+              require(code in raw, "illegal scripted action")
+              s.apply_action(action)
+          def canonical(x):
+              return json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False)
+          def hidden_variant(s):
+              actor=s.current_player()
+              data=copy.deepcopy(s.to_dict())
+              idx=list(range(2*(1-actor),2*(1-actor)+2))+list(range(s._dealt,52))
+              vals=[data["deck"][i] for i in idx]
+              for i,v in zip(idx,vals[1:]+vals[:1]):
+                  data["deck"][i]=v
+              return HoldemState.from_dict(data)
+
+          rows=[]
+          counts=dict(groups=0, legal_trajectories=0, snapshot_comparisons=0,
+                      distinct_public_histories=0, replay_checks=0,
+                      hidden_invariance_checks=0, terminal_conservation_checks=0)
+          for i in range(16):
+              views=[]
+              for first in (4,6,8,10):
+                  s=HoldemState.new(digest(i),SPEC)
+                  require(s.current_player()==1, "unexpected starting actor")
+                  for a in (Action("raise_to",first),Action("raise_to",20),Action("call")):
+                      legal(s,a)
+                  require(s.street==1 and not s.is_terminal(), "expected flop fixture")
+                  actor=s.current_player()
+                  view=s.public_view(actor)
+                  require(not view["opponent_cards"], "opponent card exposure")
+                  require("history" in view, "public history missing")
+                  history=canonical(view["history"])
+                  snapshot=canonical({k:v for k,v in view.items() if k!="history"})
+                  replay=HoldemState.from_dict(s.to_dict())
+                  require(replay.public_view(actor)==view, "replay differs")
+                  counts["replay_checks"]+=1
+                  alt=hidden_variant(s)
+                  require(alt.public_view(actor)==view, "hidden permutation changed public observation")
+                  require(set(alt.raw.legal_actions())==set(s.raw.legal_actions()), "hidden permutation changed legality")
+                  counts["hidden_invariance_checks"]+=1
+                  views.append((first,snapshot,history))
+                  counts["legal_trajectories"]+=1
+                  while not s.is_terminal():
+                      legal(s,Action("call"))
+                  r=s.returns()
+                  require(sum(r)==0 and all(abs(v)<=SPEC.stack for v in r), "terminal conservation")
+                  counts["terminal_conservation_checks"]+=1
+              for (a,sa,ha),(b,sb,hb) in itertools.combinations(views,2):
+                  require(sa==sb,"current public snapshots differ")
+                  require(ha!=hb,"distinct public histories collapsed")
+                  counts["snapshot_comparisons"]+=1
+                  counts["distinct_public_histories"]+=1
+                  rows.append(dict(group=i,first_a=a,first_b=b,same_snapshot=True,distinct_history=True))
+              counts["groups"]+=1
+          out=pathlib.Path("history-evidence")
+          out.mkdir()
+          with (out/"comparisons.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]))
+              w.writeheader()
+              w.writerows(rows)
+          report=dict(reference="0b39291ff8e971041594ce351dd21c263c024f50",scope="public reference engine; scripted synthetic nonredeemable fixtures only",**counts,training=False,private_data=False,candidate_evaluation=False)
+          (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("PUBLIC_HISTORY_RESULT "+json.dumps(report,sort_keys=True))
+          PY
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-history-integrity-evidence
+          path: history-evidence/
+          retention-days: 3
+          if-no-files-found: error
