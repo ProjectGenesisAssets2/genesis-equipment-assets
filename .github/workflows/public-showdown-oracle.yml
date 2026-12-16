@@ -1,0 +1,142 @@
+name: Public independent showdown and accounting oracle
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-showdown-oracle.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-showdown-oracle
+  cancel-in-progress: false
+jobs:
+  oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned public dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Cross-check terminal outcomes with independent five-card oracle
+        env:
+          PYTHONPATH: reference
+          PYTHONHASHSEED: '0'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python - <<'PY'
+          import csv, hashlib, itertools, json, pathlib, random
+          from collections import Counter
+          from poker_lab.game import HoldemState, GameSpec, Action
+          SPEC=GameSpec(stack=400, small_blind=1, big_blind=2)
+          PIN="0b39291ff8e971041594ce351dd21c263c024f50"
+          N=2048
+          def require(ok,msg):
+              if not ok: raise AssertionError(msg)
+          def seed(i):
+              return int.from_bytes(hashlib.sha256(f"public-independent-showdown-v1:{i}".encode()).digest()[:4],"big")
+          def rank5(cards):
+              ranks=[c//4+2 for c in cards]
+              counts=Counter(ranks)
+              groups=sorted(((n,r) for r,n in counts.items()),reverse=True)
+              desc=sorted(ranks,reverse=True)
+              u=set(ranks)
+              straight=next((h for h in range(14,5-1,-1) if ({14,2,3,4,5} if h==5 else set(range(h-4,h+1))) <= u),0)
+              flush=len({c%4 for c in cards})==1
+              if flush and straight: return (8,straight)
+              if groups[0][0]==4: return (7,groups[0][1],groups[1][1])
+              if groups[0][0]==3 and groups[1][0]==2: return (6,groups[0][1],groups[1][1])
+              if flush: return (5,*desc)
+              if straight: return (4,straight)
+              if groups[0][0]==3: return (3,groups[0][1],*sorted((r for r,n in counts.items() if n==1),reverse=True))
+              pairs=sorted((r for r,n in counts.items() if n==2),reverse=True)
+              if len(pairs)==2: return (2,*pairs,next(r for r,n in counts.items() if n==1))
+              if pairs: return (1,pairs[0],*sorted((r for r,n in counts.items() if n==1),reverse=True))
+              return (0,*desc)
+          def rank7(cards):
+              require(len(cards)==7 and len(set(cards))==7,"invalid seven-card input")
+              return max(rank5(c) for c in itertools.combinations(cards,5))
+          def card(s):
+              return 4*"23456789TJQKA".index(s[0])+"cdhs".index(s[1])
+          def deck_for(text):
+              prefix=[card(s) for s in text.split()]
+              require(len(prefix)==9 and len(set(prefix))==9,"invalid fixture")
+              return prefix+[c for c in range(52) if c not in prefix]
+          # Independent expected ranks / comparison for classic boundary cases.
+          crafted=[
+              ("2c 3d 4h 5s Tc Jc Qc Kc Ac",0,(8,8)),
+              ("Ah 2d Kh Kd 3c 4d 5h 9s Jc",1,(4,1)),
+              ("Ac Ad Kc Kd As Ks 2h 3s 4c",1,(3,3)),
+              ("Ac Ad Kc Kd Ah As Kh 2s 3c",1,(7,3)),
+              ("Ah 2h Kc Kd 3h 5h 8h 9s Jc",1,(5,1)),
+              ("Ac 2d Kc Qd 3s 4h 5c 6d 9s",1,(4,0)),
+              ("2c 3d 4h 5s Ac Ad Ah As Kc",0,(7,7)),
+              ("Ac Kc Ad Kd 2s 4h 7c 9d Js",0,(0,0)),
+              ("Ac Ad Kc Kd Ah Kh 2h 2s 3c",1,(6,6)),
+              ("Ac Kd Ah Qd 2c 4h 7s 9c Js",1,(0,0)),
+          ]
+          out=pathlib.Path("oracle-evidence");out.mkdir()
+          rows=[];categories=Counter();failures=[]
+          def check(i,deck,mode,expected=None):
+              s=HoldemState.new(seed(i),SPEC,deck=deck)
+              expected_ranks=[rank7(deck[p*2:p*2+2]+deck[4:9]) for p in (0,1)]
+              a,b=expected_ranks
+              winner=int(a>b)-int(a<b)
+              if expected is not None:
+                  require((winner,(a[0],b[0]))==expected,f"oracle crafted control {i}: {winner}, {a}, {b}")
+              if mode=="all_in":
+                  actor=s.current_player()
+                  s.apply_action(Action("raise_to",SPEC.stack-s._street_start[actor]))
+              elif mode=="fold":
+                  actor=s.current_player()
+                  require(s._legal()[0],"initial fold unavailable")
+                  s.apply_action(Action("fold"))
+              steps=0
+              while not s.is_terminal():
+                  require(s._legal()[1],"call missing")
+                  s.apply_action(Action("call"));steps+=1
+                  require(steps<16,"nonterminating check/call fixture")
+              r=s.returns()
+              require(sum(r)==0 and all(abs(x)<=SPEC.stack for x in r),"chip conservation")
+              replay=HoldemState.from_dict(s.to_dict())
+              require(replay.is_terminal() and replay.returns()==r,"replay mismatch")
+              if mode=="fold":
+                  expected_return=[0,0]
+                  loss=SPEC.small_blind if actor==1 else SPEC.big_blind
+                  expected_return[actor]=-loss;expected_return[1-actor]=loss
+              else:
+                  stake=SPEC.stack if mode=="all_in" else SPEC.big_blind
+                  expected_return=[winner*stake,-winner*stake]
+                  for x in expected_ranks: categories[str(x[0])]+=1
+              good=list(r)==expected_return
+              row=dict(fixture=i,mode=mode,category0=a[0],category1=b[0],oracle_winner=winner,expected0=expected_return[0],actual0=r[0],passed=good)
+              rows.append(row)
+              if not good: failures.append(row)
+          for i,(txt,w,cats) in enumerate(crafted):
+              for mode in ("check_call","all_in"): check(i,deck_for(txt),mode,(w,cats))
+          for i in range(N):
+              d=list(range(52));random.Random(seed(100+i)).shuffle(d)
+              for mode in ("check_call","all_in","fold"): check(100+i,d,mode)
+          with (out/"fixtures.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(scope="public scripted fictional-token terminal rule verification; no agents or training",reference=PIN,
+              random_deals=N,crafted_deals=len(crafted),fixtures=len(rows),failed=len(failures),passed=len(rows)-len(failures),
+              categories=dict(categories),private_data=False,candidate_evaluation=False,training=False,failures=failures[:20])
+          (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("PUBLIC_SHOWDOWN_ORACLE "+json.dumps(report,sort_keys=True))
+          require(not failures,"terminal oracle disagreement")
+          PY
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-showdown-oracle-evidence
+          path: oracle-evidence/
+          retention-days: 3
+          if-no-files-found: warn
