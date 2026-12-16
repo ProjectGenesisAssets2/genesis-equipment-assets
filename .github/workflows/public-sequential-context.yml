@@ -1,0 +1,152 @@
+name: Public sequential context generalization
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-sequential-context.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-sequential-context
+  cancel-in-progress: false
+jobs:
+  context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: reference
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Compare public context representations on disjoint synthetic sessions
+        run: |
+          python - <<'PY'
+          import csv, copy, hashlib, json, math, pathlib
+          import numpy as np
+          import torch
+          from torch import nn
+          from poker_lab.game import HoldemState, GameSpec, Action
+          SPEC=GameSpec(stack=400,small_blind=1,big_blind=2)
+          OUT=pathlib.Path("context-evidence");OUT.mkdir()
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          # Fixed labeled generators, not trained agents. All choices are sampled from legal actions.
+          PROFILES=np.array([[.18,.76,.06],[.12,.35,.53],[.50,.36,.14]])
+          SPLITS={"train":1000,"validation":200,"test":400}
+          KINDS=("fold","call","raise_to")
+          def seed(domain,i,j=0):
+              return int.from_bytes(hashlib.sha256(f"public-context-v1:{domain}:{i}:{j}".encode()).digest()[:4],"big")
+          def menu(s):
+              return [a for a in s.action_menu() if a is not None]
+          def pick(s,rng,weights):
+              actions=menu(s)
+              groups={k:[a for a in actions if a.kind==k] for k in KINDS}
+              p=np.asarray(weights,dtype=float)*np.array([bool(groups[k]) for k in KINDS])
+              p/=p.sum()
+              k=int(rng.choice(3,p=p))
+              return groups[KINDS[k]][int(rng.integers(len(groups[KINDS[k]])))],k
+          def snapshot(s):
+              view=s.public_view(s.current_player())
+              assert not view["opponent_cards"]
+              actor=view["current_player"];t=view["contributions"]
+              street=view["street"]
+              legal=[int(any(a["kind"]==k for a in view["legal_actions"])) for k in KINDS]
+              return np.asarray([float(street==j) for j in range(4)]+[t[actor]/400,t[1-actor]/400,
+                  view["pot"]/800]+legal,np.float32),np.asarray(legal,dtype=bool)
+          def history(events):
+              h=np.zeros((4,3),np.float32)
+              for street,k in events: h[street,k]+=1
+              return np.concatenate([h.ravel()/max(1,len(events)),np.array([min(len(events),64)/64],np.float32)])
+          data={};metadata=[];seen=set()
+          for domain,count in SPLITS.items():
+              rows=[]
+              for i in range(count):
+                  sid=seed(domain+"-session",i);assert sid not in seen;seen.add(sid)
+                  rng=np.random.default_rng(sid);profile=i%3;events=[]
+                  for hand in range(3):
+                      ds=seed(domain+"-deck",i,hand);assert ds not in seen;seen.add(ds)
+                      s=HoldemState.new(ds,SPEC);steps=0
+                      while not s.is_terminal():
+                          actor=s.current_player();street=s.street
+                          if actor==1:
+                              x,mask=snapshot(s);h=history(events)
+                              # Features are captured before sampling the action/label.
+                              a,y=pick(s,rng,PROFILES[profile]);assert mask[y]
+                              rows.append((x,h,mask,y))
+                              metadata.append(dict(split=domain,session=sid,hand=hand,deck_seed=ds,step=steps,
+                                  street=street,prior_events=len(events),profile=profile,target=y))
+                              events.append((street,y))
+                          else:
+                              a,_=pick(s,rng,[.12,.66,.22])
+                          s.apply_action(a);steps+=1;assert steps<1000
+                      assert sum(s.returns())==0
+              x,h,m,y=zip(*rows)
+              data[domain]=(torch.tensor(np.stack(x)),torch.tensor(np.stack(h)),torch.tensor(np.stack(m)),torch.tensor(y))
+          def design(d,context):
+              x,h,m,y=d
+              return torch.cat([x,h],1) if context else x,m,y
+          def metrics(logits,y):
+              p=logits.softmax(-1)
+              return dict(n=len(y),accuracy=float((p.argmax(-1)==y).float().mean()),
+                  logloss=float(nn.functional.cross_entropy(logits,y)),
+                  brier=float(((p-nn.functional.one_hot(y,3))**2).sum(-1).mean()))
+          def assess(model,d,context):
+              x,m,y=design(d,context)
+              with torch.no_grad():
+                  return metrics(model(x).masked_fill(~m,-1e9),y)
+          results=[]
+          for context in (False,True):
+              for width in (128,256,512):
+                  for rngseed in (44001,44002):
+                      torch.manual_seed(rngseed)
+                      x,m,y=design(data["train"],context)
+                      net=nn.Sequential(nn.Linear(x.shape[1],width),nn.GELU(),nn.Linear(width,width),nn.GELU(),nn.Linear(width,3))
+                      opt=torch.optim.AdamW(net.parameters(),lr=1e-3,weight_decay=1e-4)
+                      best=None
+                      for epoch in range(1,17):
+                          net.train()
+                          for ids in torch.randperm(len(y)).split(256):
+                              obj=nn.functional.cross_entropy(net(x[ids]).masked_fill(~m[ids],-1e9),y[ids])
+                              opt.zero_grad();obj.backward();opt.step()
+                          net.eval();v=assess(net,data["validation"],context)
+                          if best is None or v["logloss"]<best[0]:
+                              best=(v["logloss"],epoch,copy.deepcopy(net.state_dict()))
+                      net.load_state_dict(best[2]);net.eval()
+                      r=dict(context=context,width=width,seed=rngseed,selected_epoch=best[1],
+                             train=assess(net,data["train"],context),validation=assess(net,data["validation"],context),
+                             test=assess(net,data["test"],context))
+                      results.append(r);print("PUBLIC_CONTEXT_CONTROL "+json.dumps(r),flush=True)
+          # Selection by validation only; test is descriptive, never used to tune.
+          selected={str(c):min((r for r in results if r["context"]==c),key=lambda r:r["validation"]["logloss"]) for c in (False,True)}
+          with (OUT/"samples.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(metadata[0]));w.writeheader();w.writerows(metadata)
+          report=dict(scope="public synthetic scripted event prediction only; no candidate playing policy or real money",
+              sessions=SPLITS,hands=3*sum(SPLITS.values()),decisions={k:len(v[3]) for k,v in data.items()},
+              unique_session_and_deck_seeds=len(seen),results=results,validation_selected=selected,
+              private_data=False,p02_used=False,candidate_evaluation=False,model_export=False,
+              limitations=["Profiles are fixed synthetic generators, not P02 or real players.",
+              "Predicts next scripted event from past public events only. No game-playing policy or return optimization.",
+              "Test groups are disjoint from training/validation; comparison is a research control, not final P02 holdout."])
+          (OUT/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("PUBLIC_CONTEXT_RESULT "+json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-sequential-context-evidence
+          path: context-evidence/
+          retention-days: 3
+          if-no-files-found: warn
