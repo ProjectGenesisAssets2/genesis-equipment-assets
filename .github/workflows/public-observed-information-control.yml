@@ -1,0 +1,151 @@
+name: Public observed information prediction control
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-observed-information-control.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-observed-information-control
+  cancel-in-progress: false
+jobs:
+  observed-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Evaluate outcome prediction from observed information only
+        env:
+          PYTHONPATH: reference
+        run: |
+          python - <<'PY'
+          import csv, copy, hashlib, json, pathlib
+          import numpy as np
+          from poker_lab.game import HoldemState, GameSpec, Action
+          # Nonredeemable scripted check/call fixtures. No agent decisions,
+          # strategy optimization, opponent targeting or private model data.
+          SPEC=GameSpec(stack=400,small_blind=1,big_blind=2)
+          SPLITS={"train":3000,"validation":600,"test":1000}
+          WIDTHS=(128,256,512)
+          REPEATS=(43201,43202)
+          EPOCHS=16
+          def require(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          def seed(domain,i):
+              return int.from_bytes(hashlib.sha256(f"public-observed-control-v1:{domain}:{i}".encode()).digest()[:4],"big")
+          def cards_onehot(cards):
+              a=np.zeros(52,np.float32)
+              for c in cards:
+                  idx="23456789TJQKA".index(c[0])*4+"cdhs".index(c[1])
+                  a[idx]=1
+              return a
+          def observe(s):
+              actor=s.current_player()
+              v=s.public_view(actor)
+              require(not v["opponent_cards"],"hidden exposure")
+              st=int(v["street"])
+              return np.concatenate([cards_onehot(v["hole_cards"]),cards_onehot(v["board"]),np.eye(4,dtype=np.float32)[st],np.asarray([actor,v["pot"]/800,*[z/400 for z in v["stacks"]]],np.float32)])
+          def permute(s):
+              actor=s.current_player()
+              d=copy.deepcopy(s.to_dict())
+              idx=list(range(2*(1-actor),2*(1-actor)+2))+list(range(s._dealt,52))
+              vals=[d["deck"][i] for i in idx]
+              for i,v in zip(idx,vals[1:]+vals[:1]):d["deck"][i]=v
+              return HoldemState.from_dict(d)
+          data={}; all_seeds=set(); audits=0
+          for split,n in SPLITS.items():
+              xs=[];ys=[];streets=[];groups=[]
+              for i in range(n):
+                  ds=seed(split,i)
+                  require(ds not in all_seeds,"duplicate seed")
+                  all_seeds.add(ds)
+                  s=HoldemState.new(ds,SPEC)
+                  seen={}
+                  while not s.is_terminal():
+                      st=s.street
+                      if st not in seen:
+                          actor=s.current_player(); x=observe(s)
+                          seen[st]=(actor,x)
+                          if i<16:
+                              alt=permute(s)
+                              require(np.array_equal(observe(alt),x),"hidden invariance failed")
+                              audits+=1
+                      require(1 in s.raw.legal_actions(),"check/call illegal")
+                      s.apply_action(Action("call"))
+                  require(set(seen)==set(range(4)),"missing street")
+                  r=s.returns()
+                  require(sum(r)==0,"conservation failed")
+                  for st,(actor,x) in seen.items():
+                      xs.append(x);ys.append(int(np.sign(r[actor]))+1);streets.append(st);groups.append(ds)
+              data[split]=(np.asarray(xs,np.float32),np.asarray(ys,np.int64),np.asarray(streets,np.int64),groups)
+          def predict(x,p):
+              a=np.maximum(x@p[0]+p[1],0)
+              b=np.maximum(a@p[2]+p[3],0)
+              z=b@p[4]+p[5];z-=z.max(axis=1,keepdims=True)
+              q=np.exp(z);return q/q.sum(axis=1,keepdims=True)
+          def metrics(q,y,st):
+              def calc(mask):
+                  p=q[mask];a=y[mask];pred=p.argmax(1)
+                  return dict(n=int(mask.sum()),accuracy=float(np.mean(pred==a)),logloss=float(-np.log(np.maximum(p[np.arange(len(a)),a],1e-12)).mean()),brier=float(np.square(p-np.eye(3)[a]).sum(1).mean()),counts=np.bincount(a,minlength=3).tolist())
+              return dict(overall=calc(np.ones(len(y),bool)),by_street={str(k):calc(st==k) for k in range(4)})
+          x,y,st,_=data["train"];vx,vy,vs,_=data["validation"];tx,ty,ts,_=data["test"]
+          prior=np.asarray([(np.bincount(y[st==i],minlength=3)+1)/(int((st==i).sum())+3) for i in range(4)])
+          baseline=metrics(prior[ts],ty,ts)
+          def train(w,repeat):
+              rng=np.random.default_rng(repeat);d=x.shape[1]
+              p=[(rng.normal(size=(d,w))*np.sqrt(2/d)).astype(np.float32),np.zeros(w,np.float32),(rng.normal(size=(w,w))*np.sqrt(2/w)).astype(np.float32),np.zeros(w,np.float32),(rng.normal(size=(w,3))*np.sqrt(2/w)).astype(np.float32),np.zeros(3,np.float32)]
+              m=[np.zeros_like(a) for a in p];v=[np.zeros_like(a) for a in p]
+              best=float("inf");bestp=None;step=0;chosen=0
+              for ep in range(EPOCHS):
+                  for ids in np.array_split(rng.permutation(len(y)),int(np.ceil(len(y)/128))):
+                      a=np.maximum(x[ids]@p[0]+p[1],0);b=np.maximum(a@p[2]+p[3],0)
+                      z=b@p[4]+p[5];z-=z.max(1,keepdims=True);q=np.exp(z);q/=q.sum(1,keepdims=True)
+                      q[np.arange(len(ids)),y[ids]]-=1;q/=len(ids)
+                      db=(q@p[4].T)*(b>0);da=(db@p[2].T)*(a>0)
+                      gs=[x[ids].T@da,da.sum(0),a.T@db,db.sum(0),b.T@q,q.sum(0)]
+                      step+=1
+                      for k,g in enumerate(gs):
+                          require(np.isfinite(g).all(),"nonfinite gradient")
+                          m[k]=.9*m[k]+.1*g;v[k]=.999*v[k]+.001*g*g
+                          p[k]-=.001*(m[k]/(1-.9**step))/(np.sqrt(v[k]/(1-.999**step))+1e-8)
+                  val=metrics(predict(vx,p),vy,vs)["overall"]["logloss"]
+                  if val<best:best=val;bestp=[a.copy() for a in p];chosen=ep+1
+              return dict(width=w,seed=repeat,parameters=sum(a.size for a in bestp),epoch=chosen,validation_logloss=best,train=metrics(predict(x,bestp),y,st),test=metrics(predict(tx,bestp),ty,ts))
+          results=[]
+          for w in WIDTHS:
+              for repeat in REPEATS:
+                  r=train(w,repeat);results.append(r)
+                  print("OBSERVED_CONTROL "+json.dumps(r),flush=True)
+          report=dict(scope="public observed-information-only terminal outcome prediction; scripted nonredeemable check/call trajectories; no policy training or candidate evaluation",reference="0b39291ff8e971041594ce351dd21c263c024f50",split_deals=SPLITS,unique_deals=len(all_seeds),observations=4*len(all_seeds),hidden_invariance_checks=audits,baseline=baseline,results=results,private_data=False,candidate_evaluation=False,limitations=["Outcome labels computed only at terminal, never included in features.","All trajectories scripted to showdown; no tactical decisions, P02 games or claims of playing skill.","Development comparison, not a final candidate holdout."])
+          out=pathlib.Path("observed-evidence");out.mkdir()
+          (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          with (out/"split-seeds.csv").open("w",newline="") as f:
+              w=csv.writer(f);w.writerow(["split","seed"])
+              for k,(_,_,_,g) in data.items():w.writerows((k,i) for i in sorted(set(g)))
+          with (out/"metrics.csv").open("w",newline="") as f:
+              w=csv.writer(f);w.writerow(["width","seed","street","n","accuracy","logloss","brier"])
+              for r in results:
+                  for st,z in r["test"]["by_street"].items():w.writerow([r["width"],r["seed"],st,z["n"],z["accuracy"],z["logloss"],z["brier"]])
+          print("PUBLIC_OBSERVED_RESULT "+json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-observed-information-evidence
+          path: observed-evidence/
+          retention-days: 3
+          if-no-files-found: error
