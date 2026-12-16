@@ -1,0 +1,11 @@
+{
+  "scope": "Public academic offline reference; nonredeemable fictional tokens; no live deployment",
+  "source_commit": "94920061e669c5e4399e08d69ebc21d87e184a31",
+  "git_blob_sha1": {
+    "dolly-v04.cjs": "c27f8fe00e14412a4d281853e2a78bf8fd0b65f8",
+    "dolly-v05-practice.cjs": "8a1bd3feb3c741bf448b929501a60ffbb81dbc0c",
+    "modular-m02-m03-m05-m06.cjs": "da3d9db58c7d0107d532896f69d7036295aeb1e6",
+    "modular-m10-m11.cjs": "9450eac107a57531f832cda5b86c1f83471bc35b"
+  },
+  "publication": "Only these four frozen source files are included. No private history, models, user data or credentials."
+}
