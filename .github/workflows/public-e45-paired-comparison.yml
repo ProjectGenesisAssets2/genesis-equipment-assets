@@ -1,0 +1,237 @@
+name: Public E45 fictional-token paired policy comparison
+on:
+  push:
+    branches: [research-public-simulator-integrity]
+    paths: ['.github/workflows/public-e45-paired-comparison.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-e45-paired-comparison
+  cancel-in-progress: false
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        context: [0, 1]
+        replica: [0, 1]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: reference
+      CONTEXT: ${{ matrix.context }}
+      REPLICA: ${{ matrix.replica }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned public dependencies
+        run: |
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Compare frozen public research policies with fictitious tokens
+        run: |
+          python - <<'PY'
+          import copy, csv, hashlib, json, math, os, pathlib
+          import numpy as np
+          import torch
+          from torch import nn
+          from poker_lab.game import HoldemState, GameSpec
+          C=bool(int(os.environ["CONTEXT"])); REP=int(os.environ["REPLICA"])
+          SPEC=GameSpec(stack=400,small_blind=1,big_blind=2)
+          OUT=pathlib.Path("e45-evidence");OUT.mkdir()
+          KINDS=("fold","call","raise_to")
+          PROFILES=np.array([[.18,.76,.06],[.12,.35,.53],[.50,.36,.14]])
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.manual_seed(45000+REP)
+          def seed(domain,i,j=0):
+              return int.from_bytes(hashlib.sha256(f"public-e45-v1:{domain}:{i}:{j}".encode()).digest()[:8],"big")
+          def require(ok,msg):
+              if not ok: raise AssertionError(msg)
+          def csvsave(name,rows):
+              with (OUT/name).open("w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          def groups(s):
+              return [[i for i,a in enumerate(s.action_menu()) if a is not None and a.kind==k] for k in KINDS]
+          def scripted(s,rng,weights):
+              g=groups(s);p=np.asarray(weights,dtype=float)*np.array([bool(a) for a in g])
+              p/=p.sum();k=int(rng.choice(3,p=p))
+              return int(rng.choice(g[k])),k
+          def snap(s):
+              a=s.current_player();t=s._contributions;g=groups(s)
+              mask=np.array([bool(x) for x in g])
+              return np.asarray([float(s.street==j) for j in range(4)]+[t[a]/400,t[1-a]/400,sum(t)/800]+mask.tolist(),np.float32),mask
+          def hist(events):
+              h=np.zeros((4,3),np.float32)
+              for street,k in events: h[street,k]+=1
+              return np.r_[h.ravel()/max(1,len(events)),np.float32(min(len(events),64)/64)].astype(np.float32)
+          def aux_x(s,events):
+              x,m=snap(s)
+              return np.r_[x,hist(events) if C else np.zeros(13,np.float32)].astype(np.float32),m
+          def digest(m):
+              h=hashlib.sha256()
+              for k,v in m.state_dict().items():
+                  h.update(k.encode());h.update(v.detach().cpu().numpy().tobytes())
+              return h.hexdigest()
+          def train_aux():
+              rows=[]
+              for i in range(1000):
+                  profile=i%3;rg=np.random.default_rng(seed("aux-session",i));events=[]
+                  for j in range(3):
+                      s=HoldemState.new(seed("aux-deck",i,j),SPEC)
+                      while not s.is_terminal():
+                          if s.current_player()==1:
+                              x,m=aux_x(s,events);slot,k=scripted(s,rg,PROFILES[profile])
+                              require(m[k],"aux illegal label")
+                              rows.append((x,m,k));events.append((s.street,k))
+                          else:slot,_=scripted(s,rg,[.12,.66,.22])
+                          s.apply_slot(slot)
+              x,m,y=zip(*rows);x=torch.tensor(np.stack(x));m=torch.tensor(np.stack(m));y=torch.tensor(y)
+              net=nn.Sequential(nn.Linear(23,512),nn.GELU(),nn.Linear(512,512),nn.GELU(),nn.Linear(512,3))
+              opt=torch.optim.AdamW(net.parameters(),lr=1e-3)
+              for epoch in range(16):
+                  for ids in torch.randperm(len(y)).split(256):
+                      loss=nn.functional.cross_entropy(net(x[ids]).masked_fill(~m[ids],-1e9),y[ids])
+                      opt.zero_grad();loss.backward();opt.step()
+              net.eval()
+              for p in net.parameters():p.requires_grad_(False)
+              return net,len(y)
+          aux,aux_n=train_aux()
+          aux_hash=digest(aux)
+          def prediction(s,events):
+              x,m=aux_x(s,events)
+              with torch.no_grad():
+                  return aux(torch.tensor(x)[None]).masked_fill(~torch.tensor(m)[None],-1e9).softmax(-1)[0].numpy()
+          def features(s,events,last):
+              # Native observation contains own cards, public board, scalars and legal mask only.
+              o=s.observe()
+              cards=np.zeros((7,53),np.float32)
+              for i,c in enumerate(o.cards):cards[i,int(c)]=1
+              h=hist(events) if C else np.zeros(13,np.float32)
+              return np.concatenate([cards.ravel(),np.asarray(o.scalars,np.float32),np.asarray(o.legal_mask,np.float32),
+                                     h,np.asarray(last,np.float32)]).astype(np.float32)
+          dim=len(features(HoldemState.new(0,SPEC),[],np.zeros(3)))
+          class Policy(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.body=nn.Sequential(nn.Linear(dim,512),nn.LayerNorm(512),nn.GELU(),
+                                          nn.Linear(512,512),nn.LayerNorm(512),nn.GELU())
+                  self.policy=nn.Linear(512,5);self.value=nn.Linear(512,1)
+              def forward(self,x,m):
+                  z=self.body(x);return self.policy(z).masked_fill(~m,-1e9),self.value(z).squeeze(-1)
+          torch.manual_seed(45100+REP)
+          model=Policy();opt=torch.optim.AdamW(model.parameters(),lr=3e-4,weight_decay=1e-4)
+          def play(ds,seat,profile,agent_seed,opp_seed,events,last,train=False):
+              s=HoldemState.new(ds,SPEC);ag=np.random.default_rng(agent_seed);og=np.random.default_rng(opp_seed)
+              trajectory=[];n=0;trace=[]
+              while not s.is_terminal():
+                  actor=s.current_player()
+                  if actor==seat:
+                      x=features(s,events,last);m=s.legal_mask().astype(bool)
+                      with torch.no_grad():
+                          logits,_=model(torch.tensor(x)[None],torch.tensor(m)[None])
+                          p=logits.softmax(-1)[0].numpy().astype(np.float64);p/=p.sum()
+                      slot=int(ag.choice(5,p=p));require(m[slot],"policy chose illegal slot")
+                      if train:trajectory.append((x,m,slot))
+                  else:
+                      last=prediction(s,events)
+                      slot,k=scripted(s,og,PROFILES[profile]);events.append((s.street,k))
+                  trace.append((actor,slot));s.apply_slot(slot);n+=1;require(n<1000,"nontermination")
+              ret=s.returns();require(sum(ret)==0 and abs(ret[seat])<=400,"conservation")
+              return ret[seat]/2,trajectory,last,n,trace
+          # Hidden-card invariance on independently permuted unseen deck cards, real engine.
+          checks=0
+          for i in range(32):
+              s=HoldemState.new(seed("audit-deck",i),SPEC)
+              while not s.is_terminal():
+                  actor=s.current_player();data=copy.deepcopy(s.to_dict())
+                  hidden=list(range(2*(1-actor),2*(1-actor)+2))+list(range(s._dealt,52))
+                  vals=[data["deck"][p] for p in hidden]
+                  for idx,v in zip(hidden,vals[1:]+vals[:1]):data["deck"][idx]=v
+                  alt=HoldemState.from_dict(data)
+                  require(np.array_equal(features(s,[],np.zeros(3)),features(alt,[],np.zeros(3))),"hidden observation changed")
+                  require(np.array_equal(s.legal_mask(),alt.legal_mask()),"hidden legality changed")
+                  require(np.array_equal(prediction(s,[]),prediction(alt,[])),"hidden predictor changed")
+                  checks+=1;s.apply_slot(1)
+          # Exact paired mirror using fixed public scripted rules and physical-seat streams.
+          def mirror(ds,i):
+              s=HoldemState.new(ds,SPEC);rs=[np.random.default_rng(seed("mirror-agent",i,j)) for j in (0,1)]
+              trace=[]
+              while not s.is_terminal():
+                  a=s.current_player();slot,_=scripted(s,rs[a],PROFILES[1]);trace.append((a,slot));s.apply_slot(slot)
+              return s.returns(),trace
+          for i in range(128):
+              ds=seed("mirror-deck",i);r1,t1=mirror(ds,i);r2,t2=mirror(ds,i)
+              require(t1==t2 and r1[0]+r2[1]==0,"mirror mismatch")
+          # Fixed training budget and frozen final checkpoint. No holdout-based tuning.
+          samples=[];train_rows=[];trained=0
+          def update():
+              if not samples:return
+              x,m,a,r=zip(*samples);x=torch.tensor(np.stack(x));m=torch.tensor(np.stack(m));a=torch.tensor(a);r=torch.tensor(r,dtype=torch.float32)
+              logits,val=model(x,m);lp=logits.log_softmax(-1);chosen=lp.gather(1,a[:,None]).squeeze(1)
+              advantage=(r-val.detach())
+              entropy=-(lp.softmax(-1)*lp).sum(-1).mean()
+              loss=-(chosen*advantage).mean()+.5*nn.functional.mse_loss(val,r)-.01*entropy
+              require(torch.isfinite(loss).item(),"nonfinite objective")
+              opt.zero_grad();loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),1.0);opt.step()
+              samples.clear()
+          for i in range(1800):
+              profile=i%3;events=[];last=np.zeros(3,np.float32);seat=(i+REP)%2
+              for j in range(3):
+                  net,traj,last,n,_=play(seed("train-deck",i,j),seat,profile,seed("train-agent",i,j),seed("train-rival",i,j),events,last,True)
+                  for x,m,a in traj:samples.append((x,m,a,net/200))
+                  trained+=1;train_rows.append(dict(session=i,hand=j,seat=seat,profile=profile,net_bb=net,actions=n))
+                  if len(samples)>=256:update()
+              if (i+1)%300==0:print("E45_TRAIN "+json.dumps(dict(context=C,replica=REP,sessions=i+1,hands=trained,mean_bb=float(np.mean([r["net_bb"] for r in train_rows[-900:]])))),flush=True)
+          update();model.eval()
+          ck_hash=digest(model);require(aux_hash==digest(aux),"aux changed")
+          torch.save(dict(scope="offline synthetic public research checkpoint, no deployment",context=C,replica=REP,
+                          policy=model.state_dict(),auxiliary=aux.state_dict(),policy_hash=ck_hash,aux_hash=aux_hash),OUT/"research-checkpoint.pt")
+          # Held-out sessions: same 3 deals and rival profile for both physical seat assignments.
+          # Independent sessions are the statistical unit because within-session history persists.
+          rows=[];session_margins=[];session_net=[]
+          for i in range(1000):
+              profile=i%3;ev=[[],[]];last=[np.zeros(3,np.float32),np.zeros(3,np.float32)];rs=[]
+              for j in range(3):
+                  ds=seed("test-deck",i,j)
+                  for seat in (0,1):
+                      net,_,last[seat],n,_=play(ds,seat,profile,seed("test-actor",i,2*j+seat),seed("test-rival",i,2*j+1-seat),ev[seat],last[seat])
+                      rows.append(dict(session=i,hand=j,deck_seed=ds,seat=seat,profile=profile,net_bb=net,actions=n))
+                      rs.append(net)
+              session_net.append(np.mean(rs))
+              session_margins.append(np.mean([max(0,r)-1.3*max(0,-r) for r in rs]))
+              if (i+1)%250==0:print("E45_TEST "+json.dumps(dict(context=C,replica=REP,sessions=i+1,hands=len(rows),net_bb=sum(r["net_bb"] for r in rows))),flush=True)
+          require(ck_hash==digest(model) and aux_hash==digest(aux),"frozen checkpoint changed")
+          require(len(rows)==6000 and len({r["deck_seed"] for r in rows})==3000,"paired schedule")
+          def ci(a):
+              a=np.asarray(a,dtype=float)*100;mu=float(a.mean());se=float(a.std(ddof=1)/math.sqrt(len(a)))
+              return [mu-1.96*se,mu+1.96*se]
+          gains=sum(max(0,r["net_bb"]) for r in rows);losses=sum(max(0,-r["net_bb"]) for r in rows)
+          report=dict(scope="offline public synthetic simulator; nonredeemable fictional tokens; no real-money or production use",
+             context=C,replica=REP,aux_training_decisions=aux_n,training_hands=trained,evaluation_hands=len(rows),paired_deals=3000,
+             independent_test_sessions=1000,mirror_exact_pairs=128,hidden_checks=checks,illegal_actions=0,source_pin="0b39291ff8e971041594ce351dd21c263c024f50",
+             policy_hash=ck_hash,aux_hash=aux_hash,net_bb=gains-losses,bb100=(gains-losses)*100/len(rows),gross_gains_bb=gains,gross_losses_bb=losses,
+             ratio=gains/losses if losses else None,net_ci95_bb100=ci(session_net),margin_ci95_bb100=ci(session_margins),
+             p02_used=False,private_data=False,production_export=False,final_p02_acceptance=False,
+             limitation="Only fixed public synthetic rivals. Not Dolly or P02. Public fixed-budget research pilot; no final candidate selection or proof of superiority against P02.")
+          csvsave("train-hands.csv",train_rows);csvsave("test-hands.csv",rows)
+          (OUT/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("PUBLIC_E45_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-e45-context-${{ matrix.context }}-replica-${{ matrix.replica }}
+          path: e45-evidence/
+          retention-days: 3
+          if-no-files-found: warn
