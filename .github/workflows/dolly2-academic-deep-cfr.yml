@@ -1,0 +1,119 @@
+name: Dolly 2 academic Deep CFR fresh-start trial
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-academic-deep-cfr.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-academic-deep-cfr
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [leduc, holdem]
+    env:
+      GAME: ${{ matrix.game }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6
+          python -m pip check
+      - name: Fresh academic neural learning trial
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import csv, hashlib, importlib.metadata as md, inspect, json, math, os, pathlib, random, time
+          import numpy as np
+          import torch
+          import pyspiel
+          from open_spiel.python import policy
+          from open_spiel.python.algorithms import exploitability
+          from open_spiel.python.pytorch import deep_cfr
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.use_deterministic_algorithms(True)
+          random.seed(70261);np.random.seed(70261);torch.manual_seed(70261)
+          assert md.version("open_spiel")=="2.0.2"
+          name=os.environ["GAME"]
+          params={"numPlayers":2,"betting":"nolimit","stack":"400 400","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fcpa"}
+          game=pyspiel.load_game("leduc_poker") if name=="leduc" else pyspiel.load_game("universal_poker",params)
+          opts=dict(policy_network_layers=(128,128),advantage_network_layers=(128,128),num_iterations=20,num_traversals=32,learning_rate=1e-3,batch_size_advantage=128,batch_size_strategy=128,memory_capacity=20000,policy_network_train_steps=400,advantage_network_train_steps=64)
+          signature=inspect.signature(deep_cfr.DeepCFRSolver)
+          if "seed" in signature.parameters:opts["seed"]=70261
+          if "device" in signature.parameters:opts["device"]="cpu"
+          solver=deep_cfr.DeepCFRSolver(game,**opts)
+          def digest(net):
+              h=hashlib.sha256()
+              for k,v in net.state_dict().items():
+                  assert torch.isfinite(v).all()
+                  h.update(k.encode());h.update(v.detach().cpu().contiguous().numpy().tobytes())
+              return h.hexdigest()
+          # Some versions return probabilities only for legal actions without renormalizing.
+          # Use a normalized policy for numerical diagnostics.
+          class Normalized(policy.Policy):
+              def __init__(self):
+                  super().__init__(game,[0,1])
+              def action_probabilities(self,state,player_id=None):
+                  a=state.legal_actions()
+                  p=solver.action_probabilities(state)
+                  assert set(p)==set(a)
+                  p={k:float(v) for k,v in p.items()}
+                  assert all(math.isfinite(v) and v>=0 for v in p.values())
+                  z=sum(p.values());assert z>0
+                  return {k:v/z for k,v in p.items()}
+          wrapped=Normalized()
+          initial=digest(solver._policy_network)
+          baseline=float(exploitability.exploitability(game,policy.UniformRandomPolicy(game))) if name=="leduc" else None
+          initial_error=float(exploitability.exploitability(game,wrapped)) if name=="leduc" else None
+          start=time.monotonic()
+          print("DEEP_CFR_START "+json.dumps(dict(game=name,options=opts,initial_hash=initial)),flush=True)
+          net,advantage_losses,strategy_loss=solver.solve()
+          final=digest(net);assert final!=initial
+          assert strategy_loss is not None and math.isfinite(float(strategy_loss))
+          losses={str(k):[None if x is None else float(x) for x in v] for k,v in (advantage_losses.items() if hasattr(advantage_losses,"items") else enumerate(advantage_losses))}
+          assert all(any(x is not None for x in v) and all(x is None or math.isfinite(x) for x in v) for v in losses.values())
+          frozen_error=float(exploitability.exploitability(game,wrapped)) if name=="leduc" else None
+          rng=np.random.default_rng(901227)
+          rows=[];checks=0
+          # Independent scripted legal paths, only for numerical and accounting integrity.
+          for i in range(256):
+              s=game.new_initial_state();n=0;nonuniform=0
+              while not s.is_terminal():
+                  if s.is_chance_node():
+                      acts,p=zip(*s.chance_outcomes());s.apply_action(int(rng.choice(acts,p=p)))
+                  else:
+                      acts=s.legal_actions();p=wrapped.action_probabilities(s)
+                      assert set(p)==set(acts) and abs(sum(p.values())-1)<1e-9
+                      assert all(0<=v<=1 for v in p.values())
+                      nonuniform+=int(max(p.values())-min(p.values())>1e-6)
+                      checks+=1;n+=1;assert n<200
+                      s.apply_action(int(rng.choice(acts)))
+              ret=s.returns();assert abs(sum(ret))<1e-8
+              rows.append(dict(path=i,decisions=n,nonuniform=nonuniform,return_sum=sum(ret)))
+          assert checks>0 and digest(net)==final
+          with open("evidence/integrity.csv","w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(scope="standalone academic offline simulation with nonredeemable fictional payoffs, no private data or production deployment",game=name,open_spiel=md.version("open_spiel"),torch=torch.__version__,parameters=params if name=="holdem" else {},options=opts,initial_hash=initial,final_hash=final,elapsed_seconds=time.monotonic()-start,advantage_losses=losses,strategy_loss=float(strategy_loss),uniform_exploitability=baseline,initial_exploitability=initial_error,final_exploitability=frozen_error,synthetic_paths=256,legal_probability_checks=checks,weights_changed=True,limitations="First neural research trial; normal-depth game uses reduced FCPA action set; no comparison to P02, no final independent performance claim, no model exported.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("DOLLY2_DEEP_CFR_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+          python -m pip freeze > evidence/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-academic-${{ matrix.game }}-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
