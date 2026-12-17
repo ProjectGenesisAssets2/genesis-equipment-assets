@@ -1,0 +1,47 @@
+name: Public OpenSpiel installation smoke test
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-openspiel-install-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-openspiel-install-validation
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned academic dependency
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: open_spiel==2.0.2
+          python -m pip check
+      - name: Verify imports and reduced academic game availability
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import importlib.metadata as md
+          import json, pathlib, platform
+          import pyspiel
+          from open_spiel.python.algorithms import cfr, exploitability
+          report = {"scope": "public open-source dependency smoke test; no private code or models", "python": platform.python_version(), "open_spiel": md.version("open_spiel"), "games": {}}
+          assert report["open_spiel"] == "2.0.2"
+          for name in ("kuhn_poker", "leduc_poker"):
+              game = pyspiel.load_game(name)
+              state = game.new_initial_state()
+              assert game.num_players() == 2 and state.is_chance_node()
+              report["games"][name] = {"players": game.num_players(), "initial_chance_outcomes": len(state.chance_outcomes())}
+          report["imports"] = ["pyspiel", "cfr", "exploitability"]
+          print(json.dumps(report, indent=2))
+          pathlib.Path("evidence/install.json").write_text(json.dumps(report, indent=2) + "\n")
+          PY
+          python -m pip freeze > evidence/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openspiel-install-evidence
+          path: evidence/
+          retention-days: 7
