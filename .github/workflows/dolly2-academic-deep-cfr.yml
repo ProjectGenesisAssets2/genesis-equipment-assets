@@ -29,8 +29,13 @@ jobs:
       - name: Install pinned CPU dependencies
         run: |
           python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9
           python -m pip check
+      - name: Verify all research imports before training
+        run: |
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+          python -c 'import tree, torch, pyspiel; from open_spiel.python import policy; from open_spiel.python.algorithms import exploitability; from open_spiel.python.pytorch import deep_cfr; print("DEEP_CFR_IMPORT_OK")'
       - name: Fresh academic neural learning trial
         run: |
           mkdir -p evidence
