@@ -1,0 +1,118 @@
+name: OpenSpiel normal-depth academic scaling diagnostic
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-openspiel-normal-depth.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-openspiel-normal-depth
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install previously verified public library
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: open_spiel==2.0.2
+          python -m pip check
+      - name: Bounded normal-depth information-set coverage diagnostic
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import csv, hashlib, importlib.metadata as md, json, math, os, pathlib, resource, time
+          import numpy as np
+          import pyspiel
+          from open_spiel.python.algorithms import external_sampling_mccfr
+          assert md.version("open_spiel")=="2.0.2"
+          replica=int(os.environ["REPLICA"])
+          params={"numPlayers":2,"betting":"nolimit","stack":"400 400","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fcpa"}
+          game=pyspiel.load_game("universal_poker",params)
+          assert len(game.new_initial_state().chance_outcomes())==52
+          def seed(domain,index,extra=0):
+              return int.from_bytes(hashlib.sha256(f"academic-normal-depth-v1:{domain}:{index}:{extra}".encode()).digest()[:4],"big")
+          def snapshot(solver):
+              h=hashlib.sha256()
+              for key,values in sorted(solver._infostates.items()):
+                  h.update(key.encode());h.update(b"\x00")
+                  for arr in values:
+                      assert np.isfinite(arr).all()
+                      h.update(np.asarray(arr,dtype="<f8").tobytes())
+              return h.hexdigest()
+          def save(name,rows):
+              if not rows:return
+              with open("evidence/"+name,"w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          np.random.seed(seed("training",replica))
+          solver=external_sampling_mccfr.ExternalSamplingSolver(game)
+          checkpoints=[];start=time.monotonic()
+          for i in range(1,3001):
+              solver.iteration()
+              if i in (1,100,500,1000,2000,3000):
+                  row=dict(iteration=i,information_sets=len(solver._infostates),peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,elapsed_seconds=time.monotonic()-start)
+                  checkpoints.append(row);save("training.csv",checkpoints);print("DEPTH_CHECKPOINT "+json.dumps(row),flush=True)
+              if i%100==0:
+                  assert resource.getrusage(resource.RUSAGE_SELF).ru_maxrss<4*1024*1024,"memory budget exceeded"
+          frozen=snapshot(solver);policy=solver.average_policy()
+          # Diagnostic only: independently seeded uniform legal synthetic trajectories.
+          # No reward, opponent adaptation, checkpoint selection or tuning on these trajectories.
+          rows=[];deal_seeds=set();total_checks=0;known_count=0;nonuniform_count=0;seen_keys=set();terminal_count=0
+          street_hist={}
+          for pair in range(512):
+              ds=seed("heldout_chance",pair)
+              assert ds not in deal_seeds;deal_seeds.add(ds)
+              for orientation in (0,1):
+                  state=game.new_initial_state()
+                  chance=np.random.default_rng(ds)
+                  rg=np.random.default_rng(seed("heldout_action",pair,orientation))
+                  chance_trace=[];count=0;known=0;nonuniform=0
+                  while not state.is_terminal():
+                      if state.is_chance_node():
+                          outcomes=sorted(state.chance_outcomes())
+                          actions,p=zip(*outcomes)
+                          action=int(chance.choice(actions,p=p))
+                          chance_trace.append(action);state.apply_action(action)
+                      else:
+                          legal=state.legal_actions();p=policy.action_probabilities(state)
+                          assert set(legal)==set(p) and all(math.isfinite(v) and 0<=v<=1 for v in p.values())
+                          assert abs(sum(p.values())-1)<1e-9
+                          key=state.information_state_string(state.current_player())
+                          seen_keys.add(key)
+                          known+=int(key in solver._infostates)
+                          nonuniform+=int(max(p.values())-min(p.values())>1e-6)
+                          assert count<200;count+=1
+                          n=len(chance_trace);street_hist[str(n)]=street_hist.get(str(n),0)+1
+                          # The fixed test generator is not the trained strategy.
+                          state.apply_action(int(rg.choice(legal)))
+                  ret=state.returns();assert len(ret)==2 and abs(sum(ret))<1e-9 and max(map(abs,ret))<=400
+                  rows.append(dict(pair=pair,orientation=orientation,deck_seed=ds,chance_trace=";".join(map(str,chance_trace)),decisions=count,known=known,nonuniform=nonuniform))
+                  total_checks+=count;known_count+=known;nonuniform_count+=nonuniform;terminal_count+=1
+              a,b=rows[-2]["chance_trace"].split(";"),rows[-1]["chance_trace"].split(";")
+              assert a[:min(len(a),len(b))]==b[:min(len(a),len(b))]
+          assert total_checks>0 and terminal_count==1024 and snapshot(solver)==frozen
+          save("heldout.csv",rows)
+          report=dict(scope="academic nonredeemable fictional payoffs; technical coverage diagnostic; no deployment or model export",replica=replica,open_spiel=md.version("open_spiel"),parameters=params,iterations=3000,training_fingerprint=frozen,training_information_sets=checkpoints[-1]["information_sets"],heldout_deals=512,synthetic_trajectories=terminal_count,legal_checks=total_checks,unique_heldout_information_sets=len(seen_keys),known_checks=known_count,nonuniform_checks=nonuniform_count,known_fraction=known_count/total_checks,nonuniform_fraction=nonuniform_count/total_checks,decision_counts_by_dealt_cards=street_hist,peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,limitations="Normal stack with reduced action abstraction FCPA. Coverage on independent uniform synthetic paths, not competitive strength, convergence, or P02 comparison. No candidate selected or persisted.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("NORMAL_DEPTH_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+          python -m pip freeze > evidence/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openspiel-normal-depth-replica-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
