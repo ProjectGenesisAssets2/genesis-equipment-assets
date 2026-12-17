@@ -1,0 +1,180 @@
+name: Dolly 2 Texas academic consequence audit
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-texas-consequence-audit.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dolly2-texas-consequence-audit
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dolly2-texas-academic-replica-${{ matrix.replica }}
+          run-id: 50083447039
+          github-token: ${{ github.token }}
+          path: archived
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9
+          python -m pip check
+      - name: Verify all research imports before training
+        run: |
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+          python -c 'import tree, torch, pyspiel; from open_spiel.python import policy; from open_spiel.python.algorithms import exploitability; from open_spiel.python.pytorch import deep_cfr; print("DEEP_CFR_IMPORT_OK")'
+      - name: Reconstruct and trace archived fictional-token experiment
+        run: |
+          python -u - <<'PY'
+          import copy, csv, hashlib, inspect, json, math, os, pathlib, random, resource, time
+          import numpy as np
+          import torch
+          import pyspiel
+          from open_spiel.python.pytorch import deep_cfr
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.use_deterministic_algorithms(True)
+          replica=int(os.environ["REPLICA"]);training_seed=70261+replica
+          random.seed(training_seed);np.random.seed(training_seed);torch.manual_seed(training_seed)
+          params={"numPlayers":2,"betting":"nolimit","stack":"400 400","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fcpa"}
+          game=pyspiel.load_game("universal_poker",params)
+          opts=dict(policy_network_layers=(128,128),advantage_network_layers=(128,128),num_iterations=200,num_traversals=64,learning_rate=1e-3,batch_size_advantage=128,batch_size_strategy=128,memory_capacity=20000,policy_network_train_steps=400,advantage_network_train_steps=64)
+          sig=inspect.signature(deep_cfr.DeepCFRSolver)
+          if "seed" in sig.parameters:opts["seed"]=training_seed
+          if "device" in sig.parameters:opts["device"]="cpu"
+          solver=deep_cfr.DeepCFRSolver(game,**opts)
+          initial=copy.deepcopy(solver._policy_network).eval()
+          def digest(net):
+              h=hashlib.sha256()
+              for k,v in net.state_dict().items():
+                  assert torch.isfinite(v).all()
+                  h.update(k.encode());h.update(v.detach().cpu().contiguous().numpy().tobytes())
+              return h.hexdigest()
+          initial_hash=digest(initial)
+          start=time.monotonic()
+          print("TEXAS_ACADEMIC_START "+json.dumps(dict(replica=replica,options=opts)),flush=True)
+          final,losses,strategy_loss=solver.solve();final.eval()
+          elapsed=time.monotonic()-start
+          final_hash=digest(final)
+          assert final_hash!=initial_hash and math.isfinite(float(strategy_loss))
+          print("TEXAS_ACADEMIC_TRAINED "+json.dumps(dict(replica=replica,elapsed_seconds=elapsed,initial_hash=initial_hash,final_hash=final_hash)),flush=True)
+          def seed(domain,i,seat=0):
+              return int.from_bytes(hashlib.sha256(f"dolly2-academic-heldout-v1:{domain}:{i}:{seat}".encode()).digest()[:8],"big")
+          def probabilities(net,s):
+              legal=s.legal_actions()
+              if net is None:return legal,np.full(len(legal),1/len(legal),dtype=np.float64)
+              with torch.inference_mode():
+                  x=torch.as_tensor(s.information_state_tensor(),dtype=torch.float32).unsqueeze(0)
+                  full=net(x).cpu().numpy()[0]
+              p=np.asarray([full[a] for a in legal],dtype=np.float64)
+              assert np.isfinite(p).all() and (p>=0).all() and p.sum()>0
+              p/=p.sum();assert abs(p.sum()-1)<1e-9
+              return legal,p
+          archived=json.loads(pathlib.Path("archived/summary.json").read_text())
+          assert archived["initial_hash"]==initial_hash and archived["trained_hash"]==final_hash, "Reconstruction differs from archived model"
+          with open("archived/paired.csv",newline="") as f:
+              original={(int(x["pair"]),int(x["seat"])):x for x in csv.DictReader(f)}
+          assert len(original)==2048
+          decisions=[];hand_rows=[]
+          action_names={0:"fold",1:"check_call",2:"pot_bet",3:"explicit_all_in"}
+          def play(pair,seat,model,domain="evaluation",phase=None):
+              s=game.new_initial_state()
+              chance=np.random.default_rng(seed(domain+"-chance",pair))
+              actors=[np.random.default_rng(seed(domain+"-actor",pair,j)) for j in (0,1)]
+              trace=[];n=0;events=[]
+              while not s.is_terminal():
+                  if s.is_chance_node():
+                      acts,p=zip(*sorted(s.chance_outcomes()))
+                      a=int(chance.choice(acts,p=p));trace.append(a)
+                  else:
+                      j=s.current_player();acts,p=probabilities(model if j==seat else None,s)
+                      a=int(actors[j].choice(acts,p=p));n+=1
+                      assert a in s.legal_actions() and n<200
+                      if phase is not None:
+                          street={4:"preflop",7:"flop",8:"turn",9:"river"}.get(len(trace),"other")
+                          assert a in action_names
+                          events.append(dict(replica=replica,phase=phase,pair=pair,seat=seat,step=n,street=street,actor="Dolly" if j==seat else "synthetic",action=action_names[a],legal_actions=";".join(map(str,acts)),selected_probability=float(p[acts.index(a)])))
+                  s.apply_action(a)
+              ret=s.returns()
+              assert len(ret)==2 and abs(sum(ret))<1e-8 and max(map(abs,ret))<=400
+              net=ret[seat]/2
+              if phase is not None:
+                  first=next((e for e in events if e["action"]=="explicit_all_in"),None)
+                  who=first["actor"] if first else "none"
+                  hand_rows.append(dict(replica=replica,phase=phase,pair=pair,seat=seat,first_explicit_all_in=who,first_explicit_all_in_street=first["street"] if first else "none",net_bb=net,full_stack_terminal=abs(net)==200))
+                  for e in events:
+                      e.update(net_bb=net,full_stack_terminal=abs(net)==200,first_explicit_all_in=who)
+                      decisions.append(e)
+              return net,trace,n
+          def check_prefix(a,b):
+              assert a[:min(len(a),len(b))]==b[:min(len(a),len(b))]
+          for i in range(128):
+              a,ta,_=play(i,0,None,"mirror");b,tb,_=play(i,1,None,"mirror")
+              assert a+b==0 and ta==tb
+          rows=[];base=[];trained=[]
+          for i in range(1024):
+              arow=[];brow=[];reference=None
+              for seat in (0,1):
+                  a,ta,na=play(i,seat,initial,phase="initial")
+                  b,tb,nb=play(i,seat,final,phase="trained")
+                  old=original[i,seat]
+                  assert a==float(old["initial_bb"]) and b==float(old["trained_bb"])
+                  assert na==int(old["initial_decisions"]) and nb==int(old["trained_decisions"])
+                  check_prefix(ta,tb)
+                  if reference is not None:check_prefix(reference,ta);check_prefix(reference,tb)
+                  reference=ta if len(ta)>=len(tb) else tb
+                  arow.append(a);brow.append(b)
+                  rows.append(dict(pair=i,seat=seat,deck_seed=seed("evaluation-chance",i),initial_bb=a,trained_bb=b,delta_bb=b-a,initial_decisions=na,trained_decisions=nb))
+              base.append(arow);trained.append(brow)
+          assert digest(initial)==initial_hash and digest(final)==final_hash and len(rows)==2048
+          a=np.asarray(base);b=np.asarray(trained)
+          def ci(x):
+              x=np.asarray(x,dtype=float);mu=float(x.mean());se=float(x.std(ddof=1)/math.sqrt(len(x)));return [mu-1.96*se,mu+1.96*se]
+          def stats(x):
+              return dict(net_bb=float(x.sum()),bb100=float(x.mean()*100),bb100_ci95=ci(x.mean(axis=1)*100))
+          report=dict(scope="standalone academic offline simulation, fictional nonredeemable payoffs; no private code or production deployment",replica=replica,training_seed=training_seed,options=opts,parameters=params,training_seconds=elapsed,peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,initial_hash=initial_hash,trained_hash=final_hash,strategy_loss=float(strategy_loss),heldout_pairs=1024,hands_per_policy=2048,mirror_exact_pairs=128,illegal_actions=0,initial=stats(a),trained=stats(b),paired_change_bb100=float((b-a).mean()*100),paired_change_ci95_bb100=ci((b-a).mean(axis=1)*100),limitations="Uniform legal synthetic comparator only; reduced FCPA actions, two independent training seeds sharing diagnostic deals. No P02 comparison, no final acceptance, no model export or deployment.")
+          def save_csv(name,items):
+              with open("evidence/"+name,"w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(items[0]));w.writeheader();w.writerows(items)
+          save_csv("decision_trace.csv",decisions)
+          save_csv("hand_trace.csv",hand_rows)
+          groups=[]
+          for phase in ("initial","trained"):
+              for actor in ("Dolly","synthetic","none"):
+                  rr=[x for x in hand_rows if x["phase"]==phase and x["first_explicit_all_in"]==actor]
+                  net=[x["net_bb"] for x in rr]
+                  gains=sum(max(0,x) for x in net);losses=sum(max(0,-x) for x in net)
+                  groups.append(dict(phase=phase,first_explicit_all_in=actor,hands=len(rr),full_stack_terminal=sum(x["full_stack_terminal"] for x in rr),gross_gains_bb=gains,gross_losses_bb=losses,net_bb=gains-losses,mean_bb=float(np.mean(net)) if net else None,ratio=gains/losses if losses else None))
+          save_csv("consequences.csv",groups)
+          report.update(archived_run=50083447039,exact_reconstruction=True,archived_hand_results_verified=len(original)*2,trace_rows=len(decisions),consequences=groups,limitations="Retrospective descriptive audit, not causal decision values. Explicit all-in action ID 3 only; pot bets may also commit full stack. Same archived test deals, no new independent performance inference. No P02 comparison, no model export or deployment.")
+          with open("evidence/paired.csv","w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("TEXAS_CONSEQUENCE_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-texas-consequence-replica-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
