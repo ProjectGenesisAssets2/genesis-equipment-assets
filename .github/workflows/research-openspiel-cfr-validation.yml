@@ -1,0 +1,85 @@
+name: OpenSpiel independent reduced-game reproducibility
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-openspiel-cfr-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-openspiel-cfr-validation
+  cancel-in-progress: false
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [kuhn_poker, leduc_poker]
+    env:
+      GAME: ${{ matrix.game }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependency
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: open_spiel==2.0.2
+          python -m pip check
+      - name: Verify standard academic CFR convergence
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import csv, importlib.metadata as md, json, math, os, pathlib, platform, time
+          import pyspiel
+          from open_spiel.python.algorithms import cfr, exploitability, expected_game_score
+          from open_spiel.python import policy
+          game_name = os.environ["GAME"]
+          game = pyspiel.load_game(game_name)
+          assert game.num_players() == 2
+          assert md.version("open_spiel") == "2.0.2"
+          checkpoints = [0, 10, 100, 500, 1000] if game_name == "leduc_poker" else [0, 10, 100, 1000, 10000]
+          solver = cfr.CFRSolver(game)
+          uniform = policy.UniformRandomPolicy(game)
+          rows = []
+          start = time.monotonic()
+          def measure(iteration, p):
+              e = float(exploitability.exploitability(game, p))
+              nc = float(exploitability.nash_conv(game, p))
+              values = expected_game_score.policy_value(game.new_initial_state(), [p, p])
+              a, b = map(float, values)
+              assert all(map(math.isfinite, (e, nc, a, b)))
+              assert e >= -1e-9 and abs(2*e-nc) < 1e-8 and abs(a+b) < 1e-8
+              row = dict(iteration=iteration, exploitability=e, nash_conv=nc, value_p0=a, value_p1=b, elapsed_seconds=time.monotonic()-start)
+              rows.append(row)
+              print("CFR_CHECKPOINT "+json.dumps(row), flush=True)
+              with open("evidence/checkpoints.csv", "w", newline="") as f:
+                  w = csv.DictWriter(f, fieldnames=list(row))
+                  w.writeheader()
+                  w.writerows(rows)
+          measure(0, uniform)
+          for i in range(1, checkpoints[-1]+1):
+              solver.evaluate_and_update_policy()
+              if i in checkpoints:
+                  measure(i, solver.average_policy())
+          initial, final = rows[0], rows[-1]
+          reduction = 1-final["exploitability"]/initial["exploitability"]
+          checks = {"reduction_at_least_95_percent": reduction >= .95, "absolute_exploitability": final["exploitability"] <= (.01 if game_name == "kuhn_poker" else .15)}
+          if game_name == "kuhn_poker":
+              checks["known_game_value"] = abs(final["value_p0"] + 1/18) <= .005
+          report = dict(scope="standalone academic reduced games; fictional payoffs; no private code, external rivals, models or deployment", game=game_name, python=platform.python_version(), open_spiel=md.version("open_spiel"), algorithm="OpenSpiel CFRSolver default settings; average policy", checkpoints=rows, reduction_fraction=reduction, checks=checks, passed=all(checks.values()), limitation="This is numerical validation of a public library, not Texas Holdem or a comparison against P02. Exploitability is NashConv divided by two for these games.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
+          print("CFR_RESULT "+json.dumps(report, allow_nan=False), flush=True)
+          assert report["passed"], checks
+          PY
+          python -m pip freeze > evidence/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openspiel-cfr-${{ matrix.game }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
