@@ -1,0 +1,187 @@
+name: Academic paired engine accounting audit
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-paired-engine-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-paired-engine-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: reference
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '135043d397fe63044bfb83bfcd2183843c9885e4'
+          path: public-pilot
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: '0b39291ff8e971041594ce351dd21c263c024f50'
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned public dependency
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: open_spiel==2.0.2 numpy==2.4.6
+          python -m pip check
+      - name: Paired state accounting audit (no training)
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import csv, hashlib, json, pathlib, subprocess, re, math
+          from collections import Counter
+          from poker_lab.game import HoldemState, GameSpec, Action, card_string
+          root=pathlib.Path("public-pilot/research/p02-frozen").resolve()
+          manifest=json.loads((root/"manifest.json").read_text())
+          assert manifest["source_commit"]=="94920061e669c5e4399e08d69ebc21d87e184a31"
+          for name,expected in manifest["git_blob_sha1"].items():
+              assert subprocess.check_output(["git","hash-object",str(root/name)],text=True).strip()==expected
+          worker=r"""
+          const path=require('node:path'),root=process.argv[1];
+          const {Game}=require(path.join(root,'dolly-v04.cjs'));
+          const {practiceView,decide}=require(path.join(root,'dolly-v05-practice.cjs'));
+          function rngFor(seed){let s=seed>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+          let g;
+          function snap(){if(g.done)return {done:true,stacks:g.players.map(p=>p.stack),board:g.board};return {done:false,actor:g.actor,view:practiceView(g,g.actor),totals:g.players.map(p=>p.total),rounds:g.players.map(p=>p.round),stacks:g.players.map(p=>p.stack)}}
+          const rl=require('node:readline').createInterface({input:process.stdin,crlfDelay:Infinity});
+          rl.on('line',line=>{try{
+            const x=JSON.parse(line);
+            if(x.init){g=new Game(2,20000,50,100);g.button=0;g.start();g.players[0].cards=x.cards.slice(0,2);g.players[1].cards=x.cards.slice(2,4);
+              const c=x.cards;g.d=[c[9],...c.slice(4,7),c[10],c[7],c[11],c[8],...c.slice(12)].reverse();console.log(JSON.stringify(snap()));return;}
+            if(x.view){const native=practiceView(g,g.actor);console.log(JSON.stringify({native:decide(native,rngFor(x.seed)),adapted:decide(x.view,rngFor(x.seed))}));return;}
+            if(x.action){g.act(g.actor,x.action,x.to);console.log(JSON.stringify(snap()));return;}
+            throw Error('unknown command');
+          }catch(e){console.log(JSON.stringify({error:String(e)}));}});
+          """
+          proc=subprocess.Popen(["node","-e",worker,str(root)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+          def ask(x):
+              proc.stdin.write(json.dumps(x)+"\n");proc.stdin.flush()
+              line=proc.stdout.readline()
+              assert line,"worker stopped"
+              d=json.loads(line)
+              assert "error" not in d,d
+              return d
+          def seed(i,j):return int.from_bytes(hashlib.sha256(f"academic-accounting-v1:{i}:{j}".encode()).digest()[:4],"big")
+          # Extract the existing adapter verbatim from the already public pilot.
+          original=(pathlib.Path("public-pilot/.github/workflows/public-e46-p02-duel.yml")).read_text()
+          lines=original.splitlines()
+          start=next(i for i,x in enumerate(lines) if "def act(self,s):" in x)
+          end=next(i for i in range(start+1,len(lines)) if "def close(self):" in lines[i])
+          import textwrap
+          code=textwrap.dedent("\n".join(lines[start:end]))
+          # Replace only the transport: capture raw P02 decision and exact input view.
+          class Capture:
+              def query(self,x):
+                  self.view=x["view"]
+                  pair=ask({"view":self.view,"seed":self.seed})
+                  self.native=pair["native"];self.raw=pair["adapted"]
+                  return self.raw
+          ns={"Action":Action}
+          exec(code,ns)
+          Capture.act=ns["act"]
+          cap=Capture()
+          rows=[];mismatches=Counter();street_counts=Counter();completed=0;terminal_diffs=0
+          spec=GameSpec(stack=400,small_blind=1,big_blind=2)
+          def record_field(name,a,b,problems):
+              if a!=b:problems.append(name)
+          try:
+              for i in range(48):
+                  s=HoldemState.new(seed(i,0),spec)
+                  native=ask({"init":True,"cards":[card_string(c) for c in s.deck]})
+                  n=0
+                  while not s.is_terminal():
+                      n+=1;assert n<200
+                      if native["done"]:
+                          mismatches["early_native_terminal"]+=1;break
+                      a=s.current_player();v=s.public_view(a);nv=native["view"];p=[]
+                      fold,call,lo,hi=s._legal()
+                      record_field("actor",native["actor"],a,p)
+                      for key in ("cards","board"):record_field(key,nv[key],v["hole_cards" if key=="cards" else "board"],p)
+                      for key,actual in (("stack",v["stacks"][a]),("round",v["street_contributions"][a]),("committed",v["contributions"][a]),("pot",v["pot"])):
+                          record_field(key,nv[key],actual*50,p)
+                      record_field("position",nv["position"],0 if a==1 else 1,p)
+                      record_field("raise_available",nv["legal"]["raise"],lo is not None,p)
+                      record_field("call",nv["legal"]["call"],min(max(v["contributions"])-v["contributions"][a],v["stacks"][a])*50,p)
+                      if lo is not None:
+                          start=v["contributions"][a]-v["street_contributions"][a]
+                          record_field("min_raise",nv["legal"]["min"],(lo-start)*50,p)
+                          record_field("max_raise",nv["legal"]["max"],(hi-start)*50,p)
+                      street_counts[s.street]+=1
+                      cap.seed=seed(i,n)
+                      row=dict(hand=i,step=n,street=s.street,seat=a,mismatched_fields=";".join(p),native_action="",native_to="",raw_action="",raw_to="",mapped_action="",mapped_to_native_units="",rounding_delta_native_units="",clamped="",decision_difference="",applied_native_units="",error="")
+                      if any(k in p for k in ("actor","cards","board","stack","round","committed","pot","position","call")):
+                          mismatches.update(p);rows.append(row);break
+                      try:
+                          mapped=cap.act(s)
+                          nd,rd=cap.native,cap.raw
+                          row.update(native_action=nd["action"],native_to=nd.get("to",""),raw_action=rd["action"],raw_to=rd.get("to",""),mapped_action=mapped.kind)
+                          record_field("contestablePot",nv["contestablePot"],cap.view["contestablePot"],p)
+                          record_field("opponentAllIn",nv["opponentAllIn"],cap.view["opponentAllIn"],p)
+                          row["decision_difference"]=(nd["action"],nd.get("to"))!=(rd["action"],rd.get("to"))
+                          if mapped.kind=="raise_to":
+                              raw=rd["to"];m=mapped.amount*50;row["mapped_to_native_units"]=m
+                              row["rounding_delta_native_units"]=m-raw
+                              row["clamped"]=mapped.amount!=round(raw/50)
+                          raw_code={"fold":0,"call":1}.get(mapped.kind)
+                          if raw_code is None:raw_code=mapped.amount+s._street_start[a]
+                          assert raw_code in s.raw.legal_actions()
+                          # Apply the converted P02 decision to cloned public state to measure actual ledger delta.
+                          clone=s.clone();clone.apply_action(mapped)
+                          row["applied_native_units"]=clone.history[-1]["street_total"]*50
+                      except Exception as e:
+                          row["error"]=str(e);mismatches["adapter_exception"]+=1
+                      row["mismatched_fields"]=";".join(p);mismatches.update(p);rows.append(row)
+                      # Deterministic synthetic legal action schedule, independent of P02 output.
+                      menu=s.action_menu()
+                      choices=[k for k in (1,2,3,4) if menu[k] is not None]
+                      if i%6==0 and n==1 and menu[0] is not None:slot=0
+                      elif i%6==1:slot=1
+                      elif i%6==2 and n==2 and menu[4] is not None:slot=4
+                      elif n==1 or (n%4==0 and i%3!=0):slot=choices[seed(i,n+500)%len(choices)]
+                      else:slot=1
+                      action=menu[slot]
+                      l=nv["legal"]
+                      k="check" if action.kind=="call" and l["check"] else action.kind
+                      if k=="raise_to":
+                          k="raise";to=action.amount*50
+                          if not l["raise"] or not l["min"]<=to<=l["max"]:
+                              mismatches["synthetic_action_native_illegal"]+=1;break
+                      else:to=None
+                      s.apply_action(action)
+                      native=ask({"action":k,"to":to})
+                  if s.is_terminal():
+                      completed+=1
+                      if not native["done"] or native["stacks"]!=[20000+int(x*50) for x in s.returns()]:
+                          terminal_diffs+=1
+          finally:
+              proc.terminate();proc.wait(timeout=10)
+          with open("evidence/states.csv","w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          raises=[r for r in rows if r["mapped_action"]=="raise_to"]
+          report=dict(scope="offline academic accounting audit; no training, no candidate or deployment",source_pin=manifest["source_commit"],paired_synthetic_hands=48,states=len(rows),street_counts=dict(street_counts),completed_hands=completed,terminal_differences=terminal_diffs,field_mismatches=dict(mismatches),raw_decision_differences=sum(r["decision_difference"] is True for r in rows),mapped_raises=len(raises),nonexact_raises=sum(bool(r["rounding_delta_native_units"]) for r in raises),clamped_raises=sum(r["clamped"] is True for r in raises),max_absolute_rounding_native_units=max((abs(r["rounding_delta_native_units"]) for r in raises),default=0),adapter_exceptions=sum(bool(r["error"]) for r in rows),limitations="Bounded paired states, no competitive evaluation. Quantization is reported rather than treated as exact equivalence; zero discrepancies in a sample do not prove global equivalence.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("PAIRED_AUDIT_RESULT "+json.dumps(report),flush=True)
+          assert rows and completed and len(street_counts)==4,"insufficient coverage"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-engine-audit-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
