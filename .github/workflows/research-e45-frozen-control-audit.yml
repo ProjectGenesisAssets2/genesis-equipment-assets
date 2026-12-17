@@ -1,0 +1,251 @@
+name: Academic frozen E45 control comparison
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-e45-frozen-control-audit.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: research-e45-frozen-control-audit
+  cancel-in-progress: false
+jobs:
+  duel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: reference
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '135043d397fe63044bfb83bfcd2183843c9885e4'
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-e45-context-0-replica-1
+          run-id: 49890558141
+          github-token: ${{ github.token }}
+          path: frozen-e45
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-e46-p02-evidence
+          run-id: 49903011106
+          github-token: ${{ github.token }}
+          path: archived-e46
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.4.6 open_spiel==2.0.2 dm-tree==0.1.9
+      - name: Frozen control on archived E46 paired fictional-token deals
+        run: |
+          python - <<'PY'
+          import copy,csv,hashlib,json,math,pathlib,subprocess
+          import numpy as np
+          import torch
+          from torch import nn
+          from poker_lab.game import HoldemState,GameSpec,Action
+          SPEC=GameSpec(stack=400,small_blind=1,big_blind=2)
+          OUT=pathlib.Path("e46-evidence");OUT.mkdir()
+          ROOT=pathlib.Path("research/p02-frozen")
+          manifest=json.loads((ROOT/"manifest.json").read_text())
+          assert manifest["source_commit"]=="94920061e669c5e4399e08d69ebc21d87e184a31"
+          def source_check():
+              for name,expected in manifest["git_blob_sha1"].items():
+                  assert subprocess.check_output(["git","hash-object",str(ROOT/name)],text=True).strip()==expected
+          source_check()
+          def seed(domain,i,j=0):
+              return int.from_bytes(hashlib.sha256(f"public-e46-p02-v1:{domain}:{i}:{j}".encode()).digest()[:4],"big")
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          def digest(m):
+              h=hashlib.sha256()
+              for k,v in m.state_dict().items():
+                  h.update(k.encode());h.update(v.detach().cpu().numpy().tobytes())
+              return h.hexdigest()
+          KINDS=("fold","call","raise_to")
+          def hist(events):
+              h=np.zeros((4,3),np.float32)
+              for street,k in events:h[street,k]+=1
+              return np.r_[h.ravel()/max(1,len(events)),np.float32(min(len(events),64)/64)].astype(np.float32)
+          def snap(s):
+              a=s.current_player();t=s._contributions
+              menu=s.action_menu();mask=np.array([any(x is not None and x.kind==k for x in menu) for k in KINDS])
+              return np.asarray([float(s.street==j) for j in range(4)]+[t[a]/400,t[1-a]/400,sum(t)/800]+mask.tolist(),np.float32),mask
+          def aux_x(s,events):
+              x,m=snap(s);return np.r_[x,hist(events)].astype(np.float32),m
+          def features(s,events,last):
+              o=s.observe();cards=np.zeros((7,53),np.float32)
+              for i,c in enumerate(o.cards):cards[i,int(c)]=1
+              return np.concatenate([cards.ravel(),np.asarray(o.scalars,np.float32),np.asarray(o.legal_mask,np.float32),np.zeros(13,np.float32),np.asarray(last,np.float32)]).astype(np.float32)
+          dim=len(features(HoldemState.new(0,SPEC),[],np.zeros(3)))
+          class Policy(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.body=nn.Sequential(nn.Linear(dim,512),nn.LayerNorm(512),nn.GELU(),nn.Linear(512,512),nn.LayerNorm(512),nn.GELU())
+                  self.policy=nn.Linear(512,5);self.value=nn.Linear(512,1)
+              def forward(self,x,m):
+                  z=self.body(x);return self.policy(z).masked_fill(~m,-1e9),self.value(z).squeeze(-1)
+          ck=torch.load("frozen-e45/research-checkpoint.pt",map_location="cpu",weights_only=True)
+          assert not ck["context"] and ck["replica"]==1
+          model=Policy();model.load_state_dict(ck["policy"]);model.eval()
+          aux=nn.Sequential(nn.Linear(23,512),nn.GELU(),nn.Linear(512,512),nn.GELU(),nn.Linear(512,3))
+          aux.load_state_dict(ck["auxiliary"]);aux.eval()
+          MH="440095336eaff27717ff9818d9ab5139398b38a5977a3fb45f42564dec507bf9"
+          AH="471a995309bf226b8f0d75b75034e496c92fee7d18cf8234e5c1ccc9cab57862"
+          assert digest(model)==ck["policy_hash"]==MH and digest(aux)==ck["aux_hash"]==AH
+          def prediction(s,events):
+              x,m=aux_x(s,events)
+              with torch.no_grad():return aux(torch.tensor(x)[None]).masked_fill(~torch.tensor(m)[None],-1e9).softmax(-1)[0].numpy()
+          def policy(s,events,last,rng):
+              x=features(s,events,last);m=s.legal_mask().astype(bool)
+              with torch.no_grad():
+                  logits,_=model(torch.tensor(x)[None],torch.tensor(m)[None])
+                  p=logits.softmax(-1)[0].numpy().astype(np.float64);p/=p.sum()
+              slot=int(rng.choice(5,p=p));assert m[slot]
+              return s.action_menu()[slot]
+          WORKER="""
+          const api=require(process.argv[1]);
+          const rl=require('node:readline').createInterface({input:process.stdin,crlfDelay:Infinity});
+          function rngFor(seed){let s=seed>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+          let rng;
+          rl.on('line',line=>{try{const x=JSON.parse(line);if(x.reset!==undefined){rng=rngFor(x.reset);console.log(JSON.stringify({ok:true}));return;}console.log(JSON.stringify(api.decide(x.view,rng)));}catch(e){console.log(JSON.stringify({error:String(e)}));}});
+          """
+          class Rival:
+              def __init__(self):
+                  self.proc=subprocess.Popen(["node","-e",WORKER,str((ROOT/"dolly-v05-practice.cjs").resolve())],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1)
+              def query(self,x):
+                  self.proc.stdin.write(json.dumps(x)+"\n");self.proc.stdin.flush()
+                  line=self.proc.stdout.readline();assert line,"P02 stopped"
+                  d=json.loads(line);assert "error" not in d,d
+                  return d
+              def reset(self,sd):self.query({"reset":sd})
+              def act(self,s):
+                  a=s.current_player();v=s.public_view(a);assert not v["opponent_cards"]
+                  t=v["contributions"];st=v["street_contributions"];stack=v["stacks"][a]
+                  fold,call,lo,hi=s._legal()
+                  owe=max(t)-t[a];pay=min(owe,stack);start=t[a]-st[a]
+                  view={"cards":v["hole_cards"],"board":v["board"],"stack":stack*50,"committed":t[a]*50,
+                    "round":st[a]*50,"pot":v["pot"]*50,"contestablePot":(v["pot"]-max(0,t[1-a]-t[a]-pay))*50,
+                    "opponents":1,"bb":100,"opponentAllIn":v["stacks"][1-a]==0,"position":0 if a==1 else 1,
+                    "hand":1,"rivalStack":v["stacks"][1-a]*50,"rivalRound":st[1-a]*50,"scope":"offline_fichas_no_canjeables",
+                    "legal":{"call":pay*50,"owe":owe*50,"check":pay==0,"raise":lo is not None,
+                     "min":0 if lo is None else (lo-start)*50,"max":(st[a]+stack)*50}}
+                  d=self.query({"view":view});k=d["action"]
+                  if k=="fold":assert fold and pay>0;return Action("fold")
+                  if k in ("call","check"):assert call and (k=="check")== (pay==0);return Action("call")
+                  assert k=="raise" and lo is not None
+                  return Action("raise_to",int(max(lo-start,min(hi-start,round(d["to"]/50)))))
+              def close(self):self.proc.terminate();self.proc.wait(timeout=10)
+          r=Rival();r2=Rival()
+          def legal(s,a):
+              code={"fold":0,"call":1}.get(a.kind)
+              if code is None:code=a.amount+s._street_start[s.current_player()]
+              assert code in s.raw.legal_actions()
+          def mirror(ds,i):
+              s=HoldemState.new(ds,SPEC);ws=[r,r2]
+              for j,w in enumerate(ws):w.reset(seed("mirror-rng",i,j))
+              trace=[]
+              while not s.is_terminal():
+                  seat=s.current_player();a=ws[seat].act(s);legal(s,a);trace.append((seat,a.kind,a.amount));s.apply_action(a)
+                  assert len(trace)<1000
+              ret=s.returns();assert sum(ret)==0
+              return ret,trace
+          for i in range(128):
+              ds=seed("mirror-deck",i);x,a=mirror(ds,i);y,b=mirror(ds,i);assert a==b and x[0]+y[1]==0
+          hidden_checks=0
+          for i in range(32):
+              s=HoldemState.new(seed("audit-deck",i),SPEC)
+              while not s.is_terminal():
+                  a=s.current_player();data=copy.deepcopy(s.to_dict());idx=list(range(2*(1-a),2*(1-a)+2))+list(range(s._dealt,52))
+                  vals=[data["deck"][p] for p in idx]
+                  for p,v in zip(idx,vals[1:]+vals[:1]):data["deck"][p]=v
+                  alt=HoldemState.from_dict(data);last=np.zeros(3,np.float32)
+                  assert np.array_equal(features(s,[],last),features(alt,[],last))
+                  assert np.array_equal(prediction(s,[]),prediction(alt,[]))
+                  assert np.array_equal(s.legal_mask(),alt.legal_mask())
+                  sd=seed("audit-rng",i,hidden_checks);r.reset(sd);x=r.act(s);r.reset(sd);y=r.act(alt)
+                  assert (x.kind,x.amount)==(y.kind,y.amount)
+                  hidden_checks+=1;s.apply_slot(1)
+          rows=[];session_net=[];session_margin=[];seen=set()
+          def save():
+              with (OUT/"hands.csv").open("w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          try:
+              for i in range(1000):
+                  ev=[[],[]];last=[np.zeros(3,np.float32),np.zeros(3,np.float32)];rs=[]
+                  for j in range(3):
+                      ds=seed("test-deck",i,j);assert ds not in seen;seen.add(ds)
+                      for seat in (0,1):
+                          s=HoldemState.new(ds,SPEC);rg=np.random.default_rng(seed("candidate-rng",i,2*j+seat))
+                          r.reset(seed("p02-rng",i,2*j+1-seat));n=0
+                          while not s.is_terminal():
+                              if s.current_player()==seat:a=policy(s,ev[seat],last[seat],rg)
+                              else:
+                                  last[seat]=prediction(s,ev[seat]);a=r.act(s);ev[seat].append((s.street,KINDS.index(a.kind)))
+                              legal(s,a);s.apply_action(a);n+=1;assert n<1000
+                          ret=s.returns();assert sum(ret)==0 and abs(ret[seat])<=400
+                          net=ret[seat]/2;rs.append(net)
+                          rows.append(dict(session=i,hand=j,deck_seed=ds,seat=seat,net_bb=net,actions=n))
+                  session_net.append(float(np.mean(rs)))
+                  session_margin.append(float(np.mean([max(0,x)-1.3*max(0,-x) for x in rs])))
+                  if (i+1)%100==0:
+                      save();print("CONTROL_PROGRESS "+json.dumps(dict(sessions=i+1,hands=len(rows),net_bb=sum(x["net_bb"] for x in rows))),flush=True)
+          finally:r.close();r2.close()
+          assert len(rows)==6000 and len(seen)==3000 and digest(model)==MH and digest(aux)==AH
+          source_check()
+          def ci(a):
+              x=np.asarray(a)*100;mu=float(x.mean());se=float(x.std(ddof=1)/math.sqrt(len(x)));return [mu-1.96*se,mu+1.96*se]
+          gains=sum(max(0,x["net_bb"]) for x in rows);losses=sum(max(0,-x["net_bb"]) for x in rows)
+          report=dict(scope="academic offline fictional nonredeemable tokens only",p02_pin=manifest["source_commit"],policy_hash=MH,
+              aux_hash=AH,training_hands=0,paired_deals=3000,independent_sessions=1000,evaluation_hands=len(rows),
+              hidden_checks=hidden_checks,mirror_exact_pairs=128,illegal_actions=0,net_bb=gains-losses,bb100=(gains-losses)*100/len(rows),
+              gross_gains_bb=gains,gross_losses_bb=losses,ratio=gains/losses if losses else None,net_ci95_bb100=ci(session_net),
+              margin_ci95_bb100=ci(session_margin),source_unchanged=True,checkpoint_unchanged=True,final_acceptance=False,
+              limitations="Pilot only: 1000 independent three-hand sessions, fewer than 10000 reserved independent pairs; prior E45 selection used a different public synthetic suite. No deployment.")
+          # Contextual evaluation is archived, not executed again. Pair by the original session, deal and seat.
+          def key(x):
+              return tuple(int(x[k]) for k in ("session","hand","deck_seed","seat"))
+          with open("archived-e46/hands.csv",newline="") as f:
+              old=list(csv.DictReader(f))
+          previous=json.loads(pathlib.Path("archived-e46/summary.json").read_text())
+          assert previous["policy_hash"]=="577e9677b3f4e1fdbf2ff8e7fee18df55ed06d3650c0c0017f83705c3e31c154"
+          assert previous["p02_pin"]==manifest["source_commit"] and len(old)==len(rows)==6000
+          archive={key(x):float(x["net_bb"]) for x in old}
+          assert len(archive)==6000 and set(archive)=={key(x) for x in rows}
+          assert abs(sum(archive.values())-previous["net_bb"])<1e-8
+          deltas=[];paired=[]
+          for i in range(1000):
+              d=[]
+              for x in rows[i*6:(i+1)*6]:
+                  assert x["session"]==i
+                  y=archive[key(x)];delta=y-x["net_bb"];d.append(delta)
+                  paired.append(dict(**x,context_bb=y,context_minus_control_bb=delta))
+              deltas.append(float(np.mean(d)))
+          with (OUT/"paired_difference.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(paired[0]));w.writeheader();w.writerows(paired)
+          report.update(context=False,replica=1,archived_context_run=49903011106,context_net_bb=previous["net_bb"],context_ratio=previous["ratio"],context_minus_control_net_bb=sum(deltas)*6,context_minus_control_ci95_bb100=ci(deltas),training_hands=0,final_acceptance=False,limitations="Retrospective matched diagnostic on reused E46 deals. No new contextual evaluation, no training, no final independent acceptance, no deployment.")
+          save();(OUT/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("MATCHED_CONTROL_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academic-e45-control-matched-evidence
+          path: e46-evidence/
+          retention-days: 7
+          if-no-files-found: warn
