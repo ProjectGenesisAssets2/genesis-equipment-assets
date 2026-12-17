@@ -1,0 +1,103 @@
+name: OpenSpiel full-deck academic compatibility
+on:
+  push:
+    branches: [research-openspiel-install-validation]
+    paths: ['.github/workflows/research-openspiel-holdem-compatibility.yml']
+permissions:
+  contents: read
+concurrency:
+  group: research-openspiel-holdem-compatibility
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install verified public dependency
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: open_spiel==2.0.2
+          python -m pip check
+      - name: Verify full-deck game and sampled algorithm compatibility
+        run: |
+          mkdir -p evidence
+          python -u - <<'PY'
+          import csv, hashlib, importlib.metadata as md, json, math, pathlib
+          import numpy as np
+          import pyspiel
+          from open_spiel.python.algorithms import external_sampling_mccfr
+          assert md.version("open_spiel") == "2.0.2"
+          # Deliberately tiny stack: educational full-card smoke test, not a model for normal-stack poker.
+          params={"numPlayers":2,"betting":"nolimit","stack":"6 6","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fullgame"}
+          game=pyspiel.load_game("universal_poker",params)
+          first=game.new_initial_state()
+          assert game.num_players()==2 and first.is_chance_node() and len(first.chance_outcomes())==52
+          def fingerprint(solver):
+              h=hashlib.sha256()
+              for key, values in sorted(solver._infostates.items()):
+                  h.update(key.encode());h.update(b"\x00")
+                  for v in values:
+                      assert np.isfinite(v).all()
+                      h.update(np.asarray(v,dtype="<f8").tobytes())
+              return h.hexdigest()
+          rows=[]
+          hashes=[]
+          for repeat in range(2):
+              np.random.seed(27183)
+              solver=external_sampling_mccfr.ExternalSamplingSolver(game)
+              for i in range(1,201):
+                  solver.iteration()
+                  if i in (1,10,50,100,200):
+                      n=len(solver._infostates)
+                      row=dict(repeat=repeat,iteration=i,visited_information_sets=n)
+                      rows.append(row)
+                      print("COMPAT_CHECKPOINT "+json.dumps(row),flush=True)
+              hashes.append(fingerprint(solver))
+          assert hashes[0]==hashes[1]
+          assert rows[4]["visited_information_sets"]>rows[0]["visited_information_sets"]>0
+          policy=solver.average_policy()
+          rng=np.random.default_rng(931571)
+          checks=0;known=0;nonuniform=0;terminal=0;max_decisions=0
+          for i in range(256):
+              state=game.new_initial_state(); decisions=0
+              while not state.is_terminal():
+                  if state.is_chance_node():
+                      actions,p=zip(*state.chance_outcomes())
+                      state.apply_action(int(rng.choice(actions,p=p)))
+                  else:
+                      legal=state.legal_actions()
+                      probs=policy.action_probabilities(state)
+                      assert set(probs)==set(legal)
+                      assert all(math.isfinite(p) and 0<=p<=1 for p in probs.values())
+                      assert abs(sum(probs.values())-1)<1e-9
+                      key=state.information_state_string(state.current_player())
+                      known+=int(key in solver._infostates)
+                      nonuniform+=int(max(probs.values())-min(probs.values())>1e-6)
+                      checks+=1;decisions+=1
+                      assert decisions<64
+                      # Held-out synthetic path is independent of the sampled policy.
+                      state.apply_action(int(rng.choice(legal)))
+              ret=state.returns()
+              assert len(ret)==2 and abs(sum(ret))<1e-9 and max(map(abs,ret))<=6
+              terminal+=1;max_decisions=max(max_decisions,decisions)
+          assert checks>0 and terminal==256
+          with open("evidence/checkpoints.csv","w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(scope="standalone full-deck educational compatibility only; nonredeemable fictional payoffs; no model export or deployment",open_spiel=md.version("open_spiel"),game_parameters=params,algorithm="public library external sampling MCCFR smoke test",iterations_per_repeat=200,repeat_count=2,reproducible_fingerprint=hashes[0],visited_information_sets=rows[-1]["visited_information_sets"],synthetic_paths=terminal,legal_probability_checks=checks,known_information_set_checks=known,nonuniform_probability_checks=nonuniform,maximum_decisions=max_decisions,limitations="Three-big-blind toy stack, tiny budget, no competitive opponents or performance measurement, no full-game exploitability computation, no inference about normal-stack Holdem. Unseen information sets use the library's uniform default.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("HOLDEM_COMPAT_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+          python -m pip freeze > evidence/pip-freeze.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openspiel-holdem-compatibility-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
