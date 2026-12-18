@@ -1,0 +1,98 @@
+name: Dolly 2 academic numerical units audit
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-numerical-units-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-numerical-units-audit
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9
+          python -m pip check
+      - name: Verify all research imports before training
+        run: |
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+          python -c 'import tree, torch, pyspiel; from open_spiel.python import policy; from open_spiel.python.algorithms import exploitability; from open_spiel.python.pytorch import deep_cfr; print("DEEP_CFR_IMPORT_OK")'
+      - name: Verify unit consistency on paired synthetic trajectories without training
+        run: |
+          python -u - <<'PY'
+          import csv, hashlib, inspect, json, math, pathlib
+          import numpy as np
+          import torch
+          import pyspiel
+          from open_spiel.python.pytorch import deep_cfr
+          base={"numPlayers":2,"betting":"nolimit","stack":"400 400","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fcpa"}
+          scaled={**base,"stack":"4000 4000","blind":"20 10"}
+          games=[pyspiel.load_game("universal_poker",p) for p in (base,scaled)]
+          source=inspect.getsource(deep_cfr.DeepCFRSolver)
+          pathlib.Path("evidence/installed-source.txt").write_text(source)
+          rng=np.random.default_rng(66129)
+          rows=[];rewards=[];mismatch=0;dimension_mismatch=0;raw_max=[0.,0.];binary_max=[0.,0.];scaled_tail_checks=0
+          for i in range(256):
+              a,b=[g.new_initial_state() for g in games];steps=0
+              while not a.is_terminal() and not b.is_terminal():
+                  assert a.current_player()==b.current_player()
+                  if a.is_chance_node():
+                      ca,cb=a.chance_outcomes(),b.chance_outcomes()
+                      assert ca==cb
+                      acts,p=zip(*ca);choice=int(rng.choice(acts,p=p))
+                  else:
+                      la,lb=a.legal_actions(),b.legal_actions()
+                      if la!=lb:
+                          mismatch+=1;break
+                      x,y=[np.asarray(s.information_state_tensor(),dtype=float) for s in (a,b)]
+                      # Card and seat bits are at the start; betting history and sizes follow.
+                      if x.shape!=y.shape:dimension_mismatch+=1
+                      for j,z in enumerate((x,y)):
+                          raw_max[j]=max(raw_max[j],float(np.abs(z).max()))
+                          binary_max[j]=max(binary_max[j],float(np.abs(z[:106]).max()))
+                      if x.shape==y.shape:
+                          assert np.array_equal(x[:106],y[:106])
+                          active=np.abs(x)>1
+                          if active.any():
+                              scaled_tail_checks+=1
+                              rows.append(dict(path=i,step=steps,features=len(x),large_features=int(active.sum()),max_base=float(np.abs(x).max()),max_scaled=float(np.abs(y).max()),large_components_scale_exact=bool(np.allclose(y[active],10*x[active]))))
+                      choice=int(rng.choice(la))
+                  a.apply_action(choice);b.apply_action(choice);steps+=1
+                  assert steps<250
+              if a.is_terminal() and b.is_terminal():
+                  u,v=np.array(a.returns()),np.array(b.returns())
+                  rewards.append(dict(path=i,base=float(u[0]),scaled=float(v[0]),scaled_exact=bool(np.allclose(v,10*u)),zero_sum=bool(abs(u.sum())<1e-9 and abs(v.sum())<1e-9)))
+          assert rewards and rows
+          # Independent numerical oracle: changing units multiplies a squared error by the square of the scale.
+          residual=torch.tensor([1.,-2.,3.],dtype=torch.float64)
+          t=torch.tensor([1.,10.,200.],dtype=torch.float64)
+          losses={str(k):float(((residual*k)*t.sqrt()).square().mean()) for k in (1,10)}
+          assert math.isclose(losses["10"]/losses["1"],100.)
+          for name,items in (("tensor_checks.csv",rows),("reward_checks.csv",rewards)):
+              with open("evidence/"+name,"w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(items[0]));w.writeheader();w.writerows(items)
+          report=dict(scope="standalone numerical audit of academic simulator; no training, no policy export, no competitive evaluation",paths=256,paired_terminal_paths=len(rewards),legal_action_mismatches=mismatch,feature_dimension_mismatches=dimension_mismatch,large_component_checks=scaled_tail_checks,exact_scaled_large_component_checks=sum(r["large_components_scale_exact"] for r in rows),raw_feature_max=raw_max,card_seat_max=binary_max,exact_scaled_terminal_rewards=sum(r["scaled_exact"] for r in rewards),zero_sum_terminal_rewards=sum(r["zero_sum"] for r in rewards),weighted_mse_oracle=losses,weighted_mse_scale_ratio=losses["10"]/losses["1"],installed_solver_sha256=hashlib.sha256(source.encode()).hexdigest(),limitations="Unit-sensitivity diagnosis only. Does not establish that input or target scale causes observed behavior; no optimization or trained candidate.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("NUMERICAL_UNITS_RESULT "+json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-numerical-units-audit
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
