@@ -1,0 +1,20 @@
+{
+  "independent_shared_deals": 2048,
+  "training_replicas": 3,
+  "hands_per_run": 4096,
+  "per_seed_delta_bb100": [
+    247.509765625,
+    98.88916015625,
+    95.22705078125
+  ],
+  "mean_delta_bb100": 147.20865885416666,
+  "crossed_bootstrap_ci95_bb100": [
+    -83.92059326171874,
+    389.87833658854163
+  ],
+  "net_bb_by_kind": {
+    "baseline": 40384.5,
+    "equity": 58473.5
+  },
+  "caveat": "Exploratory crossed bootstrap over deals and only three training seeds. The same deals are shared across all six runs. No P02 acceptance evidence."
+}
