@@ -1,0 +1,142 @@
+name: Dolly 2 academic raw control reconstruction
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-raw-control-reconstruction.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dolly2-raw-control-reconstruction
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dolly2-texas-academic-replica-${{ matrix.replica }}
+          run-id: 50083447039
+          github-token: ${{ github.token }}
+          path: archived
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9
+          python -m pip check
+      - name: Verify all research imports before training
+        run: |
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+          python -c 'import tree, torch, pyspiel; from open_spiel.python import policy; from open_spiel.python.algorithms import exploitability; from open_spiel.python.pytorch import deep_cfr; print("DEEP_CFR_IMPORT_OK")'
+      - name: Reconstruct the unmodified raw numerical control
+        run: |
+          python -u - <<'PY'
+          import copy, csv, hashlib, inspect, json, math, os, pathlib, random, resource, time
+          import numpy as np
+          import torch
+          import pyspiel
+          from open_spiel.python.pytorch import deep_cfr
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.use_deterministic_algorithms(True)
+          replica=int(os.environ["REPLICA"]);training_seed=70261+replica
+          random.seed(training_seed);np.random.seed(training_seed);torch.manual_seed(training_seed)
+          params={"numPlayers":2,"betting":"nolimit","stack":"400 400","blind":"2 1","numRounds":4,"firstPlayer":"2 1 1 1","numSuits":4,"numRanks":13,"numHoleCards":2,"numBoardCards":"0 3 1 1","bettingAbstraction":"fcpa"}
+          game=pyspiel.load_game("universal_poker",params)
+          opts=dict(policy_network_layers=(128,128),advantage_network_layers=(128,128),num_iterations=200,num_traversals=64,learning_rate=1e-3,batch_size_advantage=128,batch_size_strategy=128,memory_capacity=20000,policy_network_train_steps=400,advantage_network_train_steps=64)
+          sig=inspect.signature(deep_cfr.DeepCFRSolver)
+          if "seed" in sig.parameters:opts["seed"]=training_seed
+          if "device" in sig.parameters:opts["device"]="cpu"
+          solver=deep_cfr.DeepCFRSolver(game,**opts)
+          initial=copy.deepcopy(solver._policy_network).eval()
+          def digest(net):
+              h=hashlib.sha256()
+              for k,v in net.state_dict().items():
+                  assert torch.isfinite(v).all()
+                  h.update(k.encode());h.update(v.detach().cpu().contiguous().numpy().tobytes())
+              return h.hexdigest()
+          initial_hash=digest(initial)
+          start=time.monotonic()
+          print("TEXAS_ACADEMIC_START "+json.dumps(dict(replica=replica,options=opts)),flush=True)
+          final,losses,strategy_loss=solver.solve();final.eval()
+          elapsed=time.monotonic()-start
+          final_hash=digest(final)
+          assert final_hash!=initial_hash and math.isfinite(float(strategy_loss))
+          print("TEXAS_ACADEMIC_TRAINED "+json.dumps(dict(replica=replica,elapsed_seconds=elapsed,initial_hash=initial_hash,final_hash=final_hash)),flush=True)
+          dim=game.information_state_tensor_size()
+          assert (dim-106)%3==0
+          start_sizes=106+2*((dim-106)//3)
+          nt=False
+          # Fixed observations, independent of all learned policies. No game-play optimization or policy deployment.
+          panel=[]
+          rng=np.random.default_rng(6612967)
+          for pair in range(1024):
+              s=game.new_initial_state();last=None;cards=0;step=0
+              while not s.is_terminal():
+                  if s.is_chance_node():
+                      acts,p=zip(*sorted(s.chance_outcomes()));a=int(rng.choice(acts,p=p));cards+=1
+                  else:
+                      player=s.current_player();legal=s.legal_actions()
+                      x=np.asarray(s.information_state_tensor(),dtype=np.float32)
+                      assert len(x)==dim and np.isfinite(x).all()
+                      assert np.all((x[:start_sizes]==0)|(x[:start_sizes]==1))
+                      assert np.min(x[start_sizes:])>=0 and np.max(x[start_sizes:])<=400
+                      facing=bool(last is not None and last==(1-player,3,cards) and set(legal)=={0,1})
+                      panel.append((pair,step,cards,player,legal,x,facing))
+                      a=int(rng.choice(legal));last=(player,a,cards)
+                  s.apply_action(a);step+=1;assert step<250
+          assert panel and any(x[-1] for x in panel)
+          def probs(net,x,legal):
+              with torch.inference_mode():full=net(torch.tensor(x)[None]).cpu().numpy()[0]
+              p=np.asarray([full[a] for a in legal],dtype=np.float64)
+              assert np.isfinite(p).all() and np.all(p>=0) and p.sum()>0
+              p/=p.sum();return p
+          def entropy(p):
+              q=p[p>0];return float(-(q*np.log(q)).sum())
+          rows=[]
+          for pair,step,cards,player,legal,x,facing in panel:
+              a,b=probs(initial,x,legal),probs(final,x,legal)
+              rows.append(dict(path=pair,step=step,dealt_cards=cards,player=player,legal=";".join(map(str,legal)),facing_explicit_allin=facing,initial_entropy=entropy(a),trained_entropy=entropy(b),initial_fold_probability=float(a[legal.index(0)]) if 0 in legal else None,trained_fold_probability=float(b[legal.index(0)]) if 0 in legal else None,initial_max_probability=float(a.max()),trained_max_probability=float(b.max())))
+          def stats(rr):
+              assert rr
+              return {k:float(np.mean([x[k] for x in rr if x[k] is not None])) for k in ("initial_entropy","trained_entropy","initial_fold_probability","trained_fold_probability","initial_max_probability","trained_max_probability") if any(x[k] is not None for x in rr)}
+          loss_rows=[]
+          for player,vals in (losses.items() if hasattr(losses,"items") else enumerate(losses)):
+              for i,v in enumerate(vals):
+                  if v is not None:
+                      assert math.isfinite(float(v))
+                      loss_rows.append(dict(player=player,iteration=i+1,weighted_mse=float(v),mse_in_original_units=float(v)*(160000 if nt else 1)))
+          for name,data in (("fixed_observations.csv",rows),("losses.csv",loss_rows)):
+              with open("evidence/"+name,"w",newline="") as f:
+                  w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
+          fold=[x for x in rows if x["initial_fold_probability"] is not None];facing=[x for x in rows if x["facing_explicit_allin"]]
+          archived=json.loads(pathlib.Path("archived/summary.json").read_text())
+          archived_freeze=pathlib.Path("archived/pip-freeze.txt").read_text().splitlines()
+          current_freeze=pathlib.Path("evidence/pip-freeze.txt").read_text().splitlines()
+          original_loss=float(archived["strategy_loss"])
+          report=dict(scope="academic raw numerical reference reconstruction; fixed synthetic states only, no deployment",replica=replica,options=opts,initial_hash=initial_hash,final_hash=final_hash,initial_hash_exact=initial_hash==archived["initial_hash"],raw_control_exact=final_hash==archived["trained_hash"],archived_final_hash=archived["trained_hash"],strategy_loss=float(strategy_loss),archived_strategy_loss=original_loss,training_seconds=elapsed,dependency_changes=dict(added=sorted(set(current_freeze)-set(archived_freeze)),removed=sorted(set(archived_freeze)-set(current_freeze))),panel_states=len(rows),fold_legal_states=len(fold),facing_explicit_allin_states=len(facing),all_states=stats(rows),fold_legal=stats(fold),facing_explicit_allin=stats(facing),limitations="Exact unmodified solver; panel generated after training. Reports hash mismatch rather than discarding evidence. No performance or causal strategic claim, no model export.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("RAW_CONTROL_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+          lscpu > evidence/cpu.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-raw-control-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
