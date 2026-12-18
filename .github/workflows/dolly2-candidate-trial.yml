@@ -1,0 +1,74 @@
+name: Dolly 2 corrected learner bounded trial 008
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_solver.py', 'scripts/dolly2_candidate_trial.py', '.github/workflows/dolly2-candidate-trial.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-candidate-008
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1, 2]
+        kind: [baseline, equity]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      KIND: ${{ matrix.kind }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Train and evaluate on new diagnostic deals
+        run: python -u scripts/dolly2_candidate_trial.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-008-${{ matrix.kind }}-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
+  multiplayer_interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MODE: smoke
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+      - name: Check corrected solver independently at each table size
+        run: python -u scripts/dolly2_candidate_trial.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-008-multiplayer-interface
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
