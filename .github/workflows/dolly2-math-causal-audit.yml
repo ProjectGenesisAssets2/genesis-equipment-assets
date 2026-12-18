@@ -1,0 +1,45 @@
+name: Dolly 2 fixed-data mathematical causal audit 006
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_math_audit.py', '.github/workflows/dolly2-math-causal-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-math-audit-006
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Exact reference and fixed replay diagnostics
+        run: python -u scripts/dolly2_math_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-math-006-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
