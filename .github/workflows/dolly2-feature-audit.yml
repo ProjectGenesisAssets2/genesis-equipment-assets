@@ -1,0 +1,47 @@
+name: Dolly 2 public-information mathematical correction 007
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_math_core.py', 'scripts/dolly2_feature_audit.py', '.github/workflows/dolly2-feature-audit.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dolly2-feature-audit-007
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dolly2-math-006-0
+          run-id: 50301164636
+          github-token: ${{ github.token }}
+          path: frozen
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Validate correction and isolate feature contribution
+        run: python -u scripts/dolly2_feature_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-math-007
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
