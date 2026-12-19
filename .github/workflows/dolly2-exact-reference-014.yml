@@ -1,0 +1,115 @@
+name: Dolly 2 exact probability reference 014
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-exact-reference-014.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-exact-reference-014
+  cancel-in-progress: false
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1, 2]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check numpy==2.4.6 eval7==0.1.10
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Compare existing probability features with exact independent card enumeration
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import csv,hashlib,itertools,json,math,os,pathlib,random,time
+          import numpy as np
+          import eval7
+          from dolly2_math_core import CARDS,CARD_NAMES,equity_features,exact_river_equity
+          from dolly2_action_values import heads_up_shove_increment_vs_fold
+          replica=int(os.environ["REPLICA"])
+          seed=914000+replica
+          rng=random.Random(seed)
+          out=pathlib.Path("evidence")
+          start=time.monotonic()
+          def exact(hole,board):
+              unknown=[i for i in range(52) if i not in set(hole+board)]
+              hc=[CARDS[i] for i in hole]
+              wins=ties=losses=0
+              # Enumerate possible public runouts first, then private card pairs.
+              for extra in itertools.combinations(unknown,5-len(board)):
+                  bc=[CARDS[i] for i in board+extra]
+                  a=eval7.evaluate(hc+bc)
+                  available=[i for i in unknown if i not in extra]
+                  for x,y in itertools.combinations(available,2):
+                      b=eval7.evaluate([CARDS[x],CARDS[y]]+bc)
+                      if a>b:wins+=1
+                      elif a==b:ties+=1
+                      else:losses+=1
+              count=wins+ties+losses
+              assert count==math.comb(len(unknown),5-len(board))*math.comb(45,2)
+              return (wins+.5*ties)/count,count
+          def oracle_tree(p,q):
+              # Exact arithmetic of a synthetic three-leaf probability tree.
+              # This is a reference case, not a fitted opponent or a policy.
+              vals=np.array([3.,401.,-399.])
+              weights=np.array([p,(1-p)*q,(1-p)*(1-q)])
+              return float(vals@weights)
+          contracts=0
+          for p in (0.,.1,.25,.5,.75,.9,1.):
+              for q in (0.,.1,.25,.5,.75,.9,1.):
+                  ev=heads_up_shove_increment_vs_fold(pot_before=3.,additional_risk=399.,final_pot_if_called=800.,fold_probability=p,equity_when_called=q,fold_is_legal=True)
+                  assert math.isclose(ev,oracle_tree(p,q),rel_tol=0,abs_tol=1e-10)
+                  contracts+=1
+          rows=[];seen=set()
+          for street,n in [(4,48),(5,128)]:
+              for i in range(n):
+                  while True:
+                      cards=rng.sample(range(52),2+street)
+                      hole=tuple(sorted(cards[:2]));board=tuple(sorted(cards[2:]));key=(hole,board)
+                      if key not in seen:seen.add(key);break
+                  q,total=exact(hole,board)
+                  if street==5:assert math.isclose(q,exact_river_equity(hole,board),abs_tol=1e-12)
+                  # Relabel all suits consistently: exact probability must not change.
+                  if i<8:
+                      def perm(c):return 4*(c//4)+((c%4+1)%4)
+                      alt=exact(tuple(map(perm,hole)),tuple(map(perm,board)))[0]
+                      assert math.isclose(q,alt,abs_tol=1e-12)
+                  for samples in (64,256,1024):
+                      feat=equity_features(hole,board,1,samples)
+                      pred,se=map(float,feat[:2])
+                      assert 0<=pred<=1 and se>=0 and np.isfinite(feat).all()
+                      rows.append(dict(replica=replica,street="turn" if street==4 else "river",case=i,hole=" ".join(CARD_NAMES[c] for c in hole),board=" ".join(CARD_NAMES[c] for c in board),enumerated_outcomes=total,exact=q,samples=samples,estimate=pred,reported_se=se,error=pred-q))
+          assert len(rows)==528
+          groups=[]
+          for street in ("turn","river"):
+              for n in (64,256,1024):
+                  rr=[r for r in rows if r["street"]==street and r["samples"]==n]
+                  e=np.array([r["error"] for r in rr]);s=np.array([r["reported_se"] for r in rr])
+                  groups.append(dict(street=street,samples=n,states=len(rr),bias=float(e.mean()),mae=float(np.abs(e).mean()),rmse=float(np.sqrt(np.mean(e**2))),max_error=float(np.abs(e).max()),approx_normal_interval_coverage=float(np.mean(np.abs(e)<=1.96*s)),zero_reported_se=int((s==0).sum()),errors_over_10pp=int((np.abs(e)>.1).sum())))
+          with (out/"reference.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(experiment="014",replica=replica,seed=seed,reference_states=len(seen),turn_states=48,river_states=128,exact_outcomes=sum(r["enumerated_outcomes"] for r in rows if r["samples"]==64),suit_invariance_checks=16,conditional_arithmetic_checks=contracts,groups=groups,seconds=time.monotonic()-start,limitations="Uniform unknown cards only. Same hand evaluator as current feature, independent enumeration of outcomes. No opponent posterior, policy fit, strategy improvement, P02 evaluation or deployment. Approximate normal interval coverage is descriptive, not exact confidence coverage.")
+          (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("EXACT_REFERENCE_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-014-reference-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 30
