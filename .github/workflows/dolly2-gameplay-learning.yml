@@ -1,0 +1,56 @@
+name: Dolly 2 learning from played experience 017
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_gameplay_learning.py', '.github/workflows/dolly2-gameplay-learning.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-gameplay-learning-017
+  cancel-in-progress: false
+jobs:
+  learning:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: reference
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 135043d397fe63044bfb83bfcd2183843c9885e4
+          path: frozen-source
+          sparse-checkout: research/p02-frozen
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Continue policy with played experiences and evaluate frozen before-after
+        run: python -u scripts/dolly2_gameplay_learning.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-017-gameplay-learning
+          path: evidence/gameplay017/
+          retention-days: 30
+          if-no-files-found: error

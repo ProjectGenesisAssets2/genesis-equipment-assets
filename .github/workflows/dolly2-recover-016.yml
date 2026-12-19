@@ -1,0 +1,45 @@
+name: Dolly 016 recover aggregation without retraining
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-recover-016.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dolly2-016-width-*
+          path: reports
+          github-token: ${{ github.token }}
+          run-id: 50500150628
+      - name: Compare architecture means and select by validation only
+        run: |
+          python -u - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path("reports").glob("dolly2-016-width-*/summary.json"))
+          assert len(files)==9,files
+          reports=[json.loads(p.read_text()) for p in files]
+          assert all(r["experiment"]=="016" for r in reports)
+          assert {(r["architecture"][0],r["replica"]) for r in reports}=={(w,s) for w in (128,256,512) for s in (0,1,2)}
+          assert len({tuple(d["sha256"] for d in r["datasets"]) for r in reports})==1,"Dataset mismatch across jobs"
+          widths=[]
+          for width in (128,256,512):
+              rr=sorted([r for r in reports if r["architecture"]==[width,width]],key=lambda r:r["replica"])
+              early=[r["results"]["early_selected"] for r in rr]
+              widths.append(dict(width=width,parameters=rr[0]["parameters"],validation_rmse_mean=statistics.mean(x["validation_rmse_chips"] for x in early),test_rmse_mean=statistics.mean(x["test_rmse_chips"] for x in early),test_rmse_by_seed=[x["test_rmse_chips"] for x in early],selected_steps=[x["step"] for x in early],seconds_mean=statistics.mean(r["seconds"] for r in rr)))
+          selected=min(widths,key=lambda x:(x["validation_rmse_mean"],x["parameters"]))["width"]
+          report=dict(experiment="016",widths=widths,selected_width_by_validation=selected,datasets=reports[0]["datasets"],limitations="Width selected using validation only, never test. All runs share fixed synthetic traversal groups. Diagnostic regression is not a playable strategy or evidence of strength. No cross-width significance claim. No P02 or production modification.")
+          out=pathlib.Path("evidence");out.mkdir()
+          (out/"architecture_summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("ARCHITECTURE_AGGREGATE_RESULT "+json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolly2-016-recovered-aggregate
+          path: evidence/
+          retention-days: 30
