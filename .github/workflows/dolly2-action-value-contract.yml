@@ -1,0 +1,22 @@
+name: Dolly 2 conditional action value contract 012
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_action_values.py', '.github/workflows/dolly2-action-value-contract.yml']
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/dolly2_action_values.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolly2-012-action-value-contract
+          path: evidence/
+          retention-days: 30
