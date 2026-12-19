@@ -1,0 +1,204 @@
+name: Dolly 2 academic architecture comparison 016
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-architecture-comparison-016.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-architecture-comparison-016
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [0, 1, 2]
+        width: [128, 256, 512]
+    env:
+      REPLICA: ${{ matrix.replica }}
+      WIDTH: ${{ matrix.width }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Compare model widths on fresh grouped academic regression data
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import copy,csv,hashlib,json,os,pathlib,random,time
+          import numpy as np
+          import pyspiel
+          import torch
+          from open_spiel.python.pytorch import deep_cfr as dc
+          from dolly2_math_core import tensor_features
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.use_deterministic_algorithms(True)
+          out=pathlib.Path("evidence")
+          replica=int(os.environ["REPLICA"])
+          width=int(os.environ["WIDTH"])
+          assert width in (128,256,512)
+          start=time.monotonic()
+          def reset(seed):
+              random.seed(seed);np.random.seed(seed);torch.manual_seed(seed)
+          def digest(*arrays):
+              h=hashlib.sha256()
+              for a in arrays:
+                  a=np.asarray(a);h.update(str(a.shape).encode());h.update(str(a.dtype).encode());h.update(a.tobytes())
+              return h.hexdigest()
+          params=dict(numPlayers=2,betting="nolimit",stack="400 400",blind="2 1",numRounds=4,firstPlayer="2 1 1 1",numSuits=4,numRanks=13,numHoleCards=2,numBoardCards="0 3 1 1",bettingAbstraction="fcpa")
+          game=pyspiel.load_game("universal_poker",params)
+          class Recorder(dc.DeepCFRSolver):
+              def __init__(self):
+                  super().__init__(game,policy_network_layers=(128,128),advantage_network_layers=(128,128),num_iterations=1,num_traversals=1,learning_rate=.001,batch_size_advantage=128,batch_size_strategy=128,memory_capacity=50000,policy_network_train_steps=1,advantage_network_train_steps=1,seed=916000,device="cpu")
+                  self.frames=[];self.records=[]
+              def _sample_action_from_advantage(self,state,player):
+                  legal=state.legal_actions(player)
+                  p=np.zeros(self._num_actions);p[legal]=1/len(legal)
+                  return p.copy(),p
+              def _traverse_game_tree(self,state,player):
+                  self.frames.append(state)
+                  try:return super()._traverse_game_tree(state,player)
+                  finally:self.frames.pop()
+              def _append_to_advantage_buffer(self,player,data):
+                  s=self.frames[-1];m=np.zeros(self._num_actions,dtype=np.float32);m[s.legal_actions()]=1
+                  self.records.append((data.info_state.copy(),data.advantage.copy(),m,self.group,player))
+          reset(916000);rec=Recorder()
+          # Disjoint random-number domains and groups. Shared across model replicas.
+          domains=[("train",512,916101),("validation",128,916102),("test",256,916103)]
+          splits=[]
+          group_offset=0
+          for label,n,seed in domains:
+              rec.records=[];reset(seed)
+              for i in range(n):
+                  rec.group=group_offset+i
+                  rec._iteration=1
+                  for p in (0,1):rec._traverse_game_tree(game.new_initial_state(),p)
+              raw,y,legal,group,player=map(np.asarray,zip(*rec.records))
+              assert np.all(y[legal==0]==0)
+              assert np.max(np.abs((y*legal).sum(axis=1)/legal.sum(axis=1)))<1e-4
+              assert len(set(group))==n
+              x=np.stack([tensor_features(row,2,256) for row in raw]).astype(np.float32)
+              y=y.astype(np.float32)/400.
+              assert np.isfinite(x).all() and np.isfinite(y).all()
+              splits.append(dict(label=label,x=x,y=y,m=legal.astype(np.float32),group=group,hash=digest(x,y,legal,group)))
+              group_offset+=n
+              print("DATASET "+json.dumps(dict(split=label,groups=n,rows=len(x),sha256=splits[-1]["hash"])),flush=True)
+          tr,va,te=splits
+          assert not set(tr["group"])&set(va["group"]) and not set(tr["group"])&set(te["group"]) and not set(va["group"])&set(te["group"])
+          reset(916200+replica)
+          net=dc.MLP(tr["x"].shape[1],[width,width],tr["y"].shape[1],None,916200+replica);net.reset()
+          parameters=sum(p.numel() for p in net.parameters())
+          fit_start=time.monotonic()
+          init=copy.deepcopy(net.state_dict())
+          xt=torch.tensor(tr["x"]);yt=torch.tensor(tr["y"])
+          def metrics(net,data):
+              with torch.inference_mode():p=net(torch.tensor(data["x"])).numpy()
+              assert np.isfinite(p).all()
+              e=(p-data["y"])*400.;m=data["m"]
+              return float(np.sqrt((e*e*m).sum()/m.sum())),p
+          schedule=(0,32,64,128,256,512,1024)
+          rows=[];frozen={}
+          # Control and checkpoint selection use identical data, batches and weights.
+          for wd in (0.,):
+              net.load_state_dict(init);opt=torch.optim.Adam(net.parameters(),lr=.001,weight_decay=wd)
+              rg=np.random.default_rng(916300+replica)
+              checkpoints=[]
+              for step in range(1025):
+                  if step in schedule:
+                      a,_=metrics(net,tr);b,_=metrics(net,va)
+                      checkpoints.append((b,step,copy.deepcopy(net.state_dict())))
+                      rows.append(dict(weight_decay=wd,step=step,train_rmse_chips=a,validation_rmse_chips=b))
+                  if step==1024:break
+                  ids=rg.choice(len(xt),128,replace=False)
+                  opt.zero_grad();p=net(xt[ids]);loss=(p-yt[ids]).square().mean()
+                  assert torch.isfinite(loss)
+                  loss.backward();opt.step()
+              best=min(checkpoints,key=lambda v:(v[0],v[1]))
+              if wd==0.:
+                  frozen["fixed_1024"]=(checkpoints[-1][1],checkpoints[-1][2],wd)
+                  frozen["early_selected"]=(best[1],best[2],wd)
+              else:frozen["regularized_early"]=(best[1],best[2],wd)
+          # Test untouched until all checkpoints fixed; no test-based reselection.
+          results={};predictions={}
+          for name,(step,state,wd) in frozen.items():
+              net.load_state_dict(state)
+              rmse,p=metrics(net,te);predictions[name]=p
+              a,_=metrics(net,tr);b,_=metrics(net,va)
+              weightfile=out/(name+"_diagnostic.npz")
+              np.savez_compressed(weightfile,**{k:v.detach().cpu().numpy() for k,v in state.items()})
+              results[name]=dict(step=step,weight_decay=wd,train_rmse_chips=a,validation_rmse_chips=b,test_rmse_chips=rmse,weights_sha256=hashlib.sha256(weightfile.read_bytes()).hexdigest())
+          # Group bootstrap of paired squared-error changes; weights per legal entry.
+          groups=np.unique(te["group"]);m=te["m"];truth=te["y"]
+          base=(predictions["fixed_1024"]-truth)**2*400**2
+          for name in ("early_selected",):
+              diff=((predictions[name]-truth)**2*400**2-base)*m
+              totals=np.array([[diff[te["group"]==g].sum(),m[te["group"]==g].sum()] for g in groups],dtype=float)
+              rg=np.random.default_rng(916400)
+              boot=[]
+              for _ in range(3000):
+                  z=totals[rg.integers(0,len(groups),len(groups))].sum(axis=0);boot.append(z[0]/z[1])
+              results[name]["test_mse_delta_vs_fixed_ci95"]=list(map(float,np.quantile(boot,[.025,.975])))
+          with (out/"learning_curves.csv").open("w",newline="") as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(experiment="016",replica=replica,seed=916200+replica,architecture=[width,width],parameters=parameters,feature_samples=256,fit_and_evaluation_seconds=time.monotonic()-fit_start,datasets=[dict(split=d["label"],rows=len(d["x"]),groups=len(set(d["group"])),sha256=d["hash"]) for d in splits],results=results,seconds=time.monotonic()-start,limitations="Academic fixed uniform-policy regression only. Fresh independent traversal groups, shared across all nine width/seed combinations. Labels are noisy sampled advantages, not exact action values. Weights are diagnostic regression checkpoints, not a playable policy. No P02 data, policy export or competitive validation. No change to existing solver.")
+          (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("ARCHITECTURE_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-016-width-${{ matrix.width }}-replica-${{ matrix.replica }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: warn
+
+  aggregate:
+    needs: diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dolly2-016-width-*
+          path: reports
+      - name: Compare architecture means and select by validation only
+        run: |
+          python -u - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path("reports").rglob("summary.json"))
+          assert len(files)==9,files
+          reports=[json.loads(p.read_text()) for p in files]
+          assert all(r["experiment"]=="016" for r in reports)
+          assert {(r["architecture"][0],r["replica"]) for r in reports}=={(w,s) for w in (128,256,512) for s in (0,1,2)}
+          assert len({tuple(d["sha256"] for d in r["datasets"]) for r in reports})==1,"Dataset mismatch across jobs"
+          widths=[]
+          for width in (128,256,512):
+              rr=sorted([r for r in reports if r["architecture"]==[width,width]],key=lambda r:r["replica"])
+              early=[r["results"]["early_selected"] for r in rr]
+              widths.append(dict(width=width,parameters=rr[0]["parameters"],validation_rmse_mean=statistics.mean(x["validation_rmse_chips"] for x in early),test_rmse_mean=statistics.mean(x["test_rmse_chips"] for x in early),test_rmse_by_seed=[x["test_rmse_chips"] for x in early],selected_steps=[x["step"] for x in early],seconds_mean=statistics.mean(r["seconds"] for r in rr)))
+          selected=min(widths,key=lambda x:(x["validation_rmse_mean"],x["parameters"]))["width"]
+          report=dict(experiment="016",widths=widths,selected_width_by_validation=selected,datasets=reports[0]["datasets"],limitations="Width selected using validation only, never test. All runs share fixed synthetic traversal groups. Diagnostic regression is not a playable strategy or evidence of strength. No cross-width significance claim. No P02 or production modification.")
+          out=pathlib.Path("evidence");out.mkdir()
+          (out/"architecture_summary.json").write_text(json.dumps(report,indent=2)+"\n")
+          print("ARCHITECTURE_AGGREGATE_RESULT "+json.dumps(report),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolly2-016-aggregate
+          path: evidence/
+          retention-days: 30
