@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [research-dolly2-academic]
-    paths: ['research/dolly2-017/evaluation-inputs/**', '.github/workflows/dolly2-evaluate-saved-017.yml']
+    paths: ['research/dolly2-017/evaluation-inputs/actor-8.npz', 'research/dolly2-017/evaluation-inputs/before.csv', 'scripts/dolly2_evaluate_saved_017.py']
 permissions:
   contents: read
 concurrency:

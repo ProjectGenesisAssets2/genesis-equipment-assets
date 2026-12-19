@@ -1,0 +1,14 @@
+{
+  "independent_pairs": 1024,
+  "paired_decks_verified": true,
+  "train_test_seeds_disjoint": true,
+  "csv_totals_verified": true,
+  "paired_improvement_bb100": 912.6953125,
+  "paired_improvement_ci95": [
+    667.872919094387,
+    1157.517705905613
+  ],
+  "before_full_stack_losses": 217,
+  "after_full_stack_losses": 107,
+  "acceptance": false
+}

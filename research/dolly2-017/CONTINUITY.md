@@ -57,9 +57,10 @@ una comparación pareada ni prueban mejora independiente. No seleccionar la
 tanda 8 por ser positiva: ya estaba fijada antes de ejecutar.
 
 La evaluación inicial completó 2.048 manos / 1.024 repartos: −19.256,5 BB,
-−940,26 BB/100, IC95% [−1.237,95; −642,57]. La evaluación final fue interrumpida
-y no produjo CSV completo: **no hay todavía resultado antes/después válido**.
-No confundir ese saldo inicial con las manos distintas del piloto 010.
+−940,26 BB/100, IC95% [−1.237,95; −642,57]. La primera evaluación final fue
+interrumpida y no produjo CSV completo. Se completó posteriormente sin
+reentrenar; consultar el resultado verificado más abajo. No confundir ese
+saldo inicial con las manos distintas del piloto 010.
 
 La prueba de aprendizaje exacta elevó la probabilidad de la acción que siempre
 paga +1 desde 0,5 a 0,5399148, redujo la de −1 a 0,4600851 y mantuvo cero masa
@@ -71,16 +72,54 @@ de póker. No se certifica mejora contra P02 ni funcionalidad estratégica 2–1
 Los checkpoints privados conservan actor, crítico, optimizadores, estados
 aleatorios y experiencias. `actor-8.npz` contiene exclusivamente el actor
 experimental final, extraído sin entrenar ni jugar localmente y con hash igual
-al checkpoint. No se publicó ese archivo ni la clave privada.
+al checkpoint. Gabriel autorizó publicar ese actor; quedó disponible en el
+repositorio. La clave privada, los optimizadores y las experiencias completas
+siguen privados.
 
 Está preparado `scripts/dolly2_evaluate_saved_017.py` y su workflow manual:
 carga el actor exacto, comprueba su hash y completa solo la evaluación de las
-1.024 parejas originales. No reconstruye ni entrena modelos. La publicación
-de esos pesos en el repositorio público requiere resolver la consulta de
-autorización presentada al usuario; hasta entonces permanecen privados.
+1.024 parejas originales. No reconstruye ni entrena modelos. Esa evaluación
+ya terminó correctamente tras la autorización del usuario.
 
 El límite de tiempo expuso una corrección operativa necesaria: entrenamiento
 y evaluación deben ser jobs separados. No relanzar el workflow completo 017.
 Conservar el protocolo de etapa 8; no sustituir por un checkpoint elegido con
 el test. El informe 016 quedó corregido permanentemente con lectura exacta y
 artefactos delimitados, ahora bajo ejecución manual para evitar repeticiones.
+
+## Evaluación final completada y auditada
+
+Run: https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/50510367733
+Commit de publicación autorizada: `96fd8f63fc712c9da2de6af5bd8c3461927f89aa`.
+115,27 segundos de evaluación; cero actualizaciones de entrenamiento. El
+actor cargado coincide con la etapa 8. Pasaron 128 comprobaciones de entradas
+invariantes ante cambios de cartas ocultas; historia máxima: 22 eventos.
+
+| Métrica, mismas 2.048 manos / 1.024 repartos | Inicial | Tras aprender |
+|---|---:|---:|
+| Saldo BB | −19.256,5 | −564,5 |
+| BB/100 | −940,26 | −27,56 |
+| IC95% BB/100 | [−1.237,95; −642,57] | [−282,95; +227,82] |
+| Ganancias brutas BB | 34.097,5 | 24.561 |
+| Pérdidas brutas BB | 53.354 | 25.125,5 |
+| Ganancias / pérdidas | 0,6391 | 0,9775 |
+| Pérdidas de stack completo | 217 | 107 |
+
+Mejora pareada: **+912,70 BB/100**, IC95% **[+667,87; +1.157,52]**.
+La diferencia favorece a la versión aprendida en este piloto. El rendimiento
+absoluto final sigue siendo negativo y su intervalo incluye cero: no demuestra
+victoria contra P02. Tampoco alcanza la razón objetivo de 1,30 ni los 10.000
+repartos independientes de aceptación. Solo una semilla de aprendizaje, un
+oponente congelado y heads-up; no extrapolar a diez jugadores.
+
+El artefacto 17318134848 se descargó y su SHA-256 coincide con Actions:
+`0ade2e7e2ef365abb8e445a524a6a2d3aad9c9f739bbc4d0db3ec3ad19dc8917`.
+`scripts/audit_saved_017.py` recalculó los saldos y el intervalo desde los CSV,
+verificó coincidencia de repartos/asientos y separación de semillas de
+entrenamiento. El test no se utilizó para actualizar ni seleccionar pesos.
+
+Estado: **aprendizaje jugando implementado y mejora observada verificada;
+solución competitiva completa pendiente**. Conservar etapa 8 como candidato
+experimental, sin integrar en producción. El siguiente trabajo debe partir
+de sus pesos y usar nuevas manos de entrenamiento y evaluación; repetir el
+test 017 para elegir cambios convertiría esta muestra en datos de validación.

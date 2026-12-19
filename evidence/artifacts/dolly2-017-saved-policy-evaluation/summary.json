@@ -1,0 +1,44 @@
+{
+  "experiment": "017-evaluation-only",
+  "before": {
+    "hands": 2048,
+    "pairs": 1024,
+    "net_bb": -19256.5,
+    "bb100": -940.2587890625,
+    "ci95_bb100": [
+      -1237.9487501810308,
+      -642.5688279439693
+    ],
+    "gains_bb": 34097.5,
+    "losses_bb": 53354.0,
+    "gain_loss_ratio": 0.639080481313491
+  },
+  "after": {
+    "hands": 2048,
+    "pairs": 1024,
+    "net_bb": -564.5,
+    "bb100": -27.5634765625,
+    "ci95_bb100": [
+      -282.9502686489433,
+      227.82331552394328
+    ],
+    "gains_bb": 24561.0,
+    "losses_bb": 25125.5,
+    "gain_loss_ratio": 0.9775327854172057
+  },
+  "paired_improvement_bb100": 912.6953125,
+  "paired_improvement_ci95": [
+    667.872919094387,
+    1157.517705905613
+  ],
+  "restored_actor_identical": true,
+  "model_hash": "f89bb03d525d809b71eedd66807bc210ea51230ae72b00c9cac63fc8cd3b1d39",
+  "training_updates_this_run": 0,
+  "hidden_information_checks": 128,
+  "train_test_decks_disjoint": true,
+  "frozen_test_policy": true,
+  "max_history": 22,
+  "seconds": 115.26580411700007,
+  "acceptance": false,
+  "limitations": "Completes evaluation interrupted by 017 timeout. Same predeclared final stage and test deals. One seed, one frozen opponent, heads-up only. Not final acceptance or general multiplayer strength."
+}
