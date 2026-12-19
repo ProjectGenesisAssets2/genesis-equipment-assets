@@ -1,8 +1,6 @@
 name: Dolly 2 academic architecture comparison 016
 on:
-  push:
-    branches: [research-dolly2-academic]
-    paths: ['.github/workflows/dolly2-architecture-comparison-016.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -163,9 +161,13 @@ jobs:
         if: always()
         with:
           name: dolly2-016-width-${{ matrix.width }}-replica-${{ matrix.replica }}
-          path: evidence/
+          path: |
+            evidence/summary.json
+            evidence/learning_curves.csv
+            evidence/*_diagnostic.npz
+            evidence/pip-freeze.txt
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: error
 
   aggregate:
     needs: diagnostic
@@ -180,7 +182,7 @@ jobs:
         run: |
           python -u - <<'PY'
           import json,pathlib,statistics
-          files=list(pathlib.Path("reports").rglob("summary.json"))
+          files=list(pathlib.Path("reports").glob("dolly2-016-width-*/summary.json"))
           assert len(files)==9,files
           reports=[json.loads(p.read_text()) for p in files]
           assert all(r["experiment"]=="016" for r in reports)
