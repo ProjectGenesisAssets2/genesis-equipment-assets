@@ -1,6 +1,9 @@
 name: Dolly 017 saved-policy evaluation only
 on:
   workflow_dispatch:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['research/dolly2-017/evaluation-inputs/**', '.github/workflows/dolly2-evaluate-saved-017.yml']
 permissions:
   contents: read
 concurrency:

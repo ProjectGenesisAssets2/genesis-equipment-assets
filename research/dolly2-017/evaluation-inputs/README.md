@@ -1,0 +1,1 @@
+Pesos experimentales de Dolly 017, etapa 8. Publicación autorizada por Gabriel el 19/12/2026. Solo actor entrenado en partidas simuladas; no incluye clave privada, optimizadores ni experiencias. Evaluación pendiente; no certifica fuerza competitiva. before.csv conserva el control inicial de las 1.024 parejas predeclaradas.
