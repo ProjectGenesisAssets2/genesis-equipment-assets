@@ -1,0 +1,59 @@
+name: Dolly 2 exact archived shove diagnostic 011
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['scripts/dolly2_shove_replay.py', '.github/workflows/dolly2-shove-replay.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dolly2-shove-replay-011
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: reference
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 135043d397fe63044bfb83bfcd2183843c9885e4
+          path: frozen-source
+          sparse-checkout: research/p02-frozen
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: dolly2-010-p02-pilot
+          run-id: 50368962118
+          github-token: ${{ github.token }}
+          path: archived
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 eval7==0.1.10
+          mkdir -p evidence
+          python -m pip freeze > evidence/pip-freeze.txt
+      - name: Replay fixed decisions and measure missing shove diagnostics
+        run: python -u scripts/dolly2_shove_replay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-011-shove-replay
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
