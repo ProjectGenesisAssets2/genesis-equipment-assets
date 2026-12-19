@@ -1,0 +1,78 @@
+{
+  "hands": 2048,
+  "decisions": 4832,
+  "by_final_own_action": {
+    "other_fold": {
+      "hands": 532,
+      "net_bb": -1496.0,
+      "gross_gains_bb": 0,
+      "gross_losses_bb": 1496.0,
+      "full_stack_losses": 0
+    },
+    "last_pot_raise": {
+      "hands": 530,
+      "net_bb": -507.0,
+      "gross_gains_bb": 3019.5,
+      "gross_losses_bb": 3526.5,
+      "full_stack_losses": 0
+    },
+    "last_allin_raise": {
+      "hands": 733,
+      "net_bb": -7664.0,
+      "gross_gains_bb": 36136.0,
+      "gross_losses_bb": 43800.0,
+      "full_stack_losses": 219
+    },
+    "other_call": {
+      "hands": 253,
+      "net_bb": -2215.0,
+      "gross_gains_bb": 992.0,
+      "gross_losses_bb": 3207.0,
+      "full_stack_losses": 0
+    }
+  },
+  "by_final_decision_street": {
+    "0": {
+      "hands": 904,
+      "net_bb": -969.0,
+      "gross_gains_bb": 22077.0,
+      "gross_losses_bb": 23046.0,
+      "full_stack_losses": 114
+    },
+    "3": {
+      "hands": 479,
+      "net_bb": -4359.0,
+      "gross_gains_bb": 5351.5,
+      "gross_losses_bb": 9710.5,
+      "full_stack_losses": 13
+    },
+    "2": {
+      "hands": 293,
+      "net_bb": -4461.0,
+      "gross_gains_bb": 5410.0,
+      "gross_losses_bb": 9871.0,
+      "full_stack_losses": 46
+    },
+    "1": {
+      "hands": 372,
+      "net_bb": -2093.0,
+      "gross_gains_bb": 7309.0,
+      "gross_losses_bb": 9402.0,
+      "full_stack_losses": 46
+    }
+  },
+  "facing_allin": {
+    "decisions": 0,
+    "choices": {},
+    "mean_fold_probability": null
+  },
+  "realized_call_increment_vs_fold": {
+    "hands": 0,
+    "sum_bb": 0,
+    "ci95_bb100_across_all_paired_deals": [
+      0.0,
+      0.0
+    ]
+  },
+  "limitations": "Groups describe the final own action, not causal attribution of all earlier losses. Call-minus-fold uses observed returns for those selected calls; it is not an estimate of the correct decision for every unobserved hand or a justification for folding all all-ins. No cards/equity or alternative raise values were logged."
+}

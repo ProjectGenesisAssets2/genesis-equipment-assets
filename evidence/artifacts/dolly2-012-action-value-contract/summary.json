@@ -1,0 +1,7 @@
+{
+  "exact_tree_increment": -38.0,
+  "incorrect_unconditional_substitution_increment": 42.0,
+  "scale_invariance": true,
+  "invalid_inputs_rejected": true,
+  "limitation": "Arithmetic unit tests only. No fold/call probability model fitted and no policy change approved."
+}

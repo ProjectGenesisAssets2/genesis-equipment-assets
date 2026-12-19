@@ -1,0 +1,80 @@
+{
+  "experiment": "011",
+  "replayed_hands": 2048,
+  "reproduced_net_bb": -11882,
+  "all_shoves": {
+    "hands": 733,
+    "net_bb": -7664.0,
+    "uniform_equity_mean": 0.5872164904502046,
+    "auditor_dealt_hand_equity_mean": 0.540903713335607,
+    "break_even_if_called_vs_fold_mean": 0.4873243519781719,
+    "below_called_break_even": 298,
+    "fold_was_legal": 266,
+    "realized_increment_vs_legal_fold_bb": -4457.5
+  },
+  "by_p02_response": {
+    "fold": {
+      "hands": 326,
+      "net_bb": 536.0,
+      "uniform_equity_mean": 0.6012988880368099,
+      "auditor_dealt_hand_equity_mean": 0.6921192005368099,
+      "break_even_if_called_vs_fold_mean": 0.4962231595092025,
+      "below_called_break_even": 40,
+      "fold_was_legal": 87,
+      "realized_increment_vs_legal_fold_bb": 130.5
+    },
+    "call": {
+      "hands": 407,
+      "net_bb": -8200.0,
+      "uniform_equity_mean": 0.5759367321867321,
+      "auditor_dealt_hand_equity_mean": 0.41978270884520885,
+      "break_even_if_called_vs_fold_mean": 0.4801965601965602,
+      "below_called_break_even": 258,
+      "fold_was_legal": 179,
+      "realized_increment_vs_legal_fold_bb": -4588.0
+    }
+  },
+  "called_by_street": {
+    "0": {
+      "hands": 227,
+      "net_bb": -1000.0,
+      "uniform_equity_mean": 0.5539303414096917,
+      "auditor_dealt_hand_equity_mean": 0.4632433920704846,
+      "break_even_if_called_vs_fold_mean": 0.4975660792951541,
+      "below_called_break_even": 137,
+      "fold_was_legal": 107,
+      "realized_increment_vs_legal_fold_bb": -1299.0
+    },
+    "1": {
+      "hands": 81,
+      "net_bb": -2400.0,
+      "uniform_equity_mean": 0.5690586419753086,
+      "auditor_dealt_hand_equity_mean": 0.3629436728395062,
+      "break_even_if_called_vs_fold_mean": 0.4840123456790123,
+      "below_called_break_even": 57,
+      "fold_was_legal": 37,
+      "realized_increment_vs_legal_fold_bb": -1600.0
+    },
+    "2": {
+      "hands": 72,
+      "net_bb": -4600.0,
+      "uniform_equity_mean": 0.5995008680555556,
+      "auditor_dealt_hand_equity_mean": 0.3235677083333333,
+      "break_even_if_called_vs_fold_mean": 0.44309027777777776,
+      "below_called_break_even": 51,
+      "fold_was_legal": 24,
+      "realized_increment_vs_legal_fold_bb": -1519.0
+    },
+    "3": {
+      "hands": 27,
+      "net_bb": -200.0,
+      "uniform_equity_mean": 0.71875,
+      "auditor_dealt_hand_equity_mean": 0.48148148148148145,
+      "break_even_if_called_vs_fold_mean": 0.4216666666666666,
+      "below_called_break_even": 13,
+      "fold_was_legal": 11,
+      "realized_increment_vs_legal_fold_bb": -170.0
+    }
+  },
+  "limitations": "Retrospective selected-shove audit, not a new policy evaluation. Dealt-hand equity is privileged diagnostic information, not an implementable player input. Called-only results omit profitable opponent folds; they do not justify disabling every shove. No causal claim that uniform equity alone explains all losses; no P02-specific strategy training."
+}
