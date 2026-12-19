@@ -1,0 +1,126 @@
+name: Dolly 017b frozen academic generalization controls
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-frozen-generalization-017b.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-frozen-generalization-017b
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [uniform, passive, pot]
+    env:
+      PROFILE: ${{ matrix.profile }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: reference:scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+      - name: Evaluate fixed existing actor on new synthetic trajectories without training
+        run: |
+          python -u - <<'PY'
+          import ast,csv,hashlib,json,math,os,pathlib,time
+          import numpy as np
+          import torch
+          from poker_lab.game import HoldemState,GameSpec,Action
+          from open_spiel.python.pytorch import deep_cfr as dc
+          from dolly2_math_core import tensor_features
+          from dolly2_fullgame_bridge import compact_tensor,menu,action_for_slot
+          torch.set_num_threads(1);torch.set_num_interop_threads(1);torch.use_deterministic_algorithms(True)
+          profile=os.environ['PROFILE']
+          assert profile in ('uniform','passive','pot')
+          src=ast.parse(pathlib.Path('scripts/dolly2_gameplay_learning.py').read_text())
+          wanted={'inputs','distribution','ci','metrics'}
+          nodes=[n for n in src.body if isinstance(n,ast.FunctionDef) and n.name in wanted]
+          assert len(nodes)==len(wanted)
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),'frozen_functions','exec'))
+          def digest(net):
+              h=hashlib.sha256()
+              for k,v in net.state_dict().items():
+                  assert torch.isfinite(v).all()
+                  h.update(k.encode());h.update(v.detach().numpy().tobytes())
+              return h.hexdigest()
+          def seed(domain,i,j=0):
+              return int.from_bytes(hashlib.sha256(f'dolly2-017b-independent:{domain}:{i}:{j}'.encode()).digest()[:4],'big')
+          def oldseed(domain,i):
+              return int.from_bytes(hashlib.sha256(f'dolly2-017:{domain}:{i}:0'.encode()).digest()[:4],'big')
+          spec=GameSpec(stack=400,small_blind=1,big_blind=2)
+          net=dc.MLP(187,[128,128],4,torch.nn.Softmax(dim=-1),923900)
+          with np.load('research/dolly2-017/evaluation-inputs/actor-8.npz',allow_pickle=False) as z:
+              net.load_state_dict({k:torch.from_numpy(z[k].copy()) for k in z.files})
+          net.eval()
+          expected='f89bb03d525d809b71eedd66807bc210ea51230ae72b00c9cac63fc8cd3b1d39'
+          assert digest(net)==expected
+          old={oldseed('train-deck',i) for i in range(2048)}|{oldseed('test-deck',i) for i in range(1024)}
+          decks={seed('deck',i) for i in range(512)}
+          assert len(decks)==512 and decks.isdisjoint(old)
+          rows=[];history=0;decisions=0;start=time.monotonic()
+          for pair in range(512):
+              ds=seed('deck',pair)
+              for seat in (0,1):
+                  s=HoldemState.new(ds,spec)
+                  actor_rng=np.random.default_rng(seed('actor',pair,seat))
+                  rival_rng=np.random.default_rng(seed('rival',pair,1-seat))
+                  moves=0
+                  while not s.is_terminal():
+                      legal=menu(s)
+                      assert legal
+                      if s.current_player()==seat:
+                          x,m=inputs(s)
+                          with torch.inference_mode():
+                              p=distribution(net,torch.from_numpy(x)[None],torch.from_numpy(m)[None])[0].numpy().astype(float)
+                          assert np.isfinite(p).all() and (p>=0).all()
+                          assert all(p[a]==0 for a in range(4) if a not in legal)
+                          p/=p.sum()
+                          a=int(actor_rng.choice(4,p=p));decisions+=1
+                      elif profile=='uniform':
+                          a=int(rival_rng.choice(sorted(legal)))
+                      elif profile=='passive':
+                          a=1 if 1 in legal else min(legal)
+                      else:
+                          a=2 if 2 in legal else (1 if 1 in legal else min(legal))
+                      assert a in legal
+                      s.apply_action(action_for_slot(s,a))
+                      moves+=1;assert moves<250
+                      history=max(history,len(s.raw.history()))
+                  ret=s.returns();assert sum(ret)==0
+                  rows.append(dict(pair=pair,seat=seat,deck_seed=ds,net_bb=ret[seat]/2,actions=moves))
+          assert digest(net)==expected
+          out=pathlib.Path('evidence017b');out.mkdir()
+          with (out/'hands.csv').open('w',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(experiment='017b',profile=profile,metrics=metrics(rows),actor_hash=expected,decisions=decisions,maximum_history=history,training_updates=0,old_decks_disjoint=True,seconds=time.monotonic()-start,limitations='Frozen actor evaluation versus simple scripted synthetic agents only. Shared 512 deals across profiles. No baseline weights comparison, no new P02 evaluation, no policy improvement or production integration. Not an acceptance test.')
+          (out/'summary.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('FROZEN_GENERALIZATION_RESULT '+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-017b-${{ matrix.profile }}
+          path: evidence017b/
+          retention-days: 30
+          if-no-files-found: warn
