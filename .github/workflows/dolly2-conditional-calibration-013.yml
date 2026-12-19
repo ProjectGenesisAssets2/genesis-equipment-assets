@@ -1,0 +1,91 @@
+name: Dolly 2 retrospective conditional calibration 013
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-conditional-calibration-013.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dolly2-conditional-calibration-013
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dolly2-011-shove-replay
+          run-id: 50472850078
+          github-token: ${{ github.token }}
+          path: archived
+      - run: |
+          python -m pip install --disable-pip-version-check numpy==2.4.6
+          mkdir -p evidence
+      - name: Retrospective probability calibration on grouped heldout observations
+        run: |
+          python -u - <<'PY'
+          import csv, hashlib, json, pathlib
+          import numpy as np
+          with open("archived/shoves.csv") as f: rows=list(csv.DictReader(f))
+          assert len(rows)==733 and sum(float(r["net_bb"]) for r in rows)==-7664
+          # Only public decision-time features. Private-card oracle is an audit label, never an input.
+          def features(r):
+              st=int(r["street"]);q=float(r["uniform_equity_feature"])
+              own=float(r["own"])/400;opp=float(r["opponent_paid"])/400
+              assert 0<=st<=3 and 0<=q<=1 and 0<=own<=1 and 0<=opp<=1
+              return [1.,q,own,opp,float(st==1),float(st==2),float(st==3)]
+          x=np.asarray([features(r) for r in rows],dtype=float)
+          pids=np.array([int(r["pair"]) for r in rows])
+          y=np.array([r["p02_response"]=="call" for r in rows],dtype=float)
+          z=np.array([float(r["auditor_equity_vs_dealt_hand"]) for r in rows])
+          u=x[:,1]; assert np.all((z>=0)&(z<=1)) and int(y.sum())==407
+          # Predeclared split by deal pair, not by row/seat.
+          test=np.array([int(hashlib.sha256(f"dolly2-013-fixed:{i}".encode()).hexdigest()[:8],16)%10<3 for i in pids])
+          train=~test
+          assert not (set(pids[train])&set(pids[test]))
+          ct=train&(y==1);ce=test&(y==1)
+          assert ct.sum()>100 and ce.sum()>50
+          def fit(a,b):
+              # Fixed regularized fractional logistic model for descriptive calibration.
+              w=np.zeros(a.shape[1]);reg=np.r_[0.,np.full(a.shape[1]-1,0.03)]
+              for _ in range(1000):
+                  pr=1/(1+np.exp(-np.clip(a@w,-40,40)))
+                  w-=0.15*(a.T@(pr-b)/len(a)+reg*w)
+              assert np.isfinite(w).all()
+              return w
+          def pred(a,w):return 1/(1+np.exp(-np.clip(a@w,-40,40)))
+          wc=fit(x[train],y[train]);we=fit(x[ct],z[ct])
+          pc=pred(x,wc);pe=pred(x,we)
+          prior_c=float(y[train].mean());prior_e=float(z[ct].mean())
+          def mse(a,b):return float(np.mean((a-b)**2))
+          def interval_grouped(lossdiff,ids):
+              groups=np.unique(ids)
+              by=np.array([[lossdiff[ids==g].sum(),(ids==g).sum()] for g in groups])
+              rg=np.random.default_rng(130019)
+              boot=[]
+              for _ in range(3000):
+                  ix=rg.integers(0,len(groups),len(groups))
+                  q=by[ix].sum(axis=0);boot.append(q[0]/q[1])
+              return list(map(float,np.quantile(boot,[.025,.975])))
+          dcall=(pc[test]-y[test])**2-(prior_c-y[test])**2
+          deq=(pe[ce]-z[ce])**2-(u[ce]-z[ce])**2
+          dconst=(pe[ce]-z[ce])**2-(prior_e-z[ce])**2
+          report=dict(experiment="013",scope="retrospective academic calibration; no policy training, export, deployment or new game evaluation",rows=len(rows),train_rows=int(train.sum()),test_rows=int(test.sum()),train_pairs=len(set(pids[train])),test_pairs=len(set(pids[test])),called_train=int(ct.sum()),called_test=int(ce.sum()),test_call_rate=float(y[test].mean()),call_prior=prior_c,call_predicted_mean=float(pc[test].mean()),call_constant_brier=mse(prior_c,y[test]),call_public_brier=mse(pc[test],y[test]),call_brier_delta_ci95=interval_grouped(dcall,pids[test]),called_equity_audit_mean=float(z[ce].mean()),called_uniform_mean=float(u[ce].mean()),called_calibrated_mean=float(pe[ce].mean()),called_constant_mse=mse(prior_e,z[ce]),called_uniform_mse=mse(u[ce],z[ce]),called_public_mse=mse(pe[ce],z[ce]),called_mse_delta_vs_uniform_ci95=interval_grouped(deq,pids[ce]),called_mse_delta_vs_constant_ci95=interval_grouped(dconst,pids[ce]),limitations="Selected archived all-ins from a single old policy and comparator. Grouped retrospective split, not new independent matches. Equity targets are noisy retrospective audit labels; no private cards used as predictors. Does not demonstrate causal decision quality or competitive improvement; no policy or weights exported.")
+          pathlib.Path("evidence/summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+          print("CONDITIONAL_CALIBRATION_RESULT "+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-013-conditional-calibration
+          path: evidence/
+          retention-days: 30
