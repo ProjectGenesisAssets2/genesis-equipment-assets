@@ -35,3 +35,14 @@ class TableLearner:
         for n,live,street,bucket,legal,a,count,total in rows:
             policy.memory[(n,live,street,bucket,tuple(legal)),a]=(count,total)
         return policy
+
+class RelativeLearner(TableLearner):
+    def observe(self,tensor,n,folded,seat,legal):
+        live=n-1-len(folded)
+        assert 1<=live<n<=10 and seat not in folded
+        cards=np.asarray(tensor)[n:n+104]
+        hole=tuple(map(int,np.flatnonzero(cards[:52])))
+        board=tuple(map(int,np.flatnonzero(cards[52:])))
+        q=float(equity_features(hole,board,live,48)[0])
+        bucket=sum(q*(live+1)>=cut for cut in (.5,.8,1.,1.25,1.6))
+        return (n,live,len(board),bucket,tuple(sorted(legal)))
