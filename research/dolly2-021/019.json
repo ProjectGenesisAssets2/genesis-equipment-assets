@@ -1,0 +1,28 @@
+{
+  "experiment": "019",
+  "model_hash": "f89bb03d525d809b71eedd66807bc210ea51230ae72b00c9cac63fc8cd3b1d39",
+  "p02_pin": "94920061e669c5e4399e08d69ebc21d87e184a31",
+  "hands": 20000,
+  "independent_pairs": 10000,
+  "net_bb": 147060.5,
+  "bb100": 735.3025,
+  "bb100_ci95": [
+    677.1812189939903,
+    793.4237810060097
+  ],
+  "gross_gains_bb": 210347.0,
+  "gross_losses_bb": 63286.5,
+  "gain_loss_ratio": 3.3237262291325953,
+  "margin_ci95_bb100": [
+    579.532029417408,
+    701.213470582592
+  ],
+  "mirror_pairs": 160,
+  "privacy_checks": 640,
+  "training_updates": 0,
+  "changed_actions": 18178,
+  "shoves": 2734,
+  "full_losses": 217,
+  "acceptance": true,
+  "limitations": "Frozen stage-8 actor plus risk overlay, independent paired deal test against original fixed P02 in academic heads-up simulator only. Normal CI over deal pairs; does not quantify training-seed variability or general multiplayer performance. No model changes or automatic integration."
+}
