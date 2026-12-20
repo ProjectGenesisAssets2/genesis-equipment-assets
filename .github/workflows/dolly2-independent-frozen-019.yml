@@ -1,0 +1,223 @@
+name: Dolly 019 risk overlay vs frozen P02
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-independent-frozen-019.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-independent-frozen-019
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: reference:scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 135043d397fe63044bfb83bfcd2183843c9885e4
+          path: frozen-source
+          sparse-checkout: research/p02-frozen
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10
+          python -m pip check
+      - name: Evaluate immutable existing policy with new paired deals
+        run: |
+          python -u - <<'PY'
+          import ast,csv,hashlib,json,math,os,pathlib,subprocess,time
+          import numpy as np
+          import torch
+          from poker_lab.game import HoldemState,GameSpec,Action
+          from open_spiel.python.pytorch import deep_cfr as dc
+          from dolly2_math_core import tensor_features
+          from dolly2_fullgame_bridge import compact_tensor,menu,action_for_slot
+          ROOT=pathlib.Path('frozen-source/research/p02-frozen')
+          manifest=json.loads((ROOT/'manifest.json').read_text())
+          assert manifest['source_commit']=='94920061e669c5e4399e08d69ebc21d87e184a31'
+          for name,expected in manifest['git_blob_sha1'].items():
+              b=(ROOT/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==expected
+          tree=ast.parse(pathlib.Path('scripts/dolly2_p02_pilot.py').read_text())
+          nodes=[n for n in tree.body if (isinstance(n,(ast.FunctionDef,ast.ClassDef)) and n.name in ('Rival','digest')) or (isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='WORKER' for t in n.targets))]
+          assert len(nodes)==3
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),'verified_adapter','exec'))
+          tree=ast.parse(pathlib.Path('scripts/dolly2_gameplay_learning.py').read_text())
+          wanted={'inputs','distribution'}
+          nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in wanted]
+          assert len(nodes)==2
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),'frozen_inputs','exec'))
+          torch.set_num_threads(1);torch.set_num_interop_threads(1)
+          torch.use_deterministic_algorithms(True)
+          shard=int(os.environ['SHARD']);assert 0<=shard<10
+          spec=GameSpec(stack=400,small_blind=1,big_blind=2)
+          net=dc.MLP(187,[128,128],4,torch.nn.Softmax(dim=-1),923900)
+          with np.load('research/dolly2-017/evaluation-inputs/actor-8.npz',allow_pickle=False) as z:
+              net.load_state_dict({k:torch.from_numpy(z[k].copy()) for k in z.files})
+          net.eval()
+          expected='f89bb03d525d809b71eedd66807bc210ea51230ae72b00c9cac63fc8cd3b1d39'
+          assert digest(net)==expected
+          def h(text):
+              return int.from_bytes(hashlib.sha256(text.encode()).digest()[:4],'big')
+          def seed(domain,i,j=0):
+              return h(f'dolly2-019-frozen-v1:{domain}:{i}:{j}')
+          old={h(f'dolly2-017:train-deck:{i}:0') for i in range(2048)}
+          old|={h(f'dolly2-017:test-deck:{i}:0') for i in range(1024)}
+          old|={h(f'dolly2-017b-independent:deck:{i}:0') for i in range(512)}
+          old|={h(f'dolly2-010-pilot:deck:{i}:0') for i in range(1024)}
+          from dolly2_risk019 import choose
+          old.update(h(f'dolly2-018-frozen-v1:deck:{i}:0') for i in range(10100))
+          decks=[];seen=set(old);i=0
+          while len(decks)<10000:
+              ds=seed('deck',i);i+=1
+              if ds not in seen:seen.add(ds);decks.append(ds)
+          assert len(set(decks))==10000 and set(decks).isdisjoint(old)
+          start=time.monotonic()
+          privacy=0;rows=[];history=0
+          for i in range(8):
+              s=HoldemState.new(seed('privacy',shard*8+i),spec)
+              while not s.is_terminal():
+                  a=s.current_player();d=s.to_dict();deck=d['deck'].copy();j=2*(1-a);k=s._dealt
+                  deck[j],deck[k]=deck[k],deck[j];d['deck']=deck
+                  x,m=inputs(s);y,n=inputs(HoldemState.from_dict(d))
+                  assert np.array_equal(x,y) and np.array_equal(m,n)
+                  for candidate in menu(s):
+                      assert choose(s,candidate,menu(s))==choose(HoldemState.from_dict(d),candidate,menu(s))
+                  privacy+=1;s.apply_action(Action('call'))
+          r0=Rival();r1=Rival()
+          try:
+              # Seat-exchange mirror: fixed per-seat RNG and identical policies.
+              for i in range(16):
+                  ds=seed('mirror-deck',shard*16+i)
+                  outcomes=[]
+                  for hero in (0,1):
+                      workers=(r0,r1) if hero==0 else (r1,r0)
+                      for a in (0,1):workers[a].reset(seed('mirror-policy',shard*16+i,a))
+                      s=HoldemState.new(ds,spec);moves=0
+                      while not s.is_terminal():
+                          a=s.current_player();s.apply_action(workers[a].act(s));moves+=1;assert moves<250
+                      ret=s.returns();assert sum(ret)==0
+                      outcomes.append(ret[hero])
+                  assert sum(outcomes)==0
+              for pair in range(shard*1000,(shard+1)*1000):
+                  ds=decks[pair]
+                  for seat in (0,1):
+                      s=HoldemState.new(ds,spec)
+                      rng=np.random.default_rng(seed('actor',pair,seat))
+                      r0.reset(seed('p02',pair,1-seat))
+                      moves=changes=shoves=0
+                      while not s.is_terminal():
+                          if s.current_player()==seat:
+                              x,m=inputs(s)
+                              with torch.inference_mode():
+                                  p=distribution(net,torch.from_numpy(x)[None],torch.from_numpy(m)[None])[0].numpy().astype(float)
+                              assert np.isfinite(p).all() and (p>=0).all() and np.all(p[m==0]==0)
+                              p/=p.sum();a=int(rng.choice(4,p=p));assert a in menu(s)
+                              sampled=a
+                              a=choose(s,sampled,menu(s))
+                              assert a in menu(s)
+                              changes+=int(a!=sampled)
+                              shoves+=int(menu(s)[a]==400)
+                              act=action_for_slot(s,a)
+                          else:act=r0.act(s)
+                          s.apply_action(act);moves+=1;assert moves<250
+                          history=max(history,len(s.raw.history()))
+                      ret=s.returns();assert sum(ret)==0
+                      rows.append(dict(pair=pair,seat=seat,deck_seed=ds,net_bb=ret[seat]/2,changes=changes,shoves=shoves))
+                  if (pair+1)%250==0:print('PROGRESS '+str(pair+1),flush=True)
+          finally:
+              r0.close();r1.close()
+          assert digest(net)==expected and len(rows)==2000
+          out=pathlib.Path('evidence019');out.mkdir()
+          with (out/'hands.csv').open('w',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          report=dict(experiment='019',shard=shard,hands=len(rows),pairs=len(rows)//2,model_hash=expected,p02_pin=manifest['source_commit'],net_bb=sum(r['net_bb'] for r in rows),mirror_pairs=16,privacy_checks=privacy,old_decks_disjoint=True,training_updates=0,max_history=history,seconds=time.monotonic()-start)
+          (out/'summary.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('FROZEN_019_RESULT '+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolly2-019-shard-${{ matrix.shard }}
+          path: evidence019/
+          retention-days: 30
+          if-no-files-found: error
+  aggregate:
+    needs: evaluate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dolly2-019-shard-*
+          path: reports
+      - name: Aggregate preregistered fixed-policy test, no selection
+        run: |
+          python -u - <<'PY'
+          import csv,json,math,pathlib,statistics
+          root=pathlib.Path('reports')
+          summaries=[];rows=[]
+          for i in range(10):
+              d=root/f'dolly2-019-shard-{i}'
+              s=json.loads((d/'summary.json').read_text())
+              assert s['shard']==i and s['pairs']==1000 and s['hands']==2000
+              assert s['training_updates']==0 and s['old_decks_disjoint']
+              assert s['mirror_pairs']==16 and s['privacy_checks']>0
+              summaries.append(s)
+              with (d/'hands.csv').open() as f:rows.extend(csv.DictReader(f))
+          assert len({s['model_hash'] for s in summaries})==1
+          assert {s['p02_pin'] for s in summaries}=={'94920061e669c5e4399e08d69ebc21d87e184a31'}
+          rows.sort(key=lambda r:(int(r['pair']),int(r['seat'])))
+          assert [(int(r['pair']),int(r['seat'])) for r in rows]==[(i,s) for i in range(10000) for s in (0,1)]
+          assert len({r['deck_seed'] for r in rows})==10000
+          assert all(rows[i]['deck_seed']==rows[i+1]['deck_seed'] for i in range(0,len(rows),2))
+          a=[float(r['net_bb']) for r in rows]
+          assert all(math.isfinite(v) and -200<=v<=200 for v in a)
+          gains=sum(max(v,0) for v in a);losses=sum(max(-v,0) for v in a)
+          def ci(x):
+              m=statistics.mean(x);se=statistics.stdev(x)/math.sqrt(len(x))
+              return [m-1.96*se,m+1.96*se]
+          pair_net=[50*(a[i]+a[i+1]) for i in range(0,len(a),2)]
+          b=[max(v,0)-1.3*max(-v,0) for v in a]
+          pair_margin=[50*(b[i]+b[i+1]) for i in range(0,len(b),2)]
+          ratio=gains/losses if losses else None
+          margin_ci=ci(pair_margin)
+          report=dict(experiment='019',model_hash=summaries[0]['model_hash'],p02_pin=summaries[0]['p02_pin'],hands=len(a),independent_pairs=10000,net_bb=sum(a),bb100=100*statistics.mean(a),bb100_ci95=ci(pair_net),gross_gains_bb=gains,gross_losses_bb=losses,gain_loss_ratio=ratio,margin_ci95_bb100=margin_ci,mirror_pairs=sum(s['mirror_pairs'] for s in summaries),privacy_checks=sum(s['privacy_checks'] for s in summaries),training_updates=0,changed_actions=sum(int(r['changes']) for r in rows),shoves=sum(int(r['shoves']) for r in rows),full_losses=a.count(-200),acceptance=bool(ratio is not None and ratio>=1.3 and margin_ci[0]>0),limitations='Frozen stage-8 actor plus risk overlay, independent paired deal test against original fixed P02 in academic heads-up simulator only. Normal CI over deal pairs; does not quantify training-seed variability or general multiplayer performance. No model changes or automatic integration.')
+          out=pathlib.Path('evidence019aggregate');out.mkdir()
+          (out/'summary.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          with (out/'hands.csv').open('w',newline='') as f:
+              w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+          print('FROZEN_019_AGGREGATE_RESULT '+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dolly2-019-aggregate
+          path: evidence019aggregate/
+          retention-days: 30
