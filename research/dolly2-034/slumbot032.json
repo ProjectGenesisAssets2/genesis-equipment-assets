@@ -1,0 +1,73 @@
+{
+  "total": {
+    "n": 1000,
+    "net": -46200,
+    "gains": 255500,
+    "losses": 301700,
+    "wins": 511,
+    "ties": 6,
+    "lost": 483,
+    "busts": 4,
+    "full_wins": 5
+  },
+  "by_session": [
+    -28950,
+    -800,
+    17200,
+    -28950,
+    -4700
+  ],
+  "by_seat": [
+    {
+      "n": 500,
+      "net": -10700,
+      "gains": 151700,
+      "losses": 162400,
+      "wins": 269,
+      "ties": 1,
+      "lost": 230,
+      "busts": 2,
+      "full_wins": 3
+    },
+    {
+      "n": 500,
+      "net": -35500,
+      "gains": 103800,
+      "losses": 139300,
+      "wins": 242,
+      "ties": 5,
+      "lost": 253,
+      "busts": 2,
+      "full_wins": 2
+    }
+  ],
+  "verified": 3412,
+  "shoves": 159,
+  "bb100_ci": [
+    -46.2,
+    -169.1140351808985,
+    76.7140351808985
+  ],
+  "turn_changes": {
+    "n": 432,
+    "net": -55200,
+    "gains": 81600,
+    "losses": 136800,
+    "wins": 246,
+    "ties": 4,
+    "lost": 182,
+    "busts": 0,
+    "full_wins": 0
+  },
+  "excluding_full_stacks": {
+    "n": 991,
+    "net": -66200,
+    "gains": 155500,
+    "losses": 221700,
+    "wins": 506,
+    "ties": 6,
+    "lost": 479,
+    "busts": 0,
+    "full_wins": 0
+  }
+}
