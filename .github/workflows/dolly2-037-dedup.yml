@@ -1,0 +1,15 @@
+name: Supersede redundant 037 dispatch
+on:
+  push:
+    branches: [research-dolly2-academic]
+    paths: ['.github/workflows/dolly2-037-dedup.yml']
+permissions: {}
+concurrency:
+  group: dolly2-037-paired
+  cancel-in-progress: true
+jobs:
+  deduplicate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Only use the original evaluation 50800106622'
