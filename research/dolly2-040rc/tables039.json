@@ -1,0 +1,146 @@
+{
+  "2": {
+    "sha256": "f6dc6321be687984e7acf96292fa65f430d5814d51a94a563b07267e74ba3316",
+    "net": 17829.5,
+    "control": 17948.0,
+    "decisions": 14305,
+    "edits": 157,
+    "layers": 0,
+    "splits": 0,
+    "observations": 3937,
+    "blocks": [
+      0.0,
+      142.0,
+      -401.0,
+      140.5
+    ]
+  },
+  "3": {
+    "sha256": "e7874cd400f7016a79339e633f59d03323304bce2f4618ac947bea67999c2c1f",
+    "net": 24958.25,
+    "control": 27811.0,
+    "decisions": 8368,
+    "edits": 710,
+    "layers": 1557,
+    "splits": 91,
+    "observations": 1651,
+    "blocks": [
+      0.0,
+      -401.5,
+      -1321.0,
+      -1130.25
+    ]
+  },
+  "4": {
+    "sha256": "8bee9ce3e4b5a4aa709806bb78dd4c4764c7fddf6f01c4ae6e1d1c3310cdf75a",
+    "net": 21436.5,
+    "control": 25812.25,
+    "decisions": 7135,
+    "edits": 589,
+    "layers": 2351,
+    "splits": 276,
+    "observations": 1280,
+    "blocks": [
+      -156.0,
+      -814.25,
+      -2859.0,
+      -546.5
+    ]
+  },
+  "5": {
+    "sha256": "4303b9e7eed84ecff1b557b91b5bd794f568be3acf61e63c0e113c160029c9c6",
+    "net": 15784.166666666668,
+    "control": 16036.416666666668,
+    "decisions": 6158,
+    "edits": 311,
+    "layers": 2795,
+    "splits": 462,
+    "observations": 1011,
+    "blocks": [
+      0.0,
+      -707.0,
+      21.5,
+      433.25
+    ]
+  },
+  "6": {
+    "sha256": "23d3695f85538908e44a48c0d8a6d6df9b9e190136b52e2981b4891f61e25c75",
+    "net": 14739.0,
+    "control": 17208.0,
+    "decisions": 5560,
+    "edits": 281,
+    "layers": 2908,
+    "splits": 586,
+    "observations": 619,
+    "blocks": [
+      -1243.5,
+      -366.5,
+      142.5,
+      -1001.5
+    ]
+  },
+  "7": {
+    "sha256": "1bc7d1a3f29472eb8e30395e572a317f9c1b02f50cff055fe6159a1ccb90dc02",
+    "net": 14161.5,
+    "control": 13979.666666666666,
+    "decisions": 5354,
+    "edits": 165,
+    "layers": 3098,
+    "splits": 718,
+    "observations": 645,
+    "blocks": [
+      0.0,
+      45.5,
+      -19.0,
+      155.33333333333334
+    ]
+  },
+  "8": {
+    "sha256": "0edab529ea32705ba0f7a05de7bea06502989a5273ee96073450e3ab0477d7cc",
+    "net": 12301.75,
+    "control": 12382.0,
+    "decisions": 5376,
+    "edits": 184,
+    "layers": 3184,
+    "splits": 854,
+    "observations": 637,
+    "blocks": [
+      0.0,
+      -386.0,
+      201.25,
+      104.5
+    ]
+  },
+  "9": {
+    "sha256": "c7f9f8b60f666e15e290ce43a1e3ffe5fc9bac7dfbe37a49bf2a7052e19924f7",
+    "net": 4878.166666666667,
+    "control": 7800.166666666666,
+    "decisions": 5043,
+    "edits": 243,
+    "layers": 3269,
+    "splits": 949,
+    "observations": 457,
+    "blocks": [
+      137.0,
+      376.5,
+      -3693.5,
+      258.0
+    ]
+  },
+  "10": {
+    "sha256": "ab30d466081c6e40fcb215b610e153378bdd13f8791d62acba44cf1bcefb36ae",
+    "net": 7803.75,
+    "control": 8820.25,
+    "decisions": 4960,
+    "edits": 115,
+    "layers": 3402,
+    "splits": 1081,
+    "observations": 467,
+    "blocks": [
+      0.0,
+      -92.5,
+      -600.5,
+      -323.5
+    ]
+  }
+}
