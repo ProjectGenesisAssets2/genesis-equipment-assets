@@ -1,0 +1,165 @@
+{
+  "total": {
+    "n": 200,
+    "net": 11550,
+    "gains": 52700,
+    "losses": 41150,
+    "wins": 107,
+    "ties": 2,
+    "lost": 91,
+    "busts": 0,
+    "full_wins": 1
+  },
+  "shoves": 35,
+  "decisions": 690,
+  "bb100": 57.75,
+  "server_hand_ci": [
+    -152.51535913763843,
+    268.0153591376384
+  ],
+  "by_seat": [
+    {
+      "n": 100,
+      "net": -3700,
+      "gains": 21000,
+      "losses": 24700,
+      "wins": 56,
+      "ties": 1,
+      "lost": 43,
+      "busts": 0,
+      "full_wins": 0
+    },
+    {
+      "n": 100,
+      "net": 15250,
+      "gains": 31700,
+      "losses": 16450,
+      "wins": 51,
+      "ties": 1,
+      "lost": 48,
+      "busts": 0,
+      "full_wins": 1
+    }
+  ],
+  "by_mode": [
+    {
+      "n": 35,
+      "net": 29200,
+      "gains": 29200,
+      "losses": 0,
+      "wins": 35,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 1
+    },
+    {
+      "n": 7,
+      "net": 1700,
+      "gains": 1700,
+      "losses": 0,
+      "wins": 7,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    }
+  ],
+  "other": {
+    "n": 158,
+    "net": -19350,
+    "gains": 21800,
+    "losses": 41150,
+    "wins": 65,
+    "ties": 2,
+    "lost": 91,
+    "busts": 0,
+    "full_wins": 0
+  },
+  "blocks": [
+    14950,
+    -7050,
+    -100,
+    3750
+  ],
+  "terminal": {
+    "opponent_fold": {
+      "n": 93,
+      "net": 24200,
+      "gains": 24200,
+      "losses": 0,
+      "wins": 93,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "showdown": {
+      "n": 43,
+      "net": 9700,
+      "gains": 28500,
+      "losses": 18800,
+      "wins": 14,
+      "ties": 2,
+      "lost": 27,
+      "busts": 0,
+      "full_wins": 1
+    },
+    "fold_0": {
+      "n": 2,
+      "net": -150,
+      "gains": 0,
+      "losses": 150,
+      "wins": 0,
+      "ties": 0,
+      "lost": 2,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "fold_2": {
+      "n": 26,
+      "net": -10100,
+      "gains": 0,
+      "losses": 10100,
+      "wins": 0,
+      "ties": 0,
+      "lost": 26,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "fold_1": {
+      "n": 28,
+      "net": -6300,
+      "gains": 0,
+      "losses": 6300,
+      "wins": 0,
+      "ties": 0,
+      "lost": 28,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "fold_3": {
+      "n": 8,
+      "net": -5800,
+      "gains": 0,
+      "losses": 5800,
+      "wins": 0,
+      "ties": 0,
+      "lost": 8,
+      "busts": 0,
+      "full_wins": 0
+    }
+  },
+  "edits": 124,
+  "edited_hands": {
+    "n": 93,
+    "net": -10100,
+    "gains": 15700,
+    "losses": 25800,
+    "wins": 56,
+    "ties": 1,
+    "lost": 36,
+    "busts": 0,
+    "full_wins": 0
+  }
+}
