@@ -1,0 +1,25 @@
+{
+  "23": {
+    "count": 100,
+    "net": -250.5,
+    "wins": 43,
+    "ties": 2,
+    "bb_seat": 50,
+    "full_loss": 1,
+    "eligible": 22
+  },
+  "26": {
+    "count": 100,
+    "net": 36.0,
+    "wins": 38,
+    "ties": 2,
+    "bb_seat": 50,
+    "full_loss": 0,
+    "eligible": 23
+  },
+  "delta_bb100_approx95": [
+    286.5,
+    -144.76957312635886,
+    717.7695731263589
+  ]
+}
