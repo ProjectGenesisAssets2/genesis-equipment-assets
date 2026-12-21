@@ -1,4 +1,4 @@
-# Fernandito V0.07 · Mesa de práctica
+# Fernandito V0.08 · Mesa de práctica
 
 La carpeta Fernandito del paquete es independiente de las cuentas de administración. Versión de IA Dolly 040 RC fija. Cada asiento rival usa la misma estrategia. La sesión es individual y se comparte entre pestañas del mismo proceso.
 

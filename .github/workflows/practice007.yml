@@ -1,4 +1,4 @@
-name: Mesa de práctica 007
+name: Mesa de práctica 008
 on:
   push:
     branches: [research-dolly2-academic]
@@ -31,7 +31,7 @@ jobs:
           cp practice/{iniciar.bat,iniciar.sh,LEEME.md} Fernandito/
       - uses: actions/upload-artifact@v4
         with:
-          name: mesa007
+          name: mesa008
           path: |
             mesa.json
             mesa.png

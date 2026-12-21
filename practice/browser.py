@@ -11,6 +11,10 @@ try:
         page.on('dialog',lambda d:d.accept())
         page.goto('http://127.0.0.1:8765')
         page.wait_for_selector('#actions button')
+        for j in range(40):
+            if page.evaluate('state.board.length>=3 && !state.end'):break
+            with page.expect_response('**/play') as r:page.click('#actions button.main')
+            page.wait_for_function('v=>state.rev===v',arg=r.value.json()['rev'])
         page.screenshot(path='mesa.png',full_page=True)
         for n,width in [(2,390),(10,390),(6,1280)]:
             page.set_viewport_size({'width':width,'height':880})
