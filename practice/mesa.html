@@ -91,7 +91,7 @@ function draw(d){
  if(d.end)button('Siguiente mano',{op:'next'},'main');
  else for(let [a,v] of Object.entries(d.legal))button(['Retirarme',v?'Igualar':'Pasar','Apostar pozo','All-in'][a]+(v?' · '+v+' F':''),{op:'act',a:+a},['','main','','hot'][a])
 }
-window.onresize=()=>{if(state)draw(state)};
+window.onresize=()=>{if(state){const n=$('n').value;draw(state);$('n').value=n}};
 async function play(data){
  if(busy)return;busy=true;$('error').textContent='';
  try{let r=data?await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,rev:state.rev})}):await fetch('/state');

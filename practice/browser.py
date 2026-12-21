@@ -19,7 +19,8 @@ try:
         for n,width in [(2,390),(10,390),(6,1280)]:
             page.set_viewport_size({'width':width,'height':880})
             page.select_option('#n',str(n))
-            page.click('#reset')
+            with page.expect_response('**/play') as reset:page.click('#reset')
+            assert len(reset.value.json()['seats'])==n
             page.wait_for_function('n=>document.querySelectorAll(".seat").length===n-1',arg=n)
             assert page.evaluate('document.body.scrollWidth<=innerWidth')
             if n==10:page.screenshot(path='movil.png',full_page=True)
