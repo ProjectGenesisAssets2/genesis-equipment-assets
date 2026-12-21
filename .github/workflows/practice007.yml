@@ -18,9 +18,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install open_spiel==2.0.2 numpy==2.4.6 eval7==0.1.10
+      - run: python -m pip install open_spiel==2.0.2 playwright numpy==2.4.6 eval7==0.1.10
       - run: python practice/test_mesa.py
+      - run: python practice/browser.py
+      - run: |
+          mkdir -p Fernandito/scripts Fernandito/research
+          cp practice/{mesa.html,server.py} Fernandito/
+          cp scripts/{dolly040,variable038,variable040,multi035,dolly2_math_core}.py Fernandito/scripts/
+          mkdir -p Fernandito/research/{dolly2-035,dolly2-040}
+          cp research/dolly2-035/table-*.json Fernandito/research/dolly2-035/
+          cp research/dolly2-040/rules-*.json Fernandito/research/dolly2-040/
+          cp practice/{iniciar.bat,iniciar.sh,LEEME.md} Fernandito/
       - uses: actions/upload-artifact@v4
         with:
           name: mesa007
-          path: mesa.json
+          path: |
+            mesa.json
+            mesa.png
+            movil.png
+            Fernandito/

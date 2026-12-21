@@ -3,8 +3,9 @@ import json, random, sys
 from pathlib import Path
 from http.server import HTTPServer,BaseHTTPRequestHandler
 import pyspiel,eval7
-from dolly040 import Table,settle
-from dolly2_math_core import CARDS,CARD_NAMES
+if (Path(__file__).parent/"scripts").is_dir():sys.path.insert(0,str(Path(__file__).parent/"scripts"))
+from dolly040 import Table
+from dolly2_math_core import CARDS,CARD_NAMES,showdown_payouts
 
 class Practice:
     def __init__(self,n,rng=None):
@@ -60,9 +61,20 @@ class Practice:
         _,b,c=self.view(self.hero)
         ranks=[eval7.evaluate([CARDS[i] for i in self.view(p)[0]+b]) if len(b)==5 else 0 for p in range(self.n)]
         order=[1,0] if self.n==2 else list(range(self.n))
-        awards=settle(c,self.folded,ranks,order)
+        # Equal starting stacks: folded chips belong to the same contested pot.
+        # Refund the unique unmatched excess before rounding a split once.
+        exact=showdown_payouts(c,[p in self.folded for p in range(self.n)],ranks)
+        if any(abs(v-cost-w)>1e-6 for v,cost,w in zip(exact,c,self.s.returns())):
+            raise RuntimeError('Showdown')
+        awards=[0]*self.n
+        awards[c.index(max(c))]=max(c)-sorted(c)[-2]
+        live=[p for p in order if p not in self.folded]
+        best=max(ranks[p] for p in live)
+        winners=[p for p in live if ranks[p]==best]
+        share,odd=divmod(sum(c)-sum(awards),len(winners))
+        for j,p in enumerate(winners):awards[p]+=share+int(j<odd)
         self.net=[v-cost for v,cost in zip(awards,c)]
-        if sum(self.net) or any(abs(v-w)>=1 for v,w in zip(self.net,self.s.returns())):raise RuntimeError('Premios')
+        if sum(self.net) or any(abs(v-w)>=1 for v,w in zip(self.net,self.s.returns())):raise RuntimeError('Premios',c,self.folded,self.net,self.s.returns())
         for i,bot in enumerate(self.bots[1:],1):bot.finish(self.net[(self.hero+i)%self.n])
         self.total+=self.net[self.hero]
 

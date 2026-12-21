@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernandito · Mesa de práctica</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1717;color:#edf5ed;font:15px system-ui}main{max-width:1120px;margin:auto;padding:18px}header,.line,.bar,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}h1{font:italic bold 31px Georgia;margin:0;color:#fbd797}small,.muted{color:#adc5bf;font-size:13px}button,select{cursor:pointer;color:inherit;background:#203837;border:1px solid #45635e;padding:12px;border-radius:11px;font:600 14px system-ui}button:hover{border-color:#e2bd7b}button:disabled{opacity:.55}button.main{background:#ffdc96;color:#15201e;border-color:#ffdc96}button.hot{background:#642e33}section,aside{background:#122624;border:1px solid #29413e;border-radius:20px;padding:16px}.layout{display:grid;grid-template-columns:1fr 260px;gap:14px;margin:18px 0}.felt{background:radial-gradient(ellipse,#126951,#074236);border:4px solid #805935;outline:2px solid #d0a969;border-radius:90px;text-align:center;padding:20px 4px;margin:18px 3px;box-shadow:inset 0 0 26px #052c26}#pot{font:bold 25px Georgia}#board,.cards{display:flex;justify-content:center;gap:5px;margin:10px 0}.card{display:inline-flex;justify-content:center;align-items:center;font:bold 23px Georgia;background:ivory;color:#14202a;border-radius:6px;width:49px;height:68px;box-shadow:0 3px 3px #061e1766}.red{color:#bc3435}.empty{background:#07362e45;border:1px dashed #ffffff44;box-shadow:none}#others{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin-top:15px}.seat{background:#0b1e1c;border-radius:12px;text-align:center;padding:9px 4px;font-size:13px}.seat .card{width:32px;height:41px;font-size:17px}.fold{opacity:.56}.gold{color:#ffdb96}.hero{display:flex;justify-content:center;align-items:center;gap:14px}nav{justify-content:center;margin-top:10px}nav button{flex:1;min-width:116px}h3{margin:0 0 14px;font-size:16px}#history{max-height:515px;overflow:auto;font-size:13px}#history p{margin:7px 0;display:flex;justify-content:space-between;gap:6px}#history b{display:block;margin-top:12px;color:#e6c487}#result{text-align:center;color:#ffdb96;font-weight:bold}footer{line-height:1.6}#error{color:#ffb5aa}
+@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:10px}section{padding:10px}.card{width:39px;height:55px;font-size:19px}#others{grid-template-columns:repeat(3,1fr)}.seat{font-size:11px}.felt{border-radius:43px;padding:12px 0}#history{max-height:165px}h1{font-size:27px}}
+</style>
+<main><header><div><h1>Fernandito</h1><small>Texas Hold’em · Práctica · V0.07</small></div>
+<div class="bar"><label for="n">Jugadores</label><select id="n"></select><button id="reset">Nueva mesa</button></div></header>
+<div id="error" role="alert"></div>
+<div class="layout"><section><div class="line"><strong id="hand"></strong><span id="score" class="gold"></span></div><div id="others"></div>
+<div class="felt"><small id="street"></small><div id="board"></div><div id="pot"></div></div>
+<div id="result" aria-live="polite"></div><div id="hero"></div><nav id="actions"></nav></section>
+<aside><h3>Acciones de la mano</h3><div id="history"></div></aside></div>
+<footer class="muted">Cada mano comienza con 400 F por jugador. Ciegas de 1 y 2 F. Las apuestas muestran las fichas adicionales que ponés. El saldo de práctica se reinicia al crear otra mesa. Las fichas son ficticias y quedan fuera de las cuentas del portal.</footer></main>
+<script>
+const $=id=>document.getElementById(id), streets={0:'Preflop',3:'Flop',4:'Turn',5:'River'};
+let state,busy=false;
+for(let i=2;i<=10;i++)$('n').add(new Option(i,i));
+function card(s){if(!s)return '<span class="card empty"></span>';return '<span class="card '+('hd'.includes(s[1])?'red':'')+'">'+(s[0]=='T'?'10':s[0])+({s:'♠',h:'♥',d:'♦',c:'♣'})[s[1]]+'</span>'}
+const money=x=>(x>0?'+':'')+x+' F';
+function seat(x,i){let cards=x.cards.map(card).join('');return '<div class="'+(i?'seat':'hero')+(x.fold?' fold':'')+'"><div><strong>'+x.name+'</strong> <span class="gold">'+x.pos+'</span><br>'+(x.fold?'Retiro':x.net===null?(400-x.paid)+' F · '+x.paid+' en juego':money(x.net))+'</div>'+(cards?'<div class="cards">'+cards+'</div>':'')+'</div>'}
+function draw(d){
+ state=d;$('n').value=d.seats.length;$('hand').textContent='Mano '+d.hand+' · '+d.seats.length+' jugadores';$('score').textContent='Sesión '+money(d.total);
+ $('others').innerHTML=d.seats.slice(1).map(x=>seat(x,1)).join('');$('hero').innerHTML=seat(d.seats[0],0);
+ $('board').innerHTML=Array.from({length:5},(_,i)=>card(d.board[i])).join('');
+ $('street').textContent=streets[d.board.length];$('pot').textContent='Pozo '+d.pot+' F';
+ $('result').textContent=d.end?'Resultado de la mano  '+money(d.seats[0].net):'Tu turno';
+ let h='',last=-1;for(let [k,p,a,v] of d.log){if(k!==last)h+='<b>'+streets[k]+'</b>';last=k;h+='<p><span>'+p+'</span><span>'+a+(v?' '+v:'')+'</span></p>'}
+ $('history').innerHTML=h||'Todavía no hubo acciones.';$('history').scrollTop=$('history').scrollHeight;
+ $('actions').replaceChildren();
+ function button(label,op,cls){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>play(op);$('actions').append(b)}
+ if(d.end)button('Siguiente mano',{op:'next'},'main');
+ else for(let [a,v] of Object.entries(d.legal))button(['Retirarme',v?'Igualar':'Pasar','Apostar pozo','All-in'][a]+(v?' · '+v+' F':''),{op:'act',a:+a},['','main','','hot'][a])
+}
+async function play(data){
+ if(busy)return;busy=true;$('error').textContent='';
+ try{let r=data?await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,rev:state.rev})}):await fetch('/state');
+ if(r.status===409)r=await fetch('/state');if(!r.ok)throw Error();draw(await r.json())}
+ catch{$('error').textContent='No se pudo consultar la mesa. Recargá la página.'}finally{busy=false}
+}
+$('reset').onclick=()=>{if(state&&confirm('¿Reiniciar el saldo de práctica y empezar otra mesa?'))play({op:'start',n:+$('n').value})};play()
+</script></html>
