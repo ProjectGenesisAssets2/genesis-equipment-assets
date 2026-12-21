@@ -1,0 +1,24 @@
+name: Dolly 040 browser reference
+on:
+  push:
+    branches: [research-dolly040-browser]
+    paths: ['.github/workflows/dolly040-port.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.4.6 eval7==0.1.10
+      - run: python scripts/golden040.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden040
+          path: golden.json
