@@ -3,7 +3,6 @@ from session034 import Session as Base
 from session037 import Session
 def test(j):
     out=[]
-    weights=None
     for tag in (1,2,3,4,0):
         name=f'test037-{tag}-{j}'
         a=Base(name);b=Session(name)
@@ -32,8 +31,7 @@ def report():
 
 if __name__=='__main__':
     stage=sys.argv[1]
-    if stage=='fit':fit()
-    elif stage=='report':report()
+    if stage=="report":report()
     else:
         path=P('reference/artifacts/deployment/holdem-ppo.pt').resolve()
         assert hashlib.sha256(path.read_bytes()).hexdigest()=='d3165605cd875bdee83413221cc180b80abf6bf042d799b214442de96b605377'

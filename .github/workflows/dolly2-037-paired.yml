@@ -2,11 +2,11 @@ name: Dolly 037 paired preflop regression check
 on:
   push:
     branches: [research-dolly2-academic]
-    paths: ['.github/workflows/dolly2-037-paired.yml']
+    paths: ['scripts/compare037.py', '.github/workflows/dolly2-037-paired.yml']
 permissions:
   contents: read
 concurrency:
-  group: dolly2-independent-frozen-037
+  group: dolly2-037-paired
   cancel-in-progress: false
 jobs:
   test:
