@@ -60,3 +60,11 @@ d['turn_changes']=stats([h for h in allhands if any(a['changed'] and len(a['view
 d['excluding_full_stacks']=stats([h for h in allhands if abs(h['winnings_chips'])<20000])
 print(d)
 Path('long034.json').write_text(json.dumps(d,indent=2))
+def turn(h):
+    return next((a for a in h['decisions'] if a['changed'] and len(a['view']['board'])==4),None)
+d['turn_check']=stats([h for h in allhands if turn(h) and turn(h)['turn_check']])
+d['turn_bet']=stats([h for h in allhands if turn(h) and not turn(h)['turn_check']])
+assert d['turn_check']['net']+d['turn_bet']['net']==d['turn_changes']['net']
+assert sum(d['by_session'])==d['total']['net'] and d['total']['n']==1000
+print(d['turn_check'],d['turn_bet'])
+Path('long034.json').write_text(json.dumps(d,indent=2))
