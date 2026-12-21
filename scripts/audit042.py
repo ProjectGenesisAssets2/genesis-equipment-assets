@@ -10,7 +10,7 @@ for n in range(3,11):
         assert j==i and active==int(t>0) and signal in [0,1] and u==(v if active else b)
         assert edit in (0,1) and (edit or u==b)
         t=100 if signal else max(0,t-1)
-        stacks=[(86,144,222,390,702)[(p+i//50)%5] for p in range(n)]
+        stacks=[(68,158,256,346,658)[(p+i//50)%5] for p in range(n)]
         assert all(-stacks[i%n]<=2*x<=sum(stacks)-stacks[i%n]+1e-6 for x in (u,b,v))
     blocks=a[:,1:].reshape(4,1000,6).sum(axis=1)
     out[n]=dict(sha256=hashlib.sha256(p.read_bytes()).hexdigest(),blocks=blocks.tolist())
