@@ -1,0 +1,67 @@
+{
+  "status": "experimental; keep 040 RC",
+  "runs": {
+    "044-live": 51036539255,
+    "044-confirm": 51038974916,
+    "047-live": 51042707212,
+    "047-confirm": 51047619249,
+    "047-duel": 51042857025,
+    "048-fit": 51047794140,
+    "049-fit": 51048261847,
+    "050-fit": 51048636699
+  },
+  "slumbot": {
+    "hands_per_version": 2000,
+    "bb": 100,
+    "net044": [
+      4500,
+      -206000
+    ],
+    "net047": [
+      60900,
+      -137050
+    ],
+    "SB044": -202450,
+    "SB047": -114300,
+    "net047_sessions": [
+      -5450,
+      -16700,
+      13800,
+      13800,
+      55450,
+      -33250,
+      -46300,
+      -15450,
+      -44950,
+      2900
+    ],
+    "note": "Different deals. No direct live evaluation of 050."
+  },
+  "paired050": {
+    "seat": "SB only",
+    "hands_per_profile": 6400,
+    "order": [
+      "044",
+      "047",
+      "050"
+    ],
+    "net_bb": {
+      "pressure5": [
+        27653.5,
+        25367.5,
+        27473.5
+      ],
+      "pressure6": [
+        32706.5,
+        29770.5,
+        32320.5
+      ],
+      "RC040": [
+        68603.5,
+        68625.5,
+        68625.5
+      ]
+    }
+  },
+  "next": "Audit full-stack raise sizing by street and compare legal smaller actions on paired deals. All five SB full-stack losses in confirm047 were initiated by Dolly."
+}
