@@ -1,0 +1,153 @@
+{
+  "records": [
+    {
+      "batch": 0,
+      "observed": [
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 1,
+      "observed": [
+        -300,
+        -600,
+        -300,
+        -300,
+        -600,
+        -300,
+        -600,
+        -600,
+        600
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 2,
+      "observed": [
+        -300,
+        -300,
+        -300,
+        -600,
+        300,
+        -300,
+        900,
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 3,
+      "observed": [
+        -300,
+        600,
+        -600,
+        -300,
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 4,
+      "observed": [
+        -300,
+        600,
+        -600,
+        300,
+        1800,
+        600
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 5,
+      "observed": [
+        -300,
+        600,
+        -300,
+        600,
+        -1200,
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 6,
+      "observed": [
+        300,
+        -300,
+        -600,
+        -300,
+        600,
+        600,
+        -300,
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 7,
+      "observed": [
+        -600,
+        -300,
+        -300,
+        -300,
+        1200,
+        -1200,
+        300,
+        600,
+        -600,
+        -600
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 8,
+      "observed": [
+        -300,
+        -300,
+        -300,
+        300,
+        -300,
+        -300
+      ],
+      "unobserved_calls": 0
+    },
+    {
+      "batch": 9,
+      "observed": [
+        -600,
+        -300,
+        -1200,
+        300,
+        600,
+        -300,
+        -300,
+        -300
+      ],
+      "unobserved_calls": 0
+    }
+  ],
+  "additional_folds": 67,
+  "net_original": -9000,
+  "net_fold": -6700,
+  "gain": 2300,
+  "by_session": [
+    200,
+    2100,
+    100,
+    400,
+    -3000,
+    300,
+    -500,
+    800,
+    600,
+    1300
+  ],
+  "avoided": 15900,
+  "forgone": 13600,
+  "wins": 19,
+  "ties": 0,
+  "losses": 48,
+  "extra_calls_unpriced": 0
+}
