@@ -1,0 +1,198 @@
+{
+  "run": 51050895397,
+  "base": "047",
+  "live_047": {
+    "runs": [
+      51042707212,
+      51047619249
+    ],
+    "hands": 2000,
+    "shoves": 345,
+    "folds": 325,
+    "wins_called": 11,
+    "losses_called": 9,
+    "net_shove_hands": 138100,
+    "net_other_hands": -214250,
+    "trace_fields": [
+      "hole",
+      "uniform_strength",
+      "slot",
+      "selector_key_at_decision",
+      "sent",
+      "pot_or_call"
+    ],
+    "trace": [
+      [
+        [
+          "As",
+          "Qs"
+        ],
+        0.7060546875,
+        3,
+        null,
+        "b20000",
+        "c"
+      ],
+      [
+        [
+          "Ac",
+          "9c"
+        ],
+        0.826171875,
+        3,
+        "post0",
+        "b19700",
+        "b1500"
+      ],
+      [
+        [
+          "Kd",
+          "3d"
+        ],
+        0.8203125,
+        3,
+        "post0",
+        "b19700",
+        "b1500"
+      ],
+      [
+        [
+          "9c",
+          "8d"
+        ],
+        0.9030303030303031,
+        3,
+        "post1",
+        "b18200",
+        "b3600"
+      ],
+      [
+        [
+          "Ad",
+          "Kd"
+        ],
+        0.8388671875,
+        3,
+        "post0",
+        "b19900",
+        "b200"
+      ]
+    ]
+  },
+  "sim": {
+    "deals": 8000,
+    "seats": 2,
+    "profiles": [
+      5,
+      6
+    ],
+    "hands": 32000,
+    "first_shoves": 1254,
+    "comparison": "Identical state and deal, alter first shove only. Opponents are simulated, not Slumbot.",
+    "deltas_bb": [
+      [
+        63,
+        29,
+        -1254,
+        -920
+      ],
+      [
+        99,
+        40,
+        -1410,
+        -731
+      ],
+      [
+        63,
+        37,
+        350,
+        584
+      ],
+      [
+        55,
+        24,
+        -613,
+        -522
+      ],
+      [
+        85,
+        38,
+        -2978,
+        -630
+      ],
+      [
+        71,
+        37,
+        -1931,
+        -1516
+      ],
+      [
+        77,
+        38,
+        -3769,
+        -985
+      ],
+      [
+        117,
+        41,
+        -3989,
+        -1180
+      ],
+      [
+        74,
+        30,
+        -2988,
+        -720
+      ],
+      [
+        68,
+        44,
+        -3036,
+        -472
+      ],
+      [
+        91,
+        47,
+        -1549,
+        -219
+      ],
+      [
+        74,
+        28,
+        -2456,
+        -593
+      ],
+      [
+        52,
+        26,
+        -821,
+        -195
+      ],
+      [
+        75,
+        37,
+        -687,
+        -1105
+      ],
+      [
+        110,
+        62,
+        -2200,
+        -943
+      ],
+      [
+        80,
+        22,
+        -1198,
+        -311
+      ]
+    ],
+    "columns": [
+      "shoves",
+      "pot_available",
+      "call_check_minus_shove_all",
+      "pot_minus_shove_where_available"
+    ]
+  },
+  "status": "Audit only. Do not apply blanket cap. Review conditional ranges and sizing on flop."
+}
