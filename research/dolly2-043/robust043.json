@@ -1,0 +1,170 @@
+{
+  "0": {
+    "ahead": [
+      8,
+      13
+    ],
+    "behind": [
+      6,
+      3
+    ],
+    "median": [
+      1.0,
+      50.0
+    ],
+    "busts": [
+      33,
+      33,
+      33,
+      0
+    ],
+    "delta_without_largest_block": [
+      34.0,
+      706.0
+    ],
+    "different": [
+      94,
+      474
+    ]
+  },
+  "1": {
+    "ahead": [
+      14,
+      11
+    ],
+    "behind": [
+      2,
+      5
+    ],
+    "median": [
+      42.0,
+      34.5
+    ],
+    "busts": [
+      39,
+      39,
+      40,
+      0
+    ],
+    "delta_without_largest_block": [
+      576.0,
+      266.0
+    ],
+    "different": [
+      181,
+      416
+    ]
+  },
+  "2": {
+    "ahead": [
+      5,
+      6
+    ],
+    "behind": [
+      10,
+      10
+    ],
+    "median": [
+      -7.0,
+      -47.5
+    ],
+    "busts": [
+      36,
+      36,
+      36,
+      0
+    ],
+    "delta_without_largest_block": [
+      -301.0,
+      -636.0
+    ],
+    "different": [
+      63,
+      423
+    ]
+  },
+  "3": {
+    "ahead": [
+      4,
+      10
+    ],
+    "behind": [
+      11,
+      6
+    ],
+    "median": [
+      -7.0,
+      34.0
+    ],
+    "busts": [
+      58,
+      58,
+      63,
+      50
+    ],
+    "delta_without_largest_block": [
+      -109.0,
+      217.0
+    ],
+    "different": [
+      54,
+      585
+    ]
+  },
+  "4": {
+    "ahead": [
+      5,
+      6
+    ],
+    "behind": [
+      10,
+      10
+    ],
+    "median": [
+      -19.0,
+      -7.0
+    ],
+    "busts": [
+      27,
+      27,
+      27,
+      0
+    ],
+    "delta_without_largest_block": [
+      -299.0,
+      -130.0
+    ],
+    "different": [
+      101,
+      458
+    ]
+  },
+  "5": {
+    "ahead": [
+      8,
+      12
+    ],
+    "behind": [
+      8,
+      4
+    ],
+    "median": [
+      15.5,
+      75.0
+    ],
+    "busts": [
+      193,
+      193,
+      199,
+      50
+    ],
+    "delta_without_largest_block": [
+      176.0,
+      1030.0
+    ],
+    "different": [
+      493,
+      2356
+    ]
+  }
+}
