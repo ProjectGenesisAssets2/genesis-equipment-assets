@@ -36,6 +36,7 @@ class Player(Base):
 
 def opening(s,i,t,rate):
     # Only the simulated BB sees its own cards.
+    if s.is_terminal():return None
     if s._contributions[1]!=2:
         rival(s,i,0,t)
         return None
