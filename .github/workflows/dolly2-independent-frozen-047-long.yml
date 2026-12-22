@@ -1,0 +1,51 @@
+name: Dolly 047-long Slumbot live adaptive 047 1000 hands
+on:
+  push:
+    branches: [research-dolly047-live]
+    paths: ['.github/workflows/dolly2-independent-frozen-047-long.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-independent-frozen-047-long
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0,1,2,3,4]
+    env:
+      BATCH: ${{ matrix.batch }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: reference:scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python scripts/fit047.py | diff research/dolly2-045/policy047.json - && python -u scripts/long047.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long047-${{ matrix.batch }}
+          path: hands.json

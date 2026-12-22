@@ -29,7 +29,7 @@ class Session(Previous):
                 return opening(s,self.open45)
         if len(s.history)==2 and self.key45 is not None and move.kind=='call' and max(s._contributions)>s._contributions[1]:
             self.def46='/'.join((self.key45,self.open45,response(s)))
-            if self.version==46 and self.def46 in self.plan['defend']:
+            if (self.version==46 or (self.version==47 and max(s._contributions)==3*s.spec.big_blind)) and self.def46 in self.plan['defend']:
                 self.defEdit=1
                 return Action('fold')
         return move
