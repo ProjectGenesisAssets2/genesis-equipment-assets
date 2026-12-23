@@ -1,0 +1,53 @@
+name: LOA Abyss V004 Symmetry
+on:
+  push:
+    branches: [experiment/loa-map-v004-v001-symmetry-20261223]
+    paths: ['loa-lab/maps/v004/**','.github/workflows/loa-map-v004.yml']
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: loa-lab
+          persist-credentials: false
+      - name: Install Blender 4.5.13 and Poly Haven RGBE sky
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://download.blender.org/release/Blender4.5/blender-4.5.13-linux-x64.tar.xz -o /tmp/b.tar.xz
+          mkdir /tmp/lts
+          tar -xJf /tmp/b.tar.xz -C /tmp/lts --strip-components=1
+          /tmp/lts/blender --version | grep 'Blender 4.5.13'
+          curl -fsSL --retry 2 https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_48d_partly_cloudy_puresky_4k.hdr -o sky.hdr
+          sha256sum sky.hdr
+      - name: Retrieve CC0 scan textures and record provenance
+        run: |
+          python3 -m venv /tmp/pbr
+          /tmp/pbr/bin/pip install --quiet Pillow
+          /tmp/pbr/bin/python loa-lab/maps/v004/fetch_pbr.py
+      - name: Export FBX GLB layout and render four Cycles views
+        run: |
+          /tmp/lts/blender -b -t 4 --python-exit-code 1 -P loa-lab/maps/v004/build.py > /tmp/scene.log 2>&1 || { tail -50 /tmp/scene.log; exit 1; }
+          grep LAYOUT_OK /tmp/scene.log
+          grep MAP_OK /tmp/scene.log
+          test -s out/Abyss.blend
+          test -s out/bridge.png
+          test -s out/nexus.png
+          cp pbr/manifest.json out/pbr-provenance.json
+          sha256sum out/*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LOA-V004-Symmetry
+          path: out/
+          retention-days: 7
+      - name: Review thumbnails
+        run: |
+          python3 -m venv /tmp/preview
+          /tmp/preview/bin/pip install --quiet Pillow
+          for v in plan vista bridge nexus; do
+            /tmp/preview/bin/python -c "from PIL import Image; im=Image.open('out/$v.png').convert('RGB'); im.thumbnail((950,950)); im.save('/tmp/view.jpg',quality=84)"
+            base64 -w 3000 /tmp/view.jpg | sed "s/^/IMG-$v:/"
+          done
