@@ -43,7 +43,7 @@ jobs:
           python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
           python -m pip check
-      - run: python -u scripts/duel055.py
+      - run: python -u scripts/duel055.py duel
       - uses: actions/upload-artifact@v4
         with:
           name: duel055-${{ matrix.shard }}
