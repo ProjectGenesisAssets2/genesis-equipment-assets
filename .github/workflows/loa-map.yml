@@ -29,14 +29,22 @@ jobs:
           grep MAP_OK /tmp/scene.log
           test -s out/bridge.png
           sha256sum out/*
-      - uses: actions/upload-artifact@v4
+      - name: Package Unity lab with FBX and import command
+        run: |
+          mkdir -p out/Unity/Assets/AbyssV001/Editor
+          cp -r loa-lab/Unity/{Packages,ProjectSettings} out/Unity/
+          cp out/Abyss.fbx out/layout.json out/Unity/Assets/AbyssV001/
+          cp loa-lab/maps/v001/AbyssMap.cs out/Unity/Assets/AbyssV001/Editor/
+      - uses: actions/upload-artifact@v6
         with:
           name: LOA-V001
           path: out/
           retention-days: 2
       - name: Review thumbnails
         run: |
+          python3 -m venv /tmp/preview
+          /tmp/preview/bin/pip install --quiet Pillow
           for v in plan vista bridge; do
-            convert out/$v.png -resize '820x820>' -quality 78 /tmp/view.jpg
+            /tmp/preview/bin/python -c "from PIL import Image; im=Image.open('out/$v.png').convert('RGB'); im.thumbnail((950,950)); im.save('/tmp/view.jpg',quality=84)"
             base64 -w 3000 /tmp/view.jpg | sed "s/^/IMG-$v:/"
           done
