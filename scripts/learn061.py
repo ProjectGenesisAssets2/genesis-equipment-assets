@@ -1,7 +1,8 @@
 """Learn one postflop intervention per deal using public context and matched continuations."""
 import os,json,bisect,copy
 from pathlib import Path
-from train_behavior056 import context
+from train_behavior056 import context,load
+load()
 from dolly_behavior060 import Mixin,unit
 from learn055_sizing import Sizing,HoldemState,spec,strength,Action,rival
 from duel055 import RULES
