@@ -1,0 +1,41 @@
+name: Dolly check5k
+on:
+  push:
+    branches: [research-dolly066-bench5k]
+    paths: ['.github/workflows/dolly2-check5k.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51436065752
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51435990779
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51436093637
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51436379946
+      - run: |
+          python scripts/bench5k.py
+          python - <<'PY'
+          import json, pathlib
+          f=pathlib.Path('bench5k.json')
+          if f.exists():
+              for k,v in json.loads(f.read_text()).items():
+                  print('RESULT5K'+json.dumps([k,v],separators=(',',':')))
+          PY
