@@ -1,0 +1,57 @@
+name: LOA Unity license preflight
+on:
+  push:
+    branches: [experiment/loa-map-v001-20261223]
+    paths: ['.github/workflows/loa-unity-check.yml', 'loa-lab/Unity/**']
+permissions:
+  contents: read
+concurrency:
+  group: loa-editor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install official Unity 6.3 Linux editor into temporary runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          df -h .
+          curl -fsSL --retry 3 --max-time 720 https://download.unity3d.com/download_unity/fca03ac9b0d5/LinuxEditorInstaller/Unity-6000.3.12f1.tar.xz -o unity.tar.xz
+          echo 'b764ec508534e58d0706552f4434e5df66d77d11993abfd2db35e65fa610c753  unity.tar.xz' | sha256sum -c -
+          mkdir -p unity
+          tar -xJf unity.tar.xz -C unity
+          rm unity.tar.xz
+          test -x unity/Editor/Unity
+          du -sh unity
+          df -h .
+      - name: Verify executable and runtime dependencies without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/unity/Editor"
+          ldd ./Unity | tee "$RUNNER_TEMP/deps"
+          if grep -q 'not found' "$RUNNER_TEMP/deps"; then exit 1; fi
+          timeout 90 ./Unity -batchmode -nographics -version | tee "$RUNNER_TEMP/version"
+          grep -F '6000.3.12f1' "$RUNNER_TEMP/version"
+          echo "Unity 6000.3.12f1 executable verified. No license or build tested." >> "$GITHUB_STEP_SUMMARY"
+      - name: Check whether the runner already has an active Unity Editor license
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          code=0
+          timeout 150 unity/Editor/Unity -batchmode -nographics -quit -createProject "$RUNNER_TEMP/EmptyLab" -logFile "$RUNNER_TEMP/probe.log" || code=$?
+          echo "Editor exit code $code"
+          if [ "$code" -eq 0 ] && [ -f EmptyLab/ProjectSettings/ProjectVersion.txt ]; then
+            echo "LICENSE_AVAILABLE" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif grep -Eiq 'No valid Unity Editor license|no valid license|license is not active|no valid entitlement|license.*not found|no license|failed to activate|no active license' probe.log; then
+            echo "LICENSE_UNAVAILABLE" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          else
+            grep -ioE 'licensing|entitlement|failed|error|timeout|exception' probe.log | sort | uniq -c || true
+            echo "INCONCLUSIVE" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
