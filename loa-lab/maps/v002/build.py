@@ -57,7 +57,7 @@ def lane(i,y):
     h=max(10-abs(a-b),0)/10
     return i*(min(a,b)-h*h*2.5)
 def bound(y):
-    return max(29,82-abs(y))
+    return max(29,86-abs(y))
 def dist_segment(x,y,a,b):
     dx,dy=b[0]-a[0],b[1]-a[1]
     t=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
@@ -84,7 +84,7 @@ def inside(x,y,r=0):
     return abs(y)+r<=77 and abs(x)+r<=bound(abs(y)+r)
 def plateau(side):
     # Tapered, clipped diamond, with space for base fortifications.
-    outline=[(-bound(7),side*7),(bound(7),side*7),(29,side*53),(29,side*77),(-29,side*77),(-29,side*53)]
+    outline=[(-bound(7),side*7),(bound(7),side*7),(29,side*57),(29,side*77),(-29,side*77),(-29,side*57)]
     if side<0:outline.reverse()
     n=len(outline)
     poly('earth',[(x,y,z) for z in (-9,0) for x,y in outline],[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)])
@@ -101,11 +101,11 @@ assert min_lane_gap>=2*HALF_ROAD, min_lane_gap
 print('LAYOUT_OK',min_tower_gap,min_pair_gap,min_lane_gap)
 
 # Fractured gorge and two plateaus
-box('depth',0,0,-12,150,16,1)
+box('depth',0,0,-12,158,16,1)
 for side in [-1,1]:
     plateau(side)
-    for j in range(146):
-        x=j-73;y=side*rand(7,9)
+    for j in range(154):
+        x=j-77;y=side*rand(7,9)
         rock(x,y,-11,rand(1.3,2.2),rand(9,10.8))
         if pathdist(x,0)>5 and R.random()<.45:
             crystal(R.choice(['purple','rift']),x,y*.68,-8,rand(.3,1),rand(3,6))
