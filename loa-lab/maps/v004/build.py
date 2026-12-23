@@ -51,6 +51,34 @@ for k in ('fir','pine','spruce','leaf','trunk','blue','red'):
     surface(k,2.8,.42,.09,.68,.96)
 surface('brass',3.1,.36,.025,.3,.7)
 surface('water',.42,.3,.12,.23,.44)
+# Photogrammetric PBR surface maps acquired from the CC0 Poly Haven library.
+# Box-projected world coordinates, master Blender scene; UV baking for Unity is separate.
+def scanned(k,asset,scale,tint=(1,1,1)):
+    m=mats[k];nt=m.node_tree;n=nt.nodes;L=nt.links;p=n.get('Principled BSDF')
+    coord=n.new('ShaderNodeTexCoord');mul=n.new('ShaderNodeVectorMath');mul.operation='SCALE';mul.inputs['Scale'].default_value=scale
+    L.new(coord.outputs['Object'],mul.inputs[0])
+    def tex(suffix,noncolor):
+        path=Path('pbr')/(asset+'_'+suffix+'.jpg')
+        assert path.exists(),path
+        t=n.new('ShaderNodeTexImage');t.image=D.images.load(str(path.resolve()),check_existing=True)
+        if noncolor:t.image.colorspace_settings.name='Non-Color'
+        t.projection='BOX';t.projection_blend=.24;L.new(mul.outputs[0],t.inputs['Vector'])
+        return t
+    diffuse=tex('diff',False)
+    mix=n.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1;mix.inputs[2].default_value=(*tint,1)
+    L.new(diffuse.outputs['Color'],mix.inputs[1]);L.new(mix.outputs[0],p.inputs['Base Color'])
+    rough=tex('rough',True);L.new(rough.outputs['Color'],p.inputs['Roughness'])
+    # Triplanar scalar height derived from luminance avoids tangent-space errors.
+    height=tex('disp',True);b=n.new('ShaderNodeBump');b.inputs['Strength'].default_value=.6;b.inputs['Distance'].default_value=.12
+    L.new(height.outputs['Color'],b.inputs['Height']);L.new(b.outputs[0],p.inputs['Normal'])
+for k in ('ash','tile','pale'):
+    scanned(k,'cobblestone_floor_08',.23,(.73,.71,.78))
+for k in ('wall','slate','edge','black'):
+    scanned(k,'medieval_blocks_03',.35,(.61,.59,.67))
+for k in ('rock','shale','lichen'):
+    scanned(k,'dark_rock',.19,(.70,.66,.85))
+for k in ('earth','peat','moss','deadleaf','dirt'):
+    scanned(k,'forest_leaves_02',.17,(.65,.83,.62) if k!='dirt' else (.83,.72,.55))
 buf=defaultdict(lambda:[[],[]]);group='Terrain'
 def poly(k,v,f):
     vs,fs=buf[group,k];n=len(vs);vs.extend(v);fs.extend(tuple(n+a for a in face) for face in f)
@@ -80,9 +108,20 @@ def bough(k,x,y,z,r,h,angle):
 def tree(x,y,h,z=0):
     cone('trunk',x,y,z,h*.052,h*.014,h*.97,9,.27)
     k=R.choice(['fir','pine','spruce'])
-    for i in range(7):
-        u=i/7;rad=h*(.26-.22*u)*rand(.86,1.12)
-        bough(k,x+rand(-.08,.08)*h*u,y+rand(-.08,.08)*h*u,z+h*(.13+.106*i),rad,h*(.37-.16*u),rand(0,2*pi))
+    for i in range(10):
+        u=i/10;rad=h*(.28-.25*u)*rand(.9,1.1);basez=z+h*(.14+.076*i)
+        a0=rand(0,2*pi)
+        for j in range(7):
+            a=a0+2*pi*j/7
+            # Separate branch fans and secondary shoots.
+            dx,dy=cos(a),sin(a)
+            for q in (.43,.69,.88):
+                xx=x+rad*q*dx;yy=y+rad*q*dy
+                bough(k,xx,yy,basez+h*.08*q,rad*(.40-.19*q),h*(.15-.055*u),a+rand(-.6,.6))
+                for m in range(4):
+                    ang=a+rand(-1.1,1.1);r=rad*rand(.12,.25)
+                    zz=basez+h*(.07*q+rand(.04,.13))
+                    poly(R.choice([k,'leaf']),[(xx,yy,zz),(xx+r*cos(ang-.22),yy+r*sin(ang-.22),zz+h*.04),(xx+r*1.55*cos(ang),yy+r*1.55*sin(ang),zz+h*.02),(xx+r*cos(ang+.22),yy+r*sin(ang+.22),zz+h*.04)],[(0,1,2,3)])
     for i in range(3):
         a=rand(0,2*pi);r=h*.24
         # scattered low growth around mature trees
@@ -235,7 +274,7 @@ for side in [-1]:
         if not inside(x,y,1.4) or pathdist(x,y)<5.2 or trail_dist(x,y)<1.5 or math.hypot(x,y-side*63)<PLAZA_R+1:continue
         r=rand(.12,.55)
         cone(R.choice(['peat','lichen','moss','deadleaf']),x,y,ground(x,y)-.025,r,r*.8,.055,8,.2)
-    for j in range(1250):
+    for j in range(800):
         y=side*rand(10,76);x=rand(-bound(y),bound(y))
         edge=abs(x)>bound(y)-6 or abs(y)>70
         if edge or R.random()<.19:
@@ -290,6 +329,15 @@ for i in [-1,0,1]:
             if abs(y)<10 or R.random()>.16:
                 course('edge',b-.22,b+.22,base,rand(.08,.19))
     x=lane(i,0)
+    for side in (-1,1):
+        for j in range(28):
+            t0=pi*j/28;t1=pi*(j+1)/28
+            # semicircular stone voussoirs along the vertical bridge face.
+            verts=[]
+            for xx in (x+side*3.1,x+side*4.0):
+                for t,r in ((t0,6.1),(t1,6.1),(t1,6.85),(t0,6.85)):
+                    verts.append((xx,r*cos(t),-6.6+r*sin(t)))
+            poly('wall',verts,[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
     for s in [-1,1]:
         for y in [-7,0,7]:
             cone('shale',x+3.9*s,y,-11,1.68,1,11.7,8)
@@ -314,7 +362,16 @@ def turret(x,y,s,k,roof):
         a=pi*i/4
         for z,r,w,d,h,m in [(6.6,2,.67,.85,1,'wall'),(1,1.86,.52,.59,3.3,'slate'),(3.2,1.91,.14,.26,1.6,k)]:
             box(m,x+r*s*cos(a),y+r*s*sin(a),z*s,w*s,d*s,h*s,a)
-    cone('black',x,y,6.9*s,1.55*s,.7*s,1.7*s,8)
+    # Gothic crown, pointed ribs, gilded banding and an inset crystal.
+    for a in [2*pi*j/8 for j in range(8)]:
+        xx=x+1.63*s*cos(a);yy=y+1.63*s*sin(a)
+        cone('slate',xx,yy,1.5*s,.32*s,.24*s,4.3*s,8)
+        cone('brass',xx,yy,5.8*s,.33*s,.31*s,.18*s,8)
+        cone('black',xx,yy,6.9*s,.40*s,.04*s,2.25*s,8)
+        cone('brass',xx,yy,8.6*s,.16*s,.025*s,.65*s,8)
+    for zz,rr in ((1.42,2.02),(3.0,1.94),(5.45,1.81),(6.45,2.16)):
+        ring('brass',x,y,zz*s,rr*s,.08*s,.10*s,32)
+    cone('black',x,y,6.9*s,1.55*s,.7*s,1.7*s,16)
     crystal(k,x,y,8.6*s,.78*s,2.65*s)
 data={'lanes':[],'nexuses':{},'towers':[],'geometry_reference':'Work V001 / 47869edd1de7e67588166e6e74f8cc228d4ffaeb','plaza_radius':PLAZA_R,'road_width':8.4,'usable_width':7.2,'bridge_centers':[[-32,0],[0,0],[32,0]],'validation':{'min_tower_to_road_edge_gap':min_tower_gap,'min_tower_pair_gap':min_pair_gap,'min_lane_center_gap_away_from_plazas':min_lane_gap}}
 for i,label in enumerate(['left','center','right'],-1):
