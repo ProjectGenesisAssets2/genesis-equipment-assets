@@ -1,0 +1,441 @@
+{
+  "run": 51338495432,
+  "session_net": {
+    "0": -36455,
+    "1": 349,
+    "2": 22564,
+    "3": -15401,
+    "4": 19352,
+    "5": 16542,
+    "6": 12590,
+    "7": -6619,
+    "8": -3787,
+    "9": -7189
+  },
+  "first": {
+    "n": 1000,
+    "net": -9591,
+    "gains": 246461,
+    "losses": 256052,
+    "wins": 445,
+    "ties": 11,
+    "lost": 544,
+    "busts": 1,
+    "full_wins": 1,
+    "bb100": -9.591000000000001,
+    "ci95": [
+      -162.65866049452612,
+      143.4766604945261
+    ],
+    "verified": 3425,
+    "bb": -11964,
+    "sb": 2373,
+    "shoves": {
+      "n": 3,
+      "net": 14400,
+      "gains": 14400,
+      "losses": 0,
+      "wins": 3,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "unchanged_by_river_rule": 984,
+    "edits": {
+      "n": 16,
+      "net": -7200,
+      "gains": 800,
+      "losses": 8000,
+      "wins": 3,
+      "ties": 0,
+      "lost": 13,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "rules": {
+      "1.0.call.0": {
+        "n": 2,
+        "net": -4000,
+        "gains": 0,
+        "losses": 4000,
+        "wins": 0,
+        "ties": 0,
+        "lost": 2,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb1000c": 1,
+          "kb1000b4400f": 1
+        }
+      },
+      "1.0.call.3": {
+        "n": 4,
+        "net": -1000,
+        "gains": 800,
+        "losses": 1800,
+        "wins": 3,
+        "ties": 0,
+        "lost": 1,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb200c": 1,
+          "kb1200c": 1,
+          "kb400f": 1,
+          "kb600f": 1
+        }
+      },
+      "1.1.call.1": {
+        "n": 10,
+        "net": -2200,
+        "gains": 0,
+        "losses": 2200,
+        "wins": 0,
+        "ties": 0,
+        "lost": 10,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "b200f": 9,
+          "b400f": 1
+        }
+      }
+    },
+    "capped20": -42904,
+    "sb_after_limp_raise_call": {
+      "n": 113,
+      "net": -17032,
+      "gains": 38300,
+      "losses": 55332,
+      "wins": 43,
+      "ties": 3,
+      "lost": 67,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "sb_after_limp_raise_fold": {
+      "n": 104,
+      "net": -10400,
+      "gains": 0,
+      "losses": 10400,
+      "wins": 0,
+      "ties": 0,
+      "lost": 104,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "sb_count": 494,
+    "mode060": 0,
+    "edits061": {
+      "n": 0,
+      "net": 0,
+      "gains": 0,
+      "losses": 0,
+      "wins": 0,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "extra054": {
+      "None": 967,
+      "fold": 33
+    },
+    "bb_vs_min": {
+      "n": 429,
+      "net": -8364,
+      "gains": 126693,
+      "losses": 135057,
+      "wins": 178,
+      "ties": 2,
+      "lost": 249,
+      "busts": 0,
+      "full_wins": 1
+    }
+  },
+  "second": {
+    "n": 1000,
+    "net": 11537,
+    "gains": 267163,
+    "losses": 255626,
+    "wins": 477,
+    "ties": 3,
+    "lost": 520,
+    "busts": 1,
+    "full_wins": 2,
+    "bb100": 11.537,
+    "ci95": [
+      -58.932317589926605,
+      82.00631758992661
+    ],
+    "verified": 3485,
+    "bb": -10485,
+    "sb": 22022,
+    "shoves": {
+      "n": 3,
+      "net": 8400,
+      "gains": 28400,
+      "losses": 20000,
+      "wins": 2,
+      "ties": 0,
+      "lost": 1,
+      "busts": 1,
+      "full_wins": 1
+    },
+    "unchanged_by_river_rule": 990,
+    "edits": {
+      "n": 10,
+      "net": 1700,
+      "gains": 2700,
+      "losses": 1000,
+      "wins": 5,
+      "ties": 0,
+      "lost": 5,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "rules": {
+      "1.0.call.0": {
+        "n": 1,
+        "net": 1000,
+        "gains": 1000,
+        "losses": 0,
+        "wins": 1,
+        "ties": 0,
+        "lost": 0,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb1000f": 1
+        }
+      },
+      "1.0.call.3": {
+        "n": 4,
+        "net": 1700,
+        "gains": 1700,
+        "losses": 0,
+        "wins": 4,
+        "ties": 0,
+        "lost": 0,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb400f": 2,
+          "kb800f": 1,
+          "kb600c": 1
+        }
+      },
+      "1.1.call.1": {
+        "n": 5,
+        "net": -1000,
+        "gains": 0,
+        "losses": 1000,
+        "wins": 0,
+        "ties": 0,
+        "lost": 5,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "b200f": 5
+        }
+      }
+    },
+    "capped20": -17837,
+    "sb_after_limp_raise_call": {
+      "n": 111,
+      "net": 11868,
+      "gains": 65433,
+      "losses": 53565,
+      "wins": 47,
+      "ties": 0,
+      "lost": 64,
+      "busts": 0,
+      "full_wins": 1
+    },
+    "sb_after_limp_raise_fold": {
+      "n": 92,
+      "net": -9200,
+      "gains": 0,
+      "losses": 9200,
+      "wins": 0,
+      "ties": 0,
+      "lost": 92,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "sb_count": 493,
+    "mode060": 0,
+    "edits061": {
+      "n": 0,
+      "net": 0,
+      "gains": 0,
+      "losses": 0,
+      "wins": 0,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "extra054": {
+      "None": 963,
+      "fold": 37
+    },
+    "bb_vs_min": {
+      "n": 429,
+      "net": -8485,
+      "gains": 115269,
+      "losses": 123754,
+      "wins": 203,
+      "ties": 1,
+      "lost": 225,
+      "busts": 0,
+      "full_wins": 0
+    }
+  },
+  "total": {
+    "n": 2000,
+    "net": 1946,
+    "gains": 513624,
+    "losses": 511678,
+    "wins": 922,
+    "ties": 14,
+    "lost": 1064,
+    "busts": 2,
+    "full_wins": 3,
+    "bb100": 0.973,
+    "ci95": [
+      -64.23752017286382,
+      66.18352017286382
+    ],
+    "verified": 6910,
+    "bb": -22449,
+    "sb": 24395,
+    "shoves": {
+      "n": 6,
+      "net": 22800,
+      "gains": 42800,
+      "losses": 20000,
+      "wins": 5,
+      "ties": 0,
+      "lost": 1,
+      "busts": 1,
+      "full_wins": 1
+    },
+    "unchanged_by_river_rule": 1974,
+    "edits": {
+      "n": 26,
+      "net": -5500,
+      "gains": 3500,
+      "losses": 9000,
+      "wins": 8,
+      "ties": 0,
+      "lost": 18,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "rules": {
+      "1.0.call.0": {
+        "n": 3,
+        "net": -3000,
+        "gains": 1000,
+        "losses": 4000,
+        "wins": 1,
+        "ties": 0,
+        "lost": 2,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb1000c": 1,
+          "kb1000b4400f": 1,
+          "kb1000f": 1
+        }
+      },
+      "1.0.call.3": {
+        "n": 8,
+        "net": 700,
+        "gains": 2500,
+        "losses": 1800,
+        "wins": 7,
+        "ties": 0,
+        "lost": 1,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "kb200c": 1,
+          "kb1200c": 1,
+          "kb400f": 3,
+          "kb600f": 1,
+          "kb800f": 1,
+          "kb600c": 1
+        }
+      },
+      "1.1.call.1": {
+        "n": 15,
+        "net": -3200,
+        "gains": 0,
+        "losses": 3200,
+        "wins": 0,
+        "ties": 0,
+        "lost": 15,
+        "busts": 0,
+        "full_wins": 0,
+        "actions": {
+          "b200f": 14,
+          "b400f": 1
+        }
+      }
+    },
+    "capped20": -60741,
+    "sb_after_limp_raise_call": {
+      "n": 224,
+      "net": -5164,
+      "gains": 103733,
+      "losses": 108897,
+      "wins": 90,
+      "ties": 3,
+      "lost": 131,
+      "busts": 0,
+      "full_wins": 1
+    },
+    "sb_after_limp_raise_fold": {
+      "n": 196,
+      "net": -19600,
+      "gains": 0,
+      "losses": 19600,
+      "wins": 0,
+      "ties": 0,
+      "lost": 196,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "sb_count": 987,
+    "mode060": 0,
+    "edits061": {
+      "n": 0,
+      "net": 0,
+      "gains": 0,
+      "losses": 0,
+      "wins": 0,
+      "ties": 0,
+      "lost": 0,
+      "busts": 0,
+      "full_wins": 0
+    },
+    "extra054": {
+      "None": 1930,
+      "fold": 70
+    },
+    "bb_vs_min": {
+      "n": 858,
+      "net": -16849,
+      "gains": 241962,
+      "losses": 258811,
+      "wins": 381,
+      "ties": 3,
+      "lost": 474,
+      "busts": 0,
+      "full_wins": 1
+    }
+  }
+}
