@@ -19,3 +19,14 @@ Abrir una copia de Unity/ en el editor 6000.3.12f1 activado. El manifiesto solic
 Rama experiment/loa-map-v001-20261223 de ProjectGenesisAssets2/genesis-equipment-assets. Revisar loa-lab/maps/v001 y .github/workflows/loa-map.yml. No fusionar el experimento con main.
 
 Las rutas terminan dentro de la plataforma, a una unidad del centro del nexo. La toma diagonal del puente aún presenta una oclusión parcial de una torre por un árbol. Revisar con la cámara definitiva.
+
+
+## Vistas de revisión
+
+![Perspectiva](vista.jpg)
+
+![Plano](plan.jpg)
+
+![Puente](bridge.jpg)
+
+[Generación con Blender y paquete temporal](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51347557580). Para regenerar el paquete tras su caducidad, repetir el trabajo en GitHub Actions.
