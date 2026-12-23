@@ -18,7 +18,7 @@ def material(k,col,metal=0,em=0,rough=.78):
     mats[k]=m
 for k,col in dict(shale='38434a',rock='52585a',lichen='656e59',earth='485843',peat='333e30',fir='163632',pine='24483d',spruce='305441',trunk='392d2a',wall='676567',slate='4a4b50',edge='998e7e',ash='857e72',pale='a89c81',black='252b38',tile='656263',blue='244d65',red='6d2935',depth='130d20').items():material(k,col)
 material('brass','bf8740',.72,0,.34)
-for k,c,e in [('A','3beaff',4),('B','ff5728',4),('ember','ffac4d',5),('rift','8b45ff',2.2),('purple','462776',.85)]:material(k,c,0,e)
+for k,c,e in [('A','3beaff',4),('B','ff5728',4),('ember','ffac4d',5),('rift','8b45ff',1.35),('purple','462776',.85)]:material(k,c,0,e)
 buf=defaultdict(lambda:[[],[]]);group='Terrain'
 def poly(k,v,f):
     vs,fs=buf[group,k];n=len(vs);vs.extend(v);fs.extend(tuple(n+a for a in face) for face in f)
@@ -47,9 +47,15 @@ def crystal(k,x,y,z,r,h):
 def rock(x,y,z,r,h):
     cone(R.choice(['shale','rock','shale','lichen']),x,y,z,r,r*rand(.4,.86),h,7,.66,rand(.7,1.4))
 def lane(i,y):
-    u=min(1,max(0,(abs(y)-39)/23))
+    u=min(1,max(0,(abs(y)-36)/26))
     return i*32*(1-u*u*(3-2*u))
-def pathdist(x,y):return min(abs(x-lane(i,y)) for i in [-1,0,1])
+def pathdist(x,y):return min(math.hypot(x-lane(i,y+j),j) for i in [-1,0,1] for j in range(-10,11))
+def placement(i,y,s):
+    y=s*y
+    a=-math.atan(lane(i,y+.5)-lane(i,y-.5))
+    return lane(i,y)-s*5.6*cos(a), y-s*5.6*sin(a)
+def obstacle(x,y):
+    return min(math.hypot(x-p,y-q) for i in [-1,0,1] for t in [14,29,44] for p,q in [placement(i,t,1 if y>0 else -1)])<4.8
 # Fractured gorge and two plateaus
 box('depth',0,0,-12,115,156,1)
 for side in [-1,1]:
@@ -66,7 +72,7 @@ for side in [-1,1]:
         cone(R.choice(['peat','lichen','earth']),x,y,-.04,r,r*.9,.07,7,.25)
     for j in range(530):
         x=rand(-54,54);y=side*rand(10,76)
-        if pathdist(x,y)<7 or math.hypot(x,y-side*63)<13:continue
+        if obstacle(x,y) or pathdist(x,y)<7 or math.hypot(x,y-side*63)<13:continue
         edge=abs(x)>45 or abs(y)>70
         if edge or R.random()<.16:
             r=rand(1,3.6) if edge else rand(.6,2.3)
@@ -75,10 +81,11 @@ for side in [-1,1]:
     for i in [-1,1]:
         for j in range(34):
             x=i*rand(12,20);y=side*rand(18,39)
+            if pathdist(x,y)<8 or obstacle(x,y):continue
             r=rand(1.5,3.5);rock(x,y,-1,r,r*rand(1.5,3))
 for i in range(200):
     x=rand(-54,54);y=rand(-4,4)
-    cone(R.choice(['purple','rift']),x,y,-10,rand(.4,3),rand(.4,2),.35,6,.2,.4)
+    cone('purple',x,y,-10,rand(.4,3),rand(.4,2),.35,6,.2,.4)
 group='Roads'
 for i in [-1,0,1]:
     for j in range(-62,62):
@@ -86,12 +93,19 @@ for i in [-1,0,1]:
         a=-math.atan(lane(i,j+1)-lane(i,j));d=1/cos(a)
         if i and abs(y)>56:continue
         base=.25 if abs(y)<9 else .04
-        box('slate',x,y,base-.18,8.4,d+.75,.18,a)
+        def course(k,l,r,z,h):
+            v=[]
+            for top in [z,z+h]:
+                for dy,b in [(0,l),(0,r),(1,r),(1,l)]:
+                    Y=j+dy;u=-math.atan(lane(i,Y+.5)-lane(i,Y-.5))
+                    v.append((lane(i,Y)+b*cos(u),Y+b*sin(u),top))
+            poly(k,v,[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+        course('slate',-4.2,4.2,base-.18,.18)
         for l in range(-3,4):
-            box(R.choice(['ash','tile','ash','wall']),x+l*cos(a),y+l*sin(a),base,.977,d*.99,.035,a)
+            course(R.choice(['ash','tile','ash','wall']),l-.49,l+.49,base,.035)
         for side in [-1,1]:
             b=side*3.88
-            box('edge',x+b*cos(a),y+b*sin(a),base,.63,d*.98,.14,a)
+            course('edge',b-.31,b+.31,base,.14)
     x=i*32
     for s in [-1,1]:
         for y in [-7,0,7]:
@@ -118,10 +132,10 @@ for i,label in enumerate(['left','center','right'],-1):
     data['lanes'].append(dict(id=label,points=[[round(lane(i,y),4),y] for y in range(-62,63)]))
     for s,k in [(-1,'A'),(1,'B')]:
         for n,(pos,y) in enumerate(zip(['outer','middle','inner'],[14,29,44])):
-            x=lane(i,y)-s*5.1
+            x,ty=placement(i,y,s)
             group='Tower_'+k+'_'+label+'_'+pos
-            data['towers'].append(dict(id=group,x=round(x,4),y=s*y))
-            turret(x,s*y,.8+.07*n,k,'blue' if k=='A' else 'red')
+            data['towers'].append(dict(id=group,x=round(x,4),y=round(ty,4)))
+            turret(x,ty,.8+.07*n,k,'blue' if k=='A' else 'red')
 for s,k in [(-1,'A'),(1,'B')]:
     y=s*63;group='Nexus_'+k;data['nexuses'][k]=[0,y]
     cone('slate',0,y,0,11,10,.6,24)
@@ -137,14 +151,18 @@ for s,k in [(-1,'A'),(1,'B')]:
     cone('brass',0,y,2.84,3.1,3.3,.4,12)
     crystal(k,0,y,3.24,2.65,12)
     for i in [-1,1]:
-        turret(i*10,y+s*3,1.1,k,'blue' if k=='A' else 'red')
+        cone('slate',i*10,y+s*5,0,2.2,1.7,5,8)
+        cone('blue' if k=='A' else 'red',i*10,y+s*5,5,2.2,.05,6,8)
         box('slate',i*6,y+s*7,0,12,2,4)
         for j in range(8):box('edge',i*(j*1.5+.75),y+s*7,4,.85,2,1)
         for j in range(4):
             cone('slate',i*(14+4*j),y+s*4,0,2.6,2.2,5+j%2,8)
             cone('blue' if k=='A' else 'red',i*(14+4*j),y+s*4,5+j%2,2.6,0,6,8)
 assert len(data['towers'])==len({t['id'] for t in data['towers']})==18
-assert all(data['towers'][i]['y']==-data['towers'][i+3]['y'] for i in range(3))
+for j in range(3):
+    for n in range(3):
+        t,u=data['towers'][6*j+n],data['towers'][6*(2-j)+3+n]
+        assert abs(t['x']+u['x'])<.001 and abs(t['y']+u['y'])<.001
 (out/'layout.json').write_text(json.dumps(data,indent=1))
 roots={}
 for (g,k),(vs,fs) in buf.items():
