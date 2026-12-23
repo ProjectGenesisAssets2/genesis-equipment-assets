@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: dolly2-057-duel
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -64,4 +64,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: report057
-          path: report_test057.json
+          path: report057.json
