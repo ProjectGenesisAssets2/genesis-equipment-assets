@@ -6,3 +6,4 @@ Rama experiment/loa-unity6-public-lab-20261223 en ProjectGenesisAssets2/genesis-
 - Primera revisión del proyecto y pruebas de contrato en 08ff1bc915c1f96e938c5fa6a140e4b05cce5ea4.
 - Verificar la conclusión de cada trabajo. Una instalación no certifica activación ni compilación.
 - Próximo objetivo con licencia autorizada en entorno privado: resolver URP y probar LabSetup.Create. Después, medir el reproductor con GPU. Las pruebas .NET solo validan la lectura de datos artificiales.
+- [Primera ejecución del contrato](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51345454747) con 54 controles aprobados en .NET. Sin resultados de rendimiento gráfico.

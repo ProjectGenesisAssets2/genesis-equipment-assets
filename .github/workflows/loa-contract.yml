@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout: loa-lab
@@ -18,5 +18,8 @@ jobs:
         working-directory: loa-lab
         run: |
           set -euo pipefail
+          grep -Fx 'm_EditorVersion: 6000.3.12f1' Unity/ProjectSettings/ProjectVersion.txt
+          python3 -c "import json; deps=json.load(open('Unity/Packages/manifest.json'))['dependencies']; assert deps['com.unity.render-pipelines.universal']=='17.3.0' and 'com.unity.modules.physics' in deps"
           python3 fixtures.py "$RUNNER_TEMP/frames"
-          dotnet run --project check/Check.csproj -c Release -- "$RUNNER_TEMP/frames"
+          dotnet run --project check/Check.csproj -c Release -- "$RUNNER_TEMP/frames" | tee "$RUNNER_TEMP/result"
+          grep -F "54 synthetic checks passed" "$RUNNER_TEMP/result" >> "$GITHUB_STEP_SUMMARY"
