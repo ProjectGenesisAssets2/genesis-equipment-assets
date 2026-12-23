@@ -1,0 +1,8 @@
+# Continuidad del laboratorio público
+
+Rama experiment/loa-unity6-public-lab-20261223 en ProjectGenesisAssets2/genesis-equipment-assets. Leer README.md y AGENTS.md de loa-lab. Mantener privada la implementación comercial. Se usa un contrato sintético sin conexión con el servidor real.
+
+- Instalador Linux de Unity 6000.3.12f1 en [Actions](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51344874262).
+- Primera revisión del proyecto y pruebas de contrato en 08ff1bc915c1f96e938c5fa6a140e4b05cce5ea4.
+- Verificar la conclusión de cada trabajo. Una instalación no certifica activación ni compilación.
+- Próximo objetivo con licencia autorizada en entorno privado: resolver URP y probar LabSetup.Create. Después, medir el reproductor con GPU. Las pruebas .NET solo validan la lectura de datos artificiales.
