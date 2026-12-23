@@ -1,0 +1,312 @@
+{
+  "2": {
+    "055": {
+      "hands": 8000,
+      "bb100": 119.69375,
+      "delta_vs056": -32.05625,
+      "ci95": [
+        -55.439803796241634,
+        -8.672696203758367
+      ],
+      "raises": 4111,
+      "jams": 340,
+      "over4pot": 71,
+      "vetoes": 0,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "056_learned": {
+      "hands": 8000,
+      "bb100": 151.75,
+      "delta_vs056": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 4176,
+      "jams": 220,
+      "over4pot": 0,
+      "vetoes": 184,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057_adaptive": {
+      "hands": 8000,
+      "bb100": 118.59375000000001,
+      "delta_vs056": -33.15625,
+      "ci95": [
+        -56.99391617800094,
+        -9.318583821999063
+      ],
+      "raises": 4112,
+      "jams": 261,
+      "over4pot": 0,
+      "vetoes": 80,
+      "mediumdeep": 0,
+      "mediumstrong": 162
+    },
+    "057_strong": {
+      "hands": 8000,
+      "bb100": 118.59375000000001,
+      "delta_vs056": -33.15625,
+      "ci95": [
+        -56.99391617800094,
+        -9.318583821999063
+      ],
+      "raises": 4112,
+      "jams": 261,
+      "over4pot": 0,
+      "vetoes": 80,
+      "mediumdeep": 0,
+      "mediumstrong": 162
+    }
+  },
+  "3": {
+    "055": {
+      "hands": 8000,
+      "bb100": 244.675,
+      "delta_vs056": 87.0125,
+      "ci95": [
+        24.18284947788063,
+        149.84215052211937
+      ],
+      "raises": 5334,
+      "jams": 1268,
+      "over4pot": 1243,
+      "vetoes": 0,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "056_learned": {
+      "hands": 8000,
+      "bb100": 157.6625,
+      "delta_vs056": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 6219,
+      "jams": 156,
+      "over4pot": 0,
+      "vetoes": 1797,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057_adaptive": {
+      "hands": 8000,
+      "bb100": 150.9875,
+      "delta_vs056": -6.675000000000001,
+      "ci95": [
+        -32.17867602888928,
+        18.828676028889276
+      ],
+      "raises": 5788,
+      "jams": 160,
+      "over4pot": 0,
+      "vetoes": 1430,
+      "mediumdeep": 0,
+      "mediumstrong": 163
+    },
+    "057_strong": {
+      "hands": 8000,
+      "bb100": 150.9875,
+      "delta_vs056": -6.675000000000001,
+      "ci95": [
+        -32.17867602888928,
+        18.828676028889276
+      ],
+      "raises": 5788,
+      "jams": 160,
+      "over4pot": 0,
+      "vetoes": 1430,
+      "mediumdeep": 0,
+      "mediumstrong": 163
+    }
+  },
+  "4": {
+    "055": {
+      "hands": 8000,
+      "bb100": 71.45625,
+      "delta_vs056": -49.54375,
+      "ci95": [
+        -72.8516606780075,
+        -26.235839321992497
+      ],
+      "raises": 5430,
+      "jams": 405,
+      "over4pot": 124,
+      "vetoes": 0,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "056_learned": {
+      "hands": 8000,
+      "bb100": 121.0,
+      "delta_vs056": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 5478,
+      "jams": 205,
+      "over4pot": 0,
+      "vetoes": 245,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057_adaptive": {
+      "hands": 8000,
+      "bb100": 79.21875,
+      "delta_vs056": -41.78125,
+      "ci95": [
+        -61.76795132207073,
+        -21.794548677929267
+      ],
+      "raises": 5434,
+      "jams": 272,
+      "over4pot": 0,
+      "vetoes": 137,
+      "mediumdeep": 0,
+      "mediumstrong": 203
+    },
+    "057_strong": {
+      "hands": 8000,
+      "bb100": 79.21875,
+      "delta_vs056": -41.78125,
+      "ci95": [
+        -61.76795132207073,
+        -21.794548677929267
+      ],
+      "raises": 5434,
+      "jams": 272,
+      "over4pot": 0,
+      "vetoes": 137,
+      "mediumdeep": 0,
+      "mediumstrong": 203
+    }
+  },
+  "6": {
+    "055": {
+      "hands": 8000,
+      "bb100": 477.0625,
+      "delta_vs056": 164.50625,
+      "ci95": [
+        114.94279268770167,
+        214.0697073122983
+      ],
+      "raises": 6183,
+      "jams": 455,
+      "over4pot": 203,
+      "vetoes": 0,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "056_learned": {
+      "hands": 8000,
+      "bb100": 312.55625,
+      "delta_vs056": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 6257,
+      "jams": 226,
+      "over4pot": 0,
+      "vetoes": 301,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057_adaptive": {
+      "hands": 8000,
+      "bb100": 365.6875,
+      "delta_vs056": 53.13125,
+      "ci95": [
+        30.24348725541407,
+        76.01901274458594
+      ],
+      "raises": 6204,
+      "jams": 254,
+      "over4pot": 0,
+      "vetoes": 221,
+      "mediumdeep": 0,
+      "mediumstrong": 263
+    },
+    "057_strong": {
+      "hands": 8000,
+      "bb100": 365.6875,
+      "delta_vs056": 53.13125,
+      "ci95": [
+        30.24348725541407,
+        76.01901274458594
+      ],
+      "raises": 6204,
+      "jams": 254,
+      "over4pot": 0,
+      "vetoes": 221,
+      "mediumdeep": 0,
+      "mediumstrong": 263
+    }
+  },
+  "all": {
+    "055": {
+      "hands": 32000,
+      "bb100": 228.221875,
+      "delta_vs056": 42.4796875,
+      "ci95": [
+        21.757455184626313,
+        63.201919815373685
+      ],
+      "raises": 21058,
+      "jams": 2468,
+      "over4pot": 1641,
+      "vetoes": 0,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "056_learned": {
+      "hands": 32000,
+      "bb100": 185.7421875,
+      "delta_vs056": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 22130,
+      "jams": 807,
+      "over4pot": 0,
+      "vetoes": 2527,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057_adaptive": {
+      "hands": 32000,
+      "bb100": 178.621875,
+      "delta_vs056": -7.1203125,
+      "ci95": [
+        -20.014770479581074,
+        5.774145479581075
+      ],
+      "raises": 21538,
+      "jams": 947,
+      "over4pot": 0,
+      "vetoes": 1868,
+      "mediumdeep": 0,
+      "mediumstrong": 791
+    },
+    "057_strong": {
+      "hands": 32000,
+      "bb100": 178.621875,
+      "delta_vs056": -7.1203125,
+      "ci95": [
+        -20.014770479581074,
+        5.774145479581075
+      ],
+      "raises": 21538,
+      "jams": 947,
+      "over4pot": 0,
+      "vetoes": 1868,
+      "mediumdeep": 0,
+      "mediumstrong": 791
+    }
+  }
+}
