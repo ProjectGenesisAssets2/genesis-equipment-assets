@@ -1,3 +1,9 @@
+# Mapa V001 • rama experiment/loa-map-v001-20261223
+
+- [Creación de proyecto vacío](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51346515558) fallida con código 198, LICENSE_UNAVAILABLE. No solicitar ni publicar credenciales. El flujo de prueba no activa licencias.
+- [Mapa revisado](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51347557580) generado con éxito. Ver loa-lab/maps/v001/README.md. El GLB contiene 164.820 triángulos. Render de Blender, importación en Unity pendiente. No aprobado. Trabajar sobre 47869edd1de7e67588166e6e74f8cc228d4ffaeb.
+- Historial de la rama anterior a continuación.
+
 # Continuidad del laboratorio público
 
 Rama experiment/loa-unity6-public-lab-20261223 en ProjectGenesisAssets2/genesis-equipment-assets. Leer README.md y AGENTS.md de loa-lab. Mantener privada la implementación comercial. Se usa un contrato sintético sin conexión con el servidor real.
