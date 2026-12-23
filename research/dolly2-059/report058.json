@@ -1,0 +1,398 @@
+{
+  "2": {
+    "056": {
+      "hands": 8000,
+      "bb100": 137.54999999999998,
+      "delta_vs057": 41.65625,
+      "ci95": [
+        16.57207794405219,
+        66.74042205594782
+      ],
+      "raises": 4037,
+      "jams": 208,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 172,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 95.89375,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 3988,
+      "jams": 255,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 79,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 8000,
+      "bb100": 141.85000000000002,
+      "delta_vs057": 45.95625,
+      "ci95": [
+        20.426483345978074,
+        71.48601665402192
+      ],
+      "raises": 4079,
+      "jams": 205,
+      "river": 42,
+      "extreme": 0,
+      "vetoes": 176,
+      "mediumdeep": 0,
+      "mediumstrong": 158
+    },
+    "058_value": {
+      "hands": 8000,
+      "bb100": 104.25625000000001,
+      "delta_vs057": 8.362499999999999,
+      "ci95": [
+        -8.998686888554678,
+        25.723686888554674
+      ],
+      "raises": 4050,
+      "jams": 176,
+      "river": 42,
+      "extreme": 0,
+      "vetoes": 179,
+      "mediumdeep": 0,
+      "mediumstrong": 158
+    }
+  },
+  "3": {
+    "056": {
+      "hands": 8000,
+      "bb100": 73.59375,
+      "delta_vs057": 59.00625,
+      "ci95": [
+        21.154119589024212,
+        96.8583804109758
+      ],
+      "raises": 6309,
+      "jams": 174,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 1816,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 14.5875,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 5898,
+      "jams": 172,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 1442,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 8000,
+      "bb100": 72.275,
+      "delta_vs057": 57.6875,
+      "ci95": [
+        21.083070424885882,
+        94.29192957511412
+      ],
+      "raises": 6327,
+      "jams": 171,
+      "river": 60,
+      "extreme": 0,
+      "vetoes": 1790,
+      "mediumdeep": 0,
+      "mediumstrong": 230
+    },
+    "058_value": {
+      "hands": 8000,
+      "bb100": 36.3125,
+      "delta_vs057": 21.725,
+      "ci95": [
+        -14.150151878264445,
+        57.60015187826445
+      ],
+      "raises": 6113,
+      "jams": 118,
+      "river": 60,
+      "extreme": 0,
+      "vetoes": 1637,
+      "mediumdeep": 0,
+      "mediumstrong": 230
+    }
+  },
+  "4": {
+    "056": {
+      "hands": 8000,
+      "bb100": 211.78125,
+      "delta_vs057": 47.33125,
+      "ci95": [
+        20.40555187022308,
+        74.25694812977692
+      ],
+      "raises": 5637,
+      "jams": 235,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 257,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 164.45000000000002,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 5577,
+      "jams": 297,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 136,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 8000,
+      "bb100": 221.26250000000002,
+      "delta_vs057": 56.8125,
+      "ci95": [
+        29.654210780948368,
+        83.97078921905162
+      ],
+      "raises": 5672,
+      "jams": 225,
+      "river": 43,
+      "extreme": 0,
+      "vetoes": 266,
+      "mediumdeep": 0,
+      "mediumstrong": 196
+    },
+    "058_value": {
+      "hands": 8000,
+      "bb100": 179.8875,
+      "delta_vs057": 15.4375,
+      "ci95": [
+        2.7258740005986564,
+        28.149125999401342
+      ],
+      "raises": 5627,
+      "jams": 184,
+      "river": 43,
+      "extreme": 0,
+      "vetoes": 264,
+      "mediumdeep": 0,
+      "mediumstrong": 196
+    }
+  },
+  "6": {
+    "056": {
+      "hands": 8000,
+      "bb100": 329.5125,
+      "delta_vs057": -57.24375,
+      "ci95": [
+        -85.84606481724092,
+        -28.641435182759075
+      ],
+      "raises": 6200,
+      "jams": 215,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 301,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 386.75625,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 6155,
+      "jams": 269,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 207,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 8000,
+      "bb100": 326.81874999999997,
+      "delta_vs057": -59.9375,
+      "ci95": [
+        -88.72405439532618,
+        -31.150945604673822
+      ],
+      "raises": 6244,
+      "jams": 209,
+      "river": 64,
+      "extreme": 0,
+      "vetoes": 309,
+      "mediumdeep": 0,
+      "mediumstrong": 297
+    },
+    "058_value": {
+      "hands": 8000,
+      "bb100": 349.19375,
+      "delta_vs057": -37.5625,
+      "ci95": [
+        -53.75128585063303,
+        -21.37371414936697
+      ],
+      "raises": 6236,
+      "jams": 204,
+      "river": 64,
+      "extreme": 0,
+      "vetoes": 310,
+      "mediumdeep": 0,
+      "mediumstrong": 297
+    }
+  },
+  "40": {
+    "056": {
+      "hands": 8000,
+      "bb100": 101.06250000000001,
+      "delta_vs057": -319.88124999999997,
+      "ci95": [
+        -381.7376079626493,
+        -258.02489203735064
+      ],
+      "raises": 9563,
+      "jams": 102,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 2633,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 420.94375,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 8978,
+      "jams": 203,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 1997,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 8000,
+      "bb100": 118.30624999999999,
+      "delta_vs057": -302.6375,
+      "ci95": [
+        -363.0073762488309,
+        -242.2676237511691
+      ],
+      "raises": 9588,
+      "jams": 120,
+      "river": 85,
+      "extreme": 0,
+      "vetoes": 2600,
+      "mediumdeep": 0,
+      "mediumstrong": 298
+    },
+    "058_value": {
+      "hands": 8000,
+      "bb100": 234.1875,
+      "delta_vs057": -186.75625,
+      "ci95": [
+        -230.50444377049917,
+        -143.00805622950082
+      ],
+      "raises": 9278,
+      "jams": 121,
+      "river": 82,
+      "extreme": 0,
+      "vetoes": 2290,
+      "mediumdeep": 0,
+      "mediumstrong": 295
+    }
+  },
+  "all": {
+    "056": {
+      "hands": 40000,
+      "bb100": 170.70000000000002,
+      "delta_vs057": -45.82625,
+      "ci95": [
+        -65.8786632274632,
+        -25.773836772536793
+      ],
+      "raises": 31746,
+      "jams": 934,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 5179,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 40000,
+      "bb100": 216.52624999999998,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 30596,
+      "jams": 1196,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 3861,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "058_balanced": {
+      "hands": 40000,
+      "bb100": 176.10250000000002,
+      "delta_vs057": -40.42375,
+      "ci95": [
+        -59.355991524277215,
+        -21.49150847572278
+      ],
+      "raises": 31910,
+      "jams": 930,
+      "river": 294,
+      "extreme": 0,
+      "vetoes": 5141,
+      "mediumdeep": 0,
+      "mediumstrong": 1179
+    },
+    "058_value": {
+      "hands": 40000,
+      "bb100": 180.76749999999998,
+      "delta_vs057": -35.75875,
+      "ci95": [
+        -48.76242354923026,
+        -22.75507645076974
+      ],
+      "raises": 31304,
+      "jams": 803,
+      "river": 291,
+      "extreme": 0,
+      "vetoes": 4680,
+      "mediumdeep": 0,
+      "mediumstrong": 1176
+    }
+  }
+}
