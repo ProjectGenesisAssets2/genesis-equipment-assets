@@ -92,7 +92,7 @@ for key,name,seed,run in [('duel5k','066 vs RC040',16000000,51435990779),('holde
                             bets=[int(b) for b in re.findall('b([0-9]+)',line)]
                             paid+=max(bets,default=(100 if not paid else 0))
                         if paid+int(action[1:])==20000:jams['initiated'].append(h)
-                    elif action=='c' and abs(h['winnings_chips'])==20000:jams['called'].append(h)
+                    elif action=='c' and abs(h['winnings_chips'])==20000:jams['called_full_win_loss'].append(h)
                 rows.append([j*200+h['hand'],h['client_pos'],h['winnings_chips'],len(h['decisions']),0,bool(d and d['fold'])])
         assert len(sig)*200==len(rows)
         assert sum(abs(h['winnings_chips'])==20000 for hh in jams.values() for h in hh)==sum(abs(r[2])==20000 for r in rows)
