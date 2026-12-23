@@ -10,7 +10,8 @@ def cap(c,q):
     # Short effective commitment is categorically different from a deep jam.
     if room<=c.pot:return effective
     if c.street==0 and not c.opened:
-        return min(effective,max(c.current+c.bb,4*c.bb))
+        limit=min(effective,max(c.current+c.bb,4*c.bb))
+        return limit-1 if q<.80 and effective==c.high and limit==effective else limit
     fraction=1.5 if q<.70 else 2 if q<.80 else 3 if q<.90 else 4
     limit=min(effective,c.current+int(fraction*c.pot))
     # Even a profitable-looking 63% vs random is not permission to risk a deep stack.
