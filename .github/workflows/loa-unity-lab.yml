@@ -1,0 +1,39 @@
+name: LOA Unity Linux Lab
+on:
+  push:
+    branches: [experiment/loa-unity6-public-lab-20261223]
+    paths: ['.github/workflows/loa-unity-lab.yml', 'loa-lab/Unity/**']
+permissions:
+  contents: read
+concurrency:
+  group: loa-editor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install official Unity 6.3 Linux editor into temporary runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          df -h .
+          curl -fsSL --retry 3 --max-time 720 https://download.unity3d.com/download_unity/fca03ac9b0d5/LinuxEditorInstaller/Unity-6000.3.12f1.tar.xz -o unity.tar.xz
+          sha256sum unity.tar.xz
+          mkdir -p unity
+          tar -xJf unity.tar.xz -C unity
+          rm unity.tar.xz
+          test -x unity/Editor/Unity
+          du -sh unity
+          df -h .
+      - name: Verify executable and runtime dependencies without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/unity/Editor"
+          ldd ./Unity | tee "$RUNNER_TEMP/deps"
+          if grep -q 'not found' "$RUNNER_TEMP/deps"; then exit 1; fi
+          timeout 90 ./Unity -batchmode -nographics -version | tee "$RUNNER_TEMP/version"
+          grep -F '6000.3.12f1' "$RUNNER_TEMP/version"
+          echo "Unity 6000.3.12f1 executable verified. No license or build tested." >> "$GITHUB_STEP_SUMMARY"
