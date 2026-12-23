@@ -1,0 +1,22 @@
+name: LOA public contract
+on:
+  push:
+    branches: [experiment/loa-unity6-public-lab-20261223]
+    paths: ['loa-lab/**', '.github/workflows/loa-contract.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: loa-lab
+      - name: Generate synthetic frames and test shared C# contract
+        working-directory: loa-lab
+        run: |
+          set -euo pipefail
+          python3 fixtures.py "$RUNNER_TEMP/frames"
+          dotnet run --project check/Check.csproj -c Release -- "$RUNNER_TEMP/frames"
