@@ -6,40 +6,40 @@ p65=json.loads(Path('research/dolly2-065/policy065.json').read_text())
 class RangeBot(Guard):
     def __init__(self,name,model):
         super().__init__(name,p65)
-        self.model=model
-        self.pressure=deque(maxlen=120)
-        self.shown=deque(maxlen=30)
+        self.model066=model
+        self.pressure066=deque(maxlen=120)
+        self.shown066=deque(maxlen=30)
     def begin(self):
         super().begin()
         self.review066=None
-        self.observed=False
-        self.faced=False
+        self.observed066=False
+        self.faced066=False
     def finish(self,v):
-        if self.observed:self.pressure.append(int(self.faced))
+        if self.observed066:self.pressure066.append(int(self.faced066))
         if self.review066 and self.review066['proposed']=='call' and not self.review066['fold']:
-            self.shown.append(float(v>0)+.5*(v==0))
+            self.shown066.append(float(v>0)+.5*(v==0))
         super().finish(v)
     def act(self,s):
         m=super().act(s)
         if s.street<1:return m
         c=context(s)
-        self.observed=True
-        self.faced |= bool(c.cost)
+        self.observed066=True
+        self.faced066 |= bool(c.cost)
         if not c.cost or not c.can_fold or (s.street!=3 and c.current<c.effective):return m
         q=float(strength(s,512))
         price=c.cost/c.pot
         raises=[e['street'] for e in s.history if e['kind']=='raise_to']
         nr=raises.count(s.street)
-        ag=(sum(self.pressure)+8)/(len(self.pressure)+16)
-        won=(sum(self.shown)+4)/(len(self.shown)+10)
+        ag=(sum(self.pressure066)+8)/(len(self.pressure066)+16)
+        won=(sum(self.shown066)+4)/(len(self.shown066)+10)
         z=math.log((q+.002)/(1.002-q))
         jam=int(c.current==c.effective)
         x=[1,z,q,int(s.street==3),int(s.street==2),jam,price*4,int(nr>=2),int(nr>=3),
            min(4,len(raises)-nr),math.log1p(c.cost/c.bb),ag*3,won*3,z*int(nr>=2),z*jam,z*price*4]
         p=None
-        if self.model:
-            p=1/(1+math.exp(-sum(a*b for a,b in zip(x,self.model['weights'],strict=True))))
-        fold=bool(p is not None and m.kind=='call' and c.cost>=6*c.bb and p+self.model['margin']<price)
+        if self.model066:
+            p=1/(1+math.exp(-sum(a*b for a,b in zip(x,self.model066['weights'],strict=True))))
+        fold=bool(p is not None and m.kind=='call' and c.cost>=6*c.bb and p+self.model066['margin']<price)
         self.review066=dict(x=x,price=price,q=q,p=p,proposed=m.kind,fold=fold,paid=c.paid[c.hero]/c.bb,cost=c.cost/c.bb)
         return Action('fold') if fold else m
 
