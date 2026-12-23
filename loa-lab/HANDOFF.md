@@ -7,3 +7,9 @@ Rama experiment/loa-unity6-public-lab-20261223 en ProjectGenesisAssets2/genesis-
 - Verificar la conclusión de cada trabajo. Una instalación no certifica activación ni compilación.
 - Próximo objetivo con licencia autorizada en entorno privado: resolver URP y probar LabSetup.Create. Después, medir el reproductor con GPU. Las pruebas .NET solo validan la lectura de datos artificiales.
 - [Primera ejecución del contrato](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51345454747) con 54 controles aprobados en .NET. Sin resultados de rendimiento gráfico.
+
+## Evidencias del 23 de diciembre de 2026
+
+- [Editor Linux](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51344874262/job/158625238327) en Ubuntu 24.04. Resultado success. El ejecutable devolvió 6000.3.12f1 y ldd no indicó faltantes. Instalación temporal de 8,1 GiB. SHA-256 observado del archivo oficial descargado `b764ec508534e58d0706552f4434e5df66d77d11993abfd2db35e65fa610c753`. Este valor documenta la descarga y no constituye una firma independiente.
+- [Segundo control](https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/51345637514) en cfac98d5e392509f0dc68e2806db6a2acfae086b con checkout v6, manifiesto y 54 comprobaciones. Resultado success.
+- Sin activación, importación del proyecto, compilación de Unity, multijugador ni mediciones de FPS. La siguiente prueba de editor requiere una licencia válida. No colocar credenciales en el laboratorio público.
