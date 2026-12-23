@@ -1,0 +1,422 @@
+{
+  "2": {
+    "056": {
+      "hands": 8000,
+      "bb100": 111.06875000000001,
+      "delta_vs057": 19.60625,
+      "ci95": [
+        -0.1326991801831099,
+        39.34519918018311
+      ],
+      "raises": 4267,
+      "jams": 253,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 194,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 91.4625,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 4216,
+      "jams": 311,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 87,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 8000,
+      "bb100": 123.29375,
+      "delta_vs057": 31.831249999999997,
+      "ci95": [
+        10.268461388062015,
+        53.39403861193798
+      ],
+      "raises": 4315,
+      "jams": 246,
+      "adapted": 0,
+      "river": 51,
+      "extreme": 0,
+      "vetoes": 201,
+      "mediumdeep": 0,
+      "mediumstrong": 181
+    },
+    "060_mid": {
+      "hands": 8000,
+      "bb100": 124.74374999999999,
+      "delta_vs057": 33.28125,
+      "ci95": [
+        12.261873757290498,
+        54.3006262427095
+      ],
+      "raises": 4314,
+      "jams": 246,
+      "adapted": 18,
+      "river": 51,
+      "extreme": 0,
+      "vetoes": 200,
+      "mediumdeep": 0,
+      "mediumstrong": 181
+    }
+  },
+  "3": {
+    "056": {
+      "hands": 8000,
+      "bb100": 126.21875,
+      "delta_vs057": 59.449999999999996,
+      "ci95": [
+        22.158103788221183,
+        96.74189621177881
+      ],
+      "raises": 6298,
+      "jams": 146,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 1813,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 66.76875,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 5873,
+      "jams": 143,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 1462,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 8000,
+      "bb100": 133.9375,
+      "delta_vs057": 67.16875,
+      "ci95": [
+        31.80318159306114,
+        102.53431840693887
+      ],
+      "raises": 6314,
+      "jams": 140,
+      "adapted": 0,
+      "river": 68,
+      "extreme": 0,
+      "vetoes": 1799,
+      "mediumdeep": 0,
+      "mediumstrong": 224
+    },
+    "060_mid": {
+      "hands": 8000,
+      "bb100": 133.9375,
+      "delta_vs057": 67.16875,
+      "ci95": [
+        31.80318159306114,
+        102.53431840693887
+      ],
+      "raises": 6314,
+      "jams": 140,
+      "adapted": 0,
+      "river": 68,
+      "extreme": 0,
+      "vetoes": 1799,
+      "mediumdeep": 0,
+      "mediumstrong": 224
+    }
+  },
+  "4": {
+    "056": {
+      "hands": 8000,
+      "bb100": 202.52500000000003,
+      "delta_vs057": 62.43125,
+      "ci95": [
+        32.07502772649751,
+        92.78747227350249
+      ],
+      "raises": 5483,
+      "jams": 212,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 285,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 140.09375,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 5424,
+      "jams": 275,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 172,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 8000,
+      "bb100": 210.91875,
+      "delta_vs057": 70.825,
+      "ci95": [
+        41.43562360773101,
+        100.214376392269
+      ],
+      "raises": 5514,
+      "jams": 207,
+      "adapted": 130,
+      "river": 36,
+      "extreme": 0,
+      "vetoes": 293,
+      "mediumdeep": 0,
+      "mediumstrong": 183
+    },
+    "060_mid": {
+      "hands": 8000,
+      "bb100": 206.61874999999998,
+      "delta_vs057": 66.525,
+      "ci95": [
+        39.47001627072889,
+        93.57998372927112
+      ],
+      "raises": 5509,
+      "jams": 211,
+      "adapted": 824,
+      "river": 36,
+      "extreme": 0,
+      "vetoes": 284,
+      "mediumdeep": 0,
+      "mediumstrong": 183
+    }
+  },
+  "6": {
+    "056": {
+      "hands": 8000,
+      "bb100": 298.61875000000003,
+      "delta_vs057": -64.525,
+      "ci95": [
+        -87.8253477308235,
+        -41.22465226917652
+      ],
+      "raises": 6156,
+      "jams": 214,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 309,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 363.14375,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 6100,
+      "jams": 255,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 226,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 8000,
+      "bb100": 355.13750000000005,
+      "delta_vs057": -8.00625,
+      "ci95": [
+        -19.721428859565123,
+        3.7089288595651215
+      ],
+      "raises": 6145,
+      "jams": 242,
+      "adapted": 7678,
+      "river": 46,
+      "extreme": 0,
+      "vetoes": 248,
+      "mediumdeep": 0,
+      "mediumstrong": 271
+    },
+    "060_mid": {
+      "hands": 8000,
+      "bb100": 355.13750000000005,
+      "delta_vs057": -8.00625,
+      "ci95": [
+        -19.721428859565123,
+        3.7089288595651215
+      ],
+      "raises": 6145,
+      "jams": 242,
+      "adapted": 7678,
+      "river": 46,
+      "extreme": 0,
+      "vetoes": 248,
+      "mediumdeep": 0,
+      "mediumstrong": 271
+    }
+  },
+  "40": {
+    "056": {
+      "hands": 8000,
+      "bb100": 165.21875,
+      "delta_vs057": -378.625,
+      "ci95": [
+        -441.89233331351807,
+        -315.35766668648193
+      ],
+      "raises": 9625,
+      "jams": 121,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 2708,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 8000,
+      "bb100": 543.84375,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 9073,
+      "jams": 253,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 2067,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 8000,
+      "bb100": 501.92500000000007,
+      "delta_vs057": -41.918749999999996,
+      "ci95": [
+        -61.16645251336283,
+        -22.67104748663716
+      ],
+      "raises": 9165,
+      "jams": 227,
+      "adapted": 7696,
+      "river": 94,
+      "extreme": 0,
+      "vetoes": 2117,
+      "mediumdeep": 0,
+      "mediumstrong": 310
+    },
+    "060_mid": {
+      "hands": 8000,
+      "bb100": 501.92500000000007,
+      "delta_vs057": -41.918749999999996,
+      "ci95": [
+        -61.16645251336283,
+        -22.67104748663716
+      ],
+      "raises": 9165,
+      "jams": 227,
+      "adapted": 7696,
+      "river": 94,
+      "extreme": 0,
+      "vetoes": 2117,
+      "mediumdeep": 0,
+      "mediumstrong": 310
+    }
+  },
+  "all": {
+    "056": {
+      "hands": 40000,
+      "bb100": 180.73,
+      "delta_vs057": -60.3325,
+      "ci95": [
+        -75.61608086505133,
+        -45.04891913494868
+      ],
+      "raises": 31829,
+      "jams": 946,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 5309,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "057": {
+      "hands": 40000,
+      "bb100": 241.0625,
+      "delta_vs057": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "raises": 30686,
+      "jams": 1237,
+      "adapted": 0,
+      "river": 0,
+      "extreme": 0,
+      "vetoes": 4014,
+      "mediumdeep": null,
+      "mediumstrong": null
+    },
+    "060_low": {
+      "hands": 40000,
+      "bb100": 265.04249999999996,
+      "delta_vs057": 23.98,
+      "ci95": [
+        14.567364717873994,
+        33.39263528212601
+      ],
+      "raises": 31453,
+      "jams": 1062,
+      "adapted": 15504,
+      "river": 295,
+      "extreme": 0,
+      "vetoes": 4658,
+      "mediumdeep": 0,
+      "mediumstrong": 1169
+    },
+    "060_mid": {
+      "hands": 40000,
+      "bb100": 264.4725,
+      "delta_vs057": 23.41,
+      "ci95": [
+        14.092355107167371,
+        32.72764489283263
+      ],
+      "raises": 31447,
+      "jams": 1066,
+      "adapted": 16216,
+      "river": 295,
+      "extreme": 0,
+      "vetoes": 4648,
+      "mediumdeep": 0,
+      "mediumstrong": 1169
+    }
+  }
+}
