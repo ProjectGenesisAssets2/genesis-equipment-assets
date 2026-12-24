@@ -1,0 +1,19 @@
+name: Dolly inventory076
+on:
+  push:
+    branches: [research-dolly076]
+    paths: ['.github/workflows/dolly2-inventory076.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git ls-files | grep -Ei '(slumbot|holdem|helmbo|p02|plan.*dolly|dolly.*plan)' | head -120
+          git grep -ilE 'slumbot|holdembot' -- scripts | tail -80
