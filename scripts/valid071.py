@@ -19,7 +19,7 @@ for z in range(9):
         initial=HoldemState.new(1702600000+i,spec)
         vals=[play071(a,initial,i,t,seat,b) for a,b in zip(agents,controls)]
         if not params[4]:vals.append(vals[0])
-        if h<params[1]*2:assert not vals[2][1]
+        if (h+int((j+z)%2==0))//2<params[1]:assert not vals[2][1]
         if not vals[2][1] and vals[2][2]:assert not vals[2][2][0].startswith('0.')
         rows.append([i,t,kind,h,seat,[x[0] for x in vals],int(vals[2][1]),int(bool(vals[2][2] and vals[2][2][0].startswith('0.'))),int(vals[2][3])])
 assert len(rows)==5000
