@@ -98,11 +98,11 @@ rows=[]
 for z in range(4):
     players=[Frozen(n,'rc'),Table072(n,'adaptive',active),Table072(n,'pooled',pool)]
     for h in range(500):
-        i=52000000+shard*2000+z*500+h
+        i=53000000+shard*2000+z*500+h
         stacks,ids,pattern=layout(h+500*z,shard+225)
         if h%25==0:g=game(stacks)
         if h%250==0:
-            assert all(players[1].profile(uid)=='cold' for uid in ids if uid!='D')
+            assert all(uid not in players[1].memo and players[1].profile(uid)=='cold' for uid in ids if uid!='D')
         if h%100==0:
             for p in (1,2):
                 a=players[p]
