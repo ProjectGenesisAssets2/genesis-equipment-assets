@@ -1,0 +1,106 @@
+{
+  "40": [
+    5000,
+    -306600,
+    21668
+  ],
+  "66": [
+    5000,
+    -148421,
+    16944
+  ],
+  "probes": 32,
+  "counts": {
+    "changed_after_060": 863,
+    "model_folds": 21
+  },
+  "risk": {},
+  "groups": {
+    "other": [
+      4961,
+      -100015,
+      -218251,
+      18221
+    ],
+    "other_small": [
+      3928,
+      -23414,
+      -58342,
+      11514
+    ],
+    "first_cost6bb_3_b": [
+      28,
+      -15987,
+      -127530,
+      95556
+    ],
+    "other_mid": [
+      1007,
+      -64000,
+      -163070,
+      35070
+    ],
+    "first_cost6bb_2_b": [
+      23,
+      -43989,
+      -155013,
+      67035
+    ],
+    "first_cost6bb_1_c": [
+      19,
+      -24100,
+      -64247,
+      16047
+    ],
+    "shove": [
+      34,
+      11594,
+      -125203,
+      148391
+    ],
+    "first_cost6bb_0_b": [
+      27,
+      -7500,
+      -90497,
+      75497
+    ],
+    "first_cost6bb_2_c": [
+      64,
+      6300,
+      -59034,
+      71634
+    ],
+    "other_large": [
+      26,
+      -12601,
+      -69612,
+      44410
+    ],
+    "first_cost6bb_3_c": [
+      28,
+      17534,
+      4106,
+      30962
+    ],
+    "call_allin": [
+      5,
+      -60000,
+      -150753,
+      30753
+    ],
+    "first_cost6bb_1_b": [
+      4,
+      -17699,
+      -37936,
+      2538
+    ]
+  },
+  "run": 51490102493,
+  "columns": [
+    "hands",
+    "net_F_or_fold_minus_actual_F",
+    "lo95",
+    "hi95"
+  ],
+  "note": "first_cost6bb registra solo la primera acción de continuar frente a un costo de al menos 6 BB. Call c, subida b. Calle 0 preflop a 3 river. Comparación retrospectiva, sin corrección por selección. Los demás grupos muestran saldos de manos completas."
+}
