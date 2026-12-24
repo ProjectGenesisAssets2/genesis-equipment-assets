@@ -74,6 +74,9 @@ if __name__=='__main__':
             t=(0,1,4,5,10,11,12)[(j+z+(h//200 if z>=3 else 0))%7]
             initial=HoldemState.new(1702600000+i,spec)
             vals=[play071(a,initial,i,t,(j+h)%2) for a in agents]
-            if h<12:assert all(not r[1] for r in vals)
+            prior=(h+int(j%2==0))//2
+            for a,p,r in zip(agents[2:],plans,vals[2:]):
+                assert len(a.public071)==min(p[0],prior+int((j+h)%2==0))
+                if prior<p[1]:assert not r[1]
             rows.append([i,t,z,h,[r[0] for r in vals],[int(r[1]) for r in vals]])
     Path('train071.json').write_text(json.dumps(rows))
