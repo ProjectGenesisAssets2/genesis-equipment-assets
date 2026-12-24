@@ -1,0 +1,21 @@
+name: Dolly probe072
+on:
+  push:
+    branches: [research-dolly072]
+    paths: ['.github/workflows/dolly2-probe072.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.4.6 open_spiel==2.0.2 eval7==0.1.10 dm-tree==0.1.9
+      - run: SHARD=8 python scripts/probe072.py
