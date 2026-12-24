@@ -66,10 +66,27 @@ class Table072(Frozen):
         if 2 in opts and (target>=self.stacks[hero] or target>max(self.stacks[i] for i in range(self.n) if i not in f and i!=hero) or price=='jam' or q*live<1.25):opts.remove(2)
         return key,opts
 
+class Rights:
+    def __init__(self):
+        self.street=None
+        self.blocks=0
+    def menu(self,street,p,c,legal):
+        if street!=self.street:
+            self.street=street
+            self.inc=2
+            self.last={}
+        if p in self.last and max(c)-self.last[p]<self.inc:
+            self.blocks+=int(any(x>=2 for x in legal))
+            return [x for x in legal if x<2]
+        return legal
+    def note(self,p,before,after,move):
+        if move>=2:self.inc=max(self.inc,after-before)
+        self.last[p]=after
+
 def hand(i,a,stacks,g,ids,override=None):
     hero=ids.index('D')
     a.begin(hero,stacks,2)
-    s=g.new_initial_state()
+    s=g.new_initial_state();rights=Rights()
     rng=random.Random(f'072/{n}/{i}')
     f=set();counts=[0]*n;log=[];decisions=0;key=None;opts=[];edit=0;jam=0
     while not s.is_terminal():
@@ -78,6 +95,7 @@ def hand(i,a,stacks,g,ids,override=None):
             continue
         p=s.current_player();legal=s.legal_actions()
         h,b,c=view(s,p)
+        legal=rights.menu(len(b),p,c,legal)
         if p==hero:
             move=a.decide(h,b,f,c,legal);decisions+=1
             if decisions==1 and isinstance(a,Table072):
@@ -102,6 +120,7 @@ def hand(i,a,stacks,g,ids,override=None):
         if not b:log.append((ids[p],move,max(c)==2 and c[p]<2))
         if move==0:f.add(p)
         s.apply_action(move)
+        rights.note(p,max(c),max(view(s,p)[2]),move)
     ret=s.returns()
     assert abs(sum(ret))<1e-5 and all(v>=-z-1e-6 for v,z in zip(ret,stacks))
     _,board,paid=view(s,0)
@@ -116,6 +135,7 @@ def hand(i,a,stacks,g,ids,override=None):
     if isinstance(a,Table072):a.observe(log)
     a.finish(ret[hero])
     return [ret[hero]/2,decisions,edit,side,int(multi),int(any(abs(x-round(x))>1e-6 for x in payouts)),jam,key,opts]
+
 
 def layout(i,shard):
     depth=(40,100,200,400)
