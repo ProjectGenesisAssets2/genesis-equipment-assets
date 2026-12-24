@@ -1,0 +1,43 @@
+name: Dolly valid074
+on:
+  push:
+    branches: [research-dolly074]
+    paths: ['.github/workflows/dolly2-valid074.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dolly2-valid074
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44]
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: reference:scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python -u scripts/valid074.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: valid074-${{ matrix.shard }}
+          path: |
+            valid074.json
