@@ -121,8 +121,9 @@ def layout(i,shard):
     depth=(40,100,200,400)
     pattern=(i//25+shard)%5
     stacks=[depth[pattern] if pattern<4 else depth[(p+i//25)%4] for p in range(n)]
-    ids=['D']+['P'+str((shard+i//250)*10+p+(shard+i//250)%5) for p in range(n-1)]
+    ids=['D']+['P'+str((shard+i//250)*20+p+(shard+i//250)%5) for p in range(n-1)]
     offset=i%n
+    assert len(set(ids))==n
     return stacks,ids[-offset:]+ids[:-offset],pattern
 
 if __name__=='__main__':
