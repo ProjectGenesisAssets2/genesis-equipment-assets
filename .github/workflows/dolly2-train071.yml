@@ -1,4 +1,4 @@
-name: Dolly train071
+name: Dolly train071 corrected seat checks
 on:
   push:
     branches: [research-dolly071]
