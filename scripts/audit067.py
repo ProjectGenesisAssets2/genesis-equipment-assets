@@ -171,7 +171,7 @@ with open('decisions067.csv','w',newline='') as dst:
                         counts['changed_after_060']+=1
                         if target is not None and review(c,m.kind,target,q).target!=target:
                             counts['outside_060']+=1
-                            risk[next(k for k in reversed(trace) if trace[k]!=before and k.split('.')[0] in ('learn061','select062','train064','train065','train066'))]+=1
+                            risk[next(k for k in trace if trace[k]!=before and k.split('.')[0] in ('learn061','select062','train064','train065','train066'))]+=1
                     if target==20000:
                         kind='shove'
                         if q<.8 and c.effective-c.current>c.pot:counts['deep_low']+=1
