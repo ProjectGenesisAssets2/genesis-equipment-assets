@@ -1,0 +1,211 @@
+{
+  "runs": [
+    [
+      "audit067",
+      51490102493
+    ],
+    [
+      "train068",
+      51490779679
+    ],
+    [
+      "fit068",
+      51491501024
+    ],
+    [
+      "valid068",
+      51491606271
+    ],
+    [
+      "report068",
+      51492218975
+    ]
+  ],
+  "decision": "Keep 066. Experimental 068 is not promoted.",
+  "training": 19041,
+  "units": "delta and fold_all_delta in BB per 100 hands, mean plus lower and upper 95% bounds over 20 paired blocks. Brier order uniform, 066, 068. Simulation only.",
+  "scores": {
+    "2": {
+      "n": 16680,
+      "delta": [
+        -0.6954,
+        -2.7096,
+        1.3187
+      ],
+      "baseline_bb": 28742.5,
+      "candidate_bb": 28626.5,
+      "first_calls": 129,
+      "fold_all_delta": [
+        -10.5935,
+        -17.5973,
+        -3.5898
+      ],
+      "reviewed": 1883,
+      "brier": [
+        0.209795,
+        0.194122,
+        0.189632
+      ],
+      "extra_folds": 21,
+      "extra_calls": 1,
+      "direct_gain_bb": 246,
+      "direct_loss_bb": 362
+    },
+    "3": {
+      "n": 16680,
+      "delta": [
+        1.271,
+        -0.7979,
+        3.3398
+      ],
+      "baseline_bb": 19706.5,
+      "candidate_bb": 19918.5,
+      "first_calls": 129,
+      "fold_all_delta": [
+        0.1709,
+        -3.804,
+        4.1457
+      ],
+      "reviewed": 1063,
+      "brier": [
+        0.288833,
+        0.113584,
+        0.124592
+      ],
+      "extra_folds": 9,
+      "extra_calls": 4,
+      "direct_gain_bb": 340,
+      "direct_loss_bb": 128
+    },
+    "6": {
+      "n": 16660,
+      "delta": [
+        -0.7803,
+        -5.1366,
+        3.576
+      ],
+      "baseline_bb": 69607.5,
+      "candidate_bb": 69477.5,
+      "first_calls": 133,
+      "fold_all_delta": [
+        -12.425,
+        -19.9637,
+        -4.8863
+      ],
+      "reviewed": 1696,
+      "brier": [
+        0.213908,
+        0.166705,
+        0.162512
+      ],
+      "extra_folds": 26,
+      "extra_calls": 0,
+      "direct_gain_bb": 574,
+      "direct_loss_bb": 707
+    },
+    "13": {
+      "n": 16660,
+      "delta": [
+        -0.1441,
+        -4.1353,
+        3.8472
+      ],
+      "baseline_bb": 41289.5,
+      "candidate_bb": 41265.5,
+      "first_calls": 50,
+      "fold_all_delta": [
+        -16.7197,
+        -29.084,
+        -4.3554
+      ],
+      "reviewed": 914,
+      "brier": [
+        0.293639,
+        0.071011,
+        0.067679
+      ],
+      "extra_folds": 6,
+      "extra_calls": 16,
+      "direct_gain_bb": 438,
+      "direct_loss_bb": 502
+    },
+    "14": {
+      "n": 16660,
+      "delta": [
+        1.0744,
+        -2.7776,
+        4.9264
+      ],
+      "baseline_bb": 36818,
+      "candidate_bb": 36997,
+      "first_calls": 8,
+      "fold_all_delta": [
+        -3.3673,
+        -10.0819,
+        3.3472
+      ],
+      "reviewed": 733,
+      "brier": [
+        0.300554,
+        0.082294,
+        0.079509
+      ],
+      "extra_folds": 0,
+      "extra_calls": 4,
+      "direct_gain_bb": 284,
+      "direct_loss_bb": 109
+    },
+    "15": {
+      "n": 16660,
+      "delta": [
+        -3.9136,
+        -12.8298,
+        5.0027
+      ],
+      "baseline_bb": 59712.5,
+      "candidate_bb": 59060.5,
+      "first_calls": 97,
+      "fold_all_delta": [
+        -17.2389,
+        -26.7943,
+        -7.6835
+      ],
+      "reviewed": 1232,
+      "brier": [
+        0.270869,
+        0.159643,
+        0.14801
+      ],
+      "extra_folds": 15,
+      "extra_calls": 12,
+      "direct_gain_bb": 906,
+      "direct_loss_bb": 1594
+    },
+    "all": {
+      "n": 100000,
+      "delta": [
+        -0.531,
+        -2.5055,
+        1.4435
+      ],
+      "baseline_bb": 255876.5,
+      "candidate_bb": 255345.5,
+      "first_calls": 546,
+      "fold_all_delta": [
+        -10.027,
+        -13.3111,
+        -6.7429
+      ],
+      "reviewed": 7521,
+      "brier": [
+        0.250933,
+        0.145048,
+        0.141953
+      ],
+      "extra_folds": 77,
+      "extra_calls": 37,
+      "direct_gain_bb": 2788,
+      "direct_loss_bb": 3402
+    }
+  }
+}
