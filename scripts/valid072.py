@@ -55,6 +55,11 @@ def runhand(i,a,stacks,g,ids,override=None):
             if decisions==1 and isinstance(a,Table072):
                 key,opts=a.first072(h,b,f,c,legal,ids,log,move)
                 proposal=a.policy.get(key) if override is None else override
+                if key and key.endswith('.free.2.1') and 2 in opts:
+                    live=n-len(f)
+                    power=live*float(equity_features(tuple(sorted(h)),(),live-1,96)[0])
+                    if power<1.4 and (key.startswith('limp.') or a.identity=='pooled'):
+                        proposal=2
                 if override is not None:assert proposal in opts
                 if proposal in opts:move=proposal;edit=1
             jam+=int(move==3)
@@ -94,6 +99,7 @@ def runhand(i,a,stacks,g,ids,override=None):
 cfg=json.loads(Path('research/dolly2-072/policy072.json').read_text())
 pool={kind+'.'+k[4:]:v for k,v in cfg.items() if k.startswith('any.') for kind in ('limp','agg','other')}
 active={k:v for k,v in cfg.items() if not k.startswith('any.')}
+assert not cfg
 rows=[]
 for z in range(4):
     players=[Frozen(n,'rc'),Table072(n,'adaptive',active),Table072(n,'pooled',pool)]
