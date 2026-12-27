@@ -1,0 +1,50 @@
+"""Anonymous free-play Slumbot evaluation, no login or wagering."""
+import os,time,json
+from pathlib import Path
+from poker_lab.slumbot import ENDPOINTS,SLUMBOT_SPEC,encode_action,state_from_response
+from poker_lab.slumbot_benchmark import post_json,_validate_response
+from external076_adapter import Candidate
+v=os.environ['VERSION']
+a=Candidate(v,'live-final-'+v)
+rows=[]
+token=None
+started=time.monotonic()
+def request(k,payload):
+    if time.monotonic()-started>900:raise TimeoutError('Session time limit')
+    time.sleep(.65)
+    return post_json(ENDPOINTS[k],payload,timeout=30)
+try:
+    for i in range(200):
+        r=request('new_hand',{'token':token} if token else {})
+        p=r['client_pos'];a.start(p,SLUMBOT_SPEC)
+        prev=sent=street=None
+        ds=[]
+        for _ in range(40):
+            s=_validate_response(r,prev,sent,street)
+            token=r.get('token',token)
+            assert token and p==r['client_pos']
+            if r.get('winnings') is not None:
+                net=r['winnings'];assert abs(net)<=SLUMBOT_SPEC.stack
+                a.finish(net,protocol=r['action'])
+                rows.append(dict(hand=i,seat=p,bb=net/SLUMBOT_SPEC.big_blind,action=r['action'],decisions=ds))
+                Path('slumbot-final.json').write_text(json.dumps(dict(version=v,hands=rows)))
+                if len(rows)%25==0:print('completed',len(rows),'netBB',sum(x['bb'] for x in rows),flush=True)
+                break
+            m=a.act(s)
+            sent=encode_action(m,facing_bet=s._contributions[p]<max(s._contributions))
+            ds.append(dict(view={k:r[k] for k in ('client_pos','hole_cards','board','action')},sent=sent))
+            prev,street=r,s.street
+            r=request('act',{'token':token,'incr':sent})
+        else:raise RuntimeError('action limit')
+    assert len(rows)==200
+    replay=Candidate(v,'live-final-'+v)
+    for h in rows:
+        replay.start(h['seat'],SLUMBOT_SPEC)
+        for d in h['decisions']:
+            s=state_from_response(d['view'])
+            m=replay.act(s)
+            assert encode_action(m,facing_bet=s._contributions[h['seat']]<max(s._contributions))==d['sent']
+        replay.finish(h['bb']*SLUMBOT_SPEC.big_blind,protocol=h['action'])
+    print('verified',v,len(rows),flush=True)
+finally:
+    print('final',v,'completed',len(rows),flush=True)
