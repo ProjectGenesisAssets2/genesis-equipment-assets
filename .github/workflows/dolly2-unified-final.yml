@@ -1,0 +1,90 @@
+name: Dolly 2.0 unified final risk gate
+on:
+  push:
+    branches: [release-dolly2-unified]
+    paths: ['.github/workflows/dolly2-unified-final.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8]
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python -u scripts/test_final_risk.py
+      - run: python -u scripts/multi_final_risk.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-multi-${{ matrix.shard }}
+          path: unified-multi.json
+  holdem:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0,1,2,3,4]
+    env:
+      BATCH: ${{ matrix.batch }}
+      PYTHONHASHSEED: '0'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONPATH: reference:scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python -u scripts/holdem_unified_final.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-holdem-${{ matrix.batch }}
+          path: unified-holdem.json
+  report:
+    needs: holdem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: unified-holdem-*
+      - run: python -u scripts/report_unified_final.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-summary
+          path: unified-summary.json
