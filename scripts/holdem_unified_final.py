@@ -13,12 +13,12 @@ assert hashlib.sha256(path.read_bytes()).hexdigest()=='d3165605cd875bdee83413221
 rival=load_agent(str(path))
 rows=[]
 for block in range(5):
-    arms={(v,p):Candidate(v,f'ext-final-{j}-{block}-{p}') for v in ('final','076') for p in (0,1)}
+    arms={(v,p):Candidate(v,f'ext-final-{j}-{block}-{p}') for v in ('final','frozen') for p in (0,1)}
     for h in range(100):
-        i=119000000+j*500+block*100+h
+        i=129000000+j*500+block*100+h
         initial=HoldemState.new(1702600000+i,spec)
         for p in (0,1):
-            for v in ('final','076'):
+            for v in ('final','frozen'):
                 a=arms[v,p];s=initial.clone();a.start(p,spec)
                 step=0;actions=0;allin=0;lat=[]
                 while not s.is_terminal():
@@ -32,7 +32,7 @@ for block in range(5):
                 net=s.returns()
                 assert abs(sum(net))<1e-6 and abs(net[p])<=spec.stack
                 a.finish(net[p],events=s.history)
-                rows.append([i,p,v,net[p]/spec.big_blind,actions,allin,lat,list(a.bot.risk) if v=='final' else []])
+                rows.append([i,p,v,net[p]/spec.big_blind,actions,allin,lat,list(a.bot.risk)])
     print('block',block+1,'rows',len(rows),flush=True)
 assert len(rows)==2000
 Path('unified-holdem.json').write_text(json.dumps(rows))

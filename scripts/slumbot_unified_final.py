@@ -26,7 +26,7 @@ try:
             if r.get('winnings') is not None:
                 net=r['winnings'];assert abs(net)<=SLUMBOT_SPEC.stack
                 a.finish(net,protocol=r['action'])
-                rows.append(dict(hand=i,seat=p,bb=net/SLUMBOT_SPEC.big_blind,action=r['action'],decisions=ds))
+                rows.append(dict(hand=i,seat=p,bb=net/SLUMBOT_SPEC.big_blind,action=r['action'],decisions=ds,risk=list(a.bot.risk)))
                 Path('slumbot-final.json').write_text(json.dumps(dict(version=v,hands=rows)))
                 if len(rows)%25==0:print('completed',len(rows),'netBB',sum(x['bb'] for x in rows),flush=True)
                 break
@@ -45,6 +45,9 @@ try:
             m=replay.act(s)
             assert encode_action(m,facing_bet=s._contributions[h['seat']]<max(s._contributions))==d['sent']
         replay.finish(h['bb']*SLUMBOT_SPEC.big_blind,protocol=h['action'])
-    print('verified',v,len(rows),'netBB',sum(x['bb'] for x in rows),flush=True)
+    from collections import Counter
+    vals=[x['bb'] for x in rows]
+    print('SLUM_PRESSURE'+json.dumps(dict(version=v,hands=len(rows),netBB=sum(vals),bb100=100*sum(vals)/len(vals),large_losses=sum(x<=-30 for x in vals),gross_won=sum(max(0,x) for x in vals),gross_lost=sum(min(0,x) for x in vals),risk=dict(Counter(r['reason'] for h in rows for r in h['risk'])))),flush=True)
+    print('verified',v,len(rows),'netBB',sum(vals),flush=True)
 finally:
     print('final',v,'completed',len(rows),flush=True)

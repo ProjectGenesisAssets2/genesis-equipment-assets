@@ -44,3 +44,14 @@ assert risk_review(0,[100,1000,1000],[0,900,900],set(),2,5,.20,1,{0:None,1:None}
 assert risk_review(0,[400,400],[100,350],set(),2,5,.70,1,{0:None,1:None},call_q=.20)[0]==0
 
 assert 0<calibrated_call(.63,5,True,.4,2,1,20,.5,.5)<1
+
+from opponent_pressure import pressure_features,pressure_veto
+x=pressure_features([(1,3,2,50,40,50),(1,4,2,100,140,100)],0,2,4,[70,170],400)
+assert x['barrels']==2 and x['cost_bb']==50 and x['size']>0.65
+assert pressure_veto(4,.52,.28,.30,x,1)
+assert not pressure_veto(4,.82,.28,.30,x,1)
+assert not pressure_veto(5,.52,.28,.30,x,1)
+assert not pressure_veto(4,.52,.28,.30,x,2)
+assert not pressure_veto(4,.52,.55,.30,x,1)
+assert not pressure_veto(4,.52,.28,.30,dict(x,cost_bb=2),1)
+print('PRESSURE_UNIT passed')

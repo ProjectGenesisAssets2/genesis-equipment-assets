@@ -5,6 +5,7 @@ import math,json
 from collections import deque
 from pathlib import Path
 from dolly073 import estimate
+from opponent_pressure import pressure_features,pressure_veto
 
 MODEL=json.loads((Path(__file__).resolve().parents[1]/'research/dolly2-066/policy066.json').read_text())
 
@@ -83,7 +84,7 @@ class DollyFinal(Dolly076):
         if self.seen_post:self.pressure_calls.append(int(self.faced_post))
         if self.last_terminal_call:self.terminal_calls.append(float(net_chips>0)+.5*float(net_chips==0))
         super().end(net_chips,history)
-    def reviewed(self,h,b,f,c,targets,hist,minimum=None):
+    def reviewed(self,h,b,f,c,targets,hist,minimum=None,public_events=()):
         base=super().action(h,b,f,c,list(targets),hist)
         proposal=base
         p=self.seat
@@ -98,7 +99,9 @@ class DollyFinal(Dolly076):
         if street:
             self.seen_post=True
             self.faced_post |= bool(cost)
-        if cost and (cost>=max(2*self.bb,(self.stacks[p]-c[p])*.25) or street==5 and cost>=6*self.bb):
+        evidence=pressure_features(public_events,p,self.bb,street,c,self.stacks[p])
+        extra_review=bool(cost and len(live)==1 and street in (3,4) and evidence['cost_bb']>=6 and evidence['exposure']>=.08 and (evidence['size']>=.65 or evidence['repeats']>=2))
+        if cost and (cost>=max(2*self.bb,(self.stacks[p]-c[p])*.25) or street==5 and cost>=6*self.bb or extra_review):
             profiles={}
             for i in live:
                 bets=sum(uid==self.ids[i] and st==street and m>=2 for uid,st,m in hist)
@@ -133,7 +136,11 @@ class DollyFinal(Dolly076):
         # Do not turn checks into bets simply because uniform equity is high.
         # Retain the trained core's original value decisions.
         slot,t,reason=risk_review(p,self.stacks,c,f,self.bb,street,q,proposal,targets,minimum,call_q)
+        if slot==1 and 0 in targets and extra_review and not terminal_call:
+            price=cost/(sum(min(x,current) for x in c)+cost)
+            if pressure_veto(street,q,call_q,price,evidence,len(live)):
+                slot,t,reason=0,None,'pressure-call'
         if terminal_call and len(live)==1 and street and cost>=6*self.bb:
             self.last_terminal_call=slot==1
-        self.risk.append(dict(base=base,proposal=proposal,requested=targets[proposal],slot=slot,target=t,reason=reason,equity=q,call_equity=call_q,paid=list(c),stacks=list(self.stacks),folded=sorted(f),street=street,seat=p,bb=self.bb,minimum=minimum))
+        self.risk.append(dict(base=base,proposal=proposal,requested=targets[proposal],slot=slot,target=t,reason=reason,equity=q,call_equity=call_q,paid=list(c),stacks=list(self.stacks),folded=sorted(f),street=street,seat=p,bb=self.bb,minimum=minimum,opponent_pressure=evidence))
         return slot,t

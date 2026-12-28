@@ -8,7 +8,7 @@ def fullgame(stacks):
 def run(i,a,stacks,g,ids,override=None):
     hero=ids.index('D')
     a.start(ids,stacks,2) if isinstance(a,Dolly073) else a.begin(hero,stacks,2)
-    s=g.new_initial_state();rights=Rights();hist=[];samples=[];stages=set();changes=[]
+    s=g.new_initial_state();rights=Rights();hist=[];public_events=[];samples=[];stages=set();changes=[]
     rng=random.Random(f'076/{n}/{i}')
     f=set();counts=[0]*n;log=[];decisions=0;key=None;opts=[];edit=0;jam=0
     while not s.is_terminal():
@@ -32,6 +32,9 @@ def run(i,a,stacks,g,ids,override=None):
             decisions+=1
             if override is None:
                 if isinstance(a,DollyFinal):
+                    move,target=a.reviewed(h,b,f,c,targets,hist,minimum,public_events=public_events)
+                    assert target is None or target in raises
+                elif hasattr(a,'reviewed'):
                     move,target=a.reviewed(h,b,f,c,targets,hist,minimum)
                     assert target is None or target in raises
                 else:move=a.action(h,b,f,c,legal,hist) if isinstance(a,Dolly073) else a.decide(h,b,f,c,legal)
@@ -73,7 +76,9 @@ def run(i,a,stacks,g,ids,override=None):
         hist.append((ids[p],len(b),3 if move>=2 and actual==stacks[p] else 2 if move>=2 else move))
         if move==0:f.add(p)
         s.apply_action(actual)
-        rights.note(p,max(c),max(view(s,p)[2]),move)
+        after=view(s,p)[2]
+        public_events.append((p,len(b),move,after[p]-c[p],sum(c),max(0,after[p]-max(c)) if move>=2 else 0))
+        rights.note(p,max(c),max(after),move)
     ret=s.returns()
     assert abs(sum(ret))<1e-5 and all(v>=-z-1e-6 for v,z in zip(ret,stacks))
     _,board,paid=view(s,0)
@@ -94,13 +99,13 @@ def run(i,a,stacks,g,ids,override=None):
 
 
 
-from dolly076 import Dolly076
-a=DollyFinal(n,'unified');b=Dolly076(n,'unified-baseline')
+from audit_frozen_final import FrozenFinal
+a=DollyFinal(n,'unified');b=FrozenFinal(n,'unified-baseline')
 rows=[]
 from collections import Counter
 risk=Counter()
 for h in range(1000):
-    i=121000000+shard*2000+h
+    i=131000000+shard*2000+h
     stacks,ids,pattern=layout(h,shard+12200)
     if h%25==0:g=fullgame(stacks)
     u=run(i,a,stacks,g,ids);v=run(i,b,stacks,g,ids)
