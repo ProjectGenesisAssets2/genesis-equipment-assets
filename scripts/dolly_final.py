@@ -2,8 +2,9 @@
 from dolly076 import Dolly076
 from dolly2_math_core import equity_features,exact_river_equity
 import math
+from dolly073 import estimate, pots
 
-def risk_review(p,stacks,paid,folded,bb,street,q,proposal,targets,minimum=None):
+def risk_review(p,stacks,paid,folded,bb,street,q,proposal,targets,minimum=None,call_q=None):
     """targets maps legal action slots to cumulative raise totals; 0/1 map to None.
     minimum enables arbitrary legal integer raise sizing only on fullgame hosts.
     Returns (slot, cumulative target or None, reason).
@@ -17,6 +18,12 @@ def risk_review(p,stacks,paid,folded,bb,street,q,proposal,targets,minimum=None):
     assert cost>=0
     pot=sum(min(x,top) for x in paid)+cost
     assert pot>0
+    call_pot=sum(min(x,current) for x in paid)+cost
+    call_q=q if call_q is None else call_q
+    assert 0<=call_q<=1
+    # Large calls must pay for the actual contestable pot, not side pots above our call.
+    expensive=bool(cost and 0 in targets and cost>=max(2*bb,(stacks[p]-paid[p])*.25))
+    bad_call=expensive and call_q<cost/call_pot+.035
     room=max(0,top-current)
     cap=min(top,current+int(pot*(1 if q<.70 else 1.5 if q<.90 else 2)))
     if street==0 and current<=bb:cap=min(cap,4*bb)
@@ -26,7 +33,7 @@ def risk_review(p,stacks,paid,folded,bb,street,q,proposal,targets,minimum=None):
         cap=min(cap,top-1)
         if room>pot:cap=min(cap,current+3*room//4)
     if proposal<2:
-        if proposal==1 and cost and 0 in targets and cost*2>=stacks[p]-paid[p] and q<cost/pot+.05:
+        if proposal==1 and bad_call:
             return 0,None,'expensive-call'
         return proposal,None,'unchanged'
     t=targets[proposal]
@@ -40,7 +47,7 @@ def risk_review(p,stacks,paid,folded,bb,street,q,proposal,targets,minimum=None):
     if opts:
         t,k=max(opts);return k,t,'smaller-legal-raise'
     if 1 in targets:
-        if cost and 0 in targets and cost*2>=stacks[p]-paid[p] and q<cost/pot+.05:return 0,None,'expensive-call'
+        if bad_call:return 0,None,'expensive-call'
         return 1,None,'raise-veto'
     assert 0 in targets
     return 0,None,'raise-veto'
@@ -50,12 +57,52 @@ class DollyFinal(Dolly076):
     def start(self,*args):
         super().start(*args)
         self.risk=[]
+        self.value_streets=set()
     def reviewed(self,h,b,f,c,targets,hist,minimum=None):
-        proposal=super().action(h,b,f,c,list(targets),hist)
-        p=self.seat;live=self.n-1-len(f)
-        if proposal>=2 or (proposal==1 and min(max(c),self.stacks[p])-c[p]>0):
-            q=float(exact_river_equity(tuple(h),tuple(b))) if len(b)==5 and live==1 else float(equity_features(tuple(sorted(h)),tuple(sorted(b)),live,512)[0])
-        else:q=0.0
-        slot,t,reason=risk_review(p,self.stacks,c,f,self.bb,len(b),q,proposal,targets,minimum)
-        self.risk.append(dict(proposal=proposal,requested=targets[proposal],slot=slot,target=t,reason=reason,equity=q,paid=list(c),stacks=list(self.stacks),folded=sorted(f),street=len(b),seat=p,bb=self.bb,minimum=minimum))
+        base=super().action(h,b,f,c,list(targets),hist)
+        proposal=base
+        p=self.seat
+        live=[i for i in range(self.n) if i!=p and i not in f]
+        street=len(b)
+        current=min(max(c),self.stacks[p])
+        cost=current-c[p]
+        q=float(exact_river_equity(tuple(h),tuple(b))) if street==5 and len(live)==1 else float(equity_features(tuple(sorted(h)),tuple(sorted(b)),len(live),512)[0])
+        # Range-aware call estimate: only completed public history and present bets.
+        # Use layer-specific expected payout so side pots cannot distort the price.
+        call_q=q
+        if cost>=max(2*self.bb,(self.stacks[p]-c[p])*.25):
+            profiles={}
+            for i in live:
+                bets=sum(uid==self.ids[i] and st==street and m>=2 for uid,st,m in hist)
+                memory=self.memo.get(self.ids[i],())
+                agg=(2+sum(x[1] for x in memory))/(8+len(memory))
+                profiles[i]=min(.75,.35+.25*(1-agg)) if bets else .10
+            # Restrict each layer to already committed money for the call review.
+            # Projected future payments are excluded.
+            actual=[]
+            prev=0
+            after=list(c);after[p]+=cost
+            for level in sorted({min(x,current) for x in after if x}):
+                owners=[i for i,v in enumerate(after) if v>=level]
+                actual.append(((level-prev)*len(owners),0,[i for i in owners if i!=p and i not in f]))
+                prev=level
+            if actual:
+                _,shares=estimate(tuple(h),tuple(b),profiles,actual,256)
+                call_q=sum(x[0]*s for x,s in zip(actual,shares))/sum(x[0] for x in actual)
+        # Value intervention at most once per street, only when no raise has been
+        # made on this street. Same thresholds for every table size.
+        value=False
+        if base==1 and street not in self.value_streets and 2 in targets and not any(st==street and m>=2 for _,st,m in hist):
+            threshold=max(.40,1.30/(len(live)+1)) if street else max(.48,1.35/(len(live)+1))
+            if q>=threshold and (not cost or street==0 and current<=self.bb):
+                proposal=2
+                value=True
+                self.value_streets.add(street)
+        slot,t,reason=risk_review(p,self.stacks,c,f,self.bb,street,q,proposal,targets,minimum,call_q)
+        if value and slot>=2 and minimum is not None:
+            # Prefer a legal value size rather than the full pot when opening.
+            desired=(5*self.bb//2 if not street else current+max(1,(sum(c)+cost)*2//3))
+            if t is not None and minimum<=desired<t:t=desired
+        if value and slot>=2:reason='value-bet'
+        self.risk.append(dict(base=base,proposal=proposal,requested=targets[proposal],slot=slot,target=t,reason=reason,equity=q,call_equity=call_q,paid=list(c),stacks=list(self.stacks),folded=sorted(f),street=street,seat=p,bb=self.bb,minimum=minimum))
         return slot,t

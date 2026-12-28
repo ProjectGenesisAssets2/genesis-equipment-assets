@@ -1,6 +1,10 @@
 from train072 import *
 from dolly074 import Dolly074, Dolly073
 from dolly_final import DollyFinal
+
+def fullgame(stacks):
+    return pyspiel.load_game('universal_poker',dict(numPlayers=n,betting='nolimit',stack=' '.join(map(str,stacks)),blind='2 1' if n==2 else ' '.join(map(str,[1,2]+[0]*(n-2))),numRounds=4,firstPlayer='2 1 1 1' if n==2 else '3 1 1 1',numSuits=4,numRanks=13,numHoleCards=2,numBoardCards='0 3 1 1',bettingAbstraction='fullgame'))
+
 def run(i,a,stacks,g,ids,override=None):
     hero=ids.index('D')
     a.start(ids,stacks,2) if isinstance(a,Dolly073) else a.begin(hero,stacks,2)
@@ -11,21 +15,25 @@ def run(i,a,stacks,g,ids,override=None):
         if s.is_chance_node():
             s.apply_action(rng.choice(s.legal_actions()))
             continue
-        p=s.current_player();legal=s.legal_actions()
+        p=s.current_player();raw=s.legal_actions()
         h,b,c=view(s,p)
-        legal=rights.menu(len(b),p,c,legal)
+        raises=[k for k in raw if k>=2]
+        targets={k:None for k in raw if k<2}
+        minimum=min(raises) if raises else None
+        if raises:
+            top=max(raises);pot=sum(c)+2*max(c)-c[p]
+            if minimum<=pot<top:targets[2]=pot
+            targets[3]=top
+        legal=rights.menu(len(b),p,c,list(targets))
+        targets={k:targets[k] for k in legal}
+        if not any(k>=2 for k in legal):minimum=None
+        target=None
         if p==hero:
             decisions+=1
             if override is None:
                 if isinstance(a,DollyFinal):
-                    targets={}
-                    for k in legal:
-                        if k<2:targets[k]=None
-                        else:
-                            child=s.clone();child.apply_action(k)
-                            targets[k]=view(child,p)[2][p]
-                    move,target=a.reviewed(h,b,f,c,targets,hist)
-                    assert target is None or target==targets[move]
+                    move,target=a.reviewed(h,b,f,c,targets,hist,minimum)
+                    assert target is None or target in raises
                 else:move=a.action(h,b,f,c,legal,hist) if isinstance(a,Dolly073) else a.decide(h,b,f,c,legal)
             else:
                 target,prefix,choice=override
@@ -60,10 +68,11 @@ def run(i,a,stacks,g,ids,override=None):
             elif cost and q<price+(.02,.09,.01,.04,.0)[style] and r.random()>(.7,.04,.2,.12,.35)[style]:move=0
             elif 2 in legal and (power>(2.7,1.6,1.35,1.9,1.6)[style] or r.random()<(.01,.03,.28,.1,.15)[style]):move=2
             else:move=1
-        assert move in legal
-        hist.append((ids[p],len(b),move))
+        actual=target if target is not None else (targets[move] if move>=2 else move)
+        assert actual in raw and (move<2 or actual>=2)
+        hist.append((ids[p],len(b),3 if move>=2 and actual==stacks[p] else 2 if move>=2 else move))
         if move==0:f.add(p)
-        s.apply_action(move)
+        s.apply_action(actual)
         rights.note(p,max(c),max(view(s,p)[2]),move)
     ret=s.returns()
     assert abs(sum(ret))<1e-5 and all(v>=-z-1e-6 for v,z in zip(ret,stacks))
@@ -90,12 +99,12 @@ a=DollyFinal(n,'unified');b=Dolly076(n,'unified-baseline')
 rows=[]
 from collections import Counter
 risk=Counter()
-for h in range(500):
-    i=101000000+shard*1000+h
+for h in range(1000):
+    i=111000000+shard*2000+h
     stacks,ids,pattern=layout(h,shard+12200)
-    if h%25==0:g=game(stacks)
+    if h%25==0:g=fullgame(stacks)
     u=run(i,a,stacks,g,ids);v=run(i,b,stacks,g,ids)
     for r in a.risk:risk[r['reason']]+=1
-    rows.append([i,u[0],v[0]])
+    rows.append([i,u[0],v[0],u[6],v[6]])
 print('UNIFIEDMULTI'+json.dumps(dict(seats=n,hands=len(rows),final=100*statistics.mean(r[1] for r in rows),baseline=100*statistics.mean(r[2] for r in rows),risk=dict(risk))))
 Path('unified-multi.json').write_text(json.dumps(dict(seats=n,rows=rows,risk=dict(risk))))

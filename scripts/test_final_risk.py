@@ -35,3 +35,8 @@ for n in range(2,11):
             assert t-current<=int(pot*(1 if q<.70 else 1.5 if q<.90 else 2))
         count+=1
 print('RISK_FINAL_UNIT',count,'random scenarios + explicit regressions')
+
+# Dead side-pot chips cannot make a weak short-stack call look cheap.
+assert risk_review(0,[100,1000,1000],[0,900,900],set(),2,5,.20,1,{0:None,1:None})[0]==0
+# Betting-conditioned call estimate can veto an otherwise optimistic uniform estimate.
+assert risk_review(0,[400,400],[100,350],set(),2,5,.70,1,{0:None,1:None},call_q=.20)[0]==0

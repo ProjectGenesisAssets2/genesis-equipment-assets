@@ -14,13 +14,13 @@ for j in range(5):
     assert len(rows)==2000
     for i,p,v,x,actions,allin,lat,trace in rows:
         for r in trace:risk[r['reason']]+=1
-        assert 99000000+j*500<=i<99000000+(j+1)*500 and (i,p,v) not in data
+        assert 109000000+j*500<=i<109000000+(j+1)*500 and (i,p,v) not in data
         data[i,p,v]=x
 out={}
 for v in ('final','076'):
-    x=[data[i,p,v] for i in range(99000000,99002500) for p in (0,1)]
+    x=[data[i,p,v] for i in range(109000000,109002500) for p in (0,1)]
     out[v]=stats(x,200)
-out['paired_delta']=stats([data[i,p,'final']-data[i,p,'076'] for i in range(99000000,99002500) for p in (0,1)],200)
+out['paired_delta']=stats([data[i,p,'final']-data[i,p,'076'] for i in range(109000000,109002500) for p in (0,1)],200)
 out['risk']=dict(risk)
 print('UNIFIEDHOLDEM'+json.dumps(out))
 Path('unified-summary.json').write_text(json.dumps(out,indent=2))
