@@ -1,4 +1,4 @@
-"""Frozen real 076 and RC040, full-game heads-up bridge.
+"""Unified Dolly and frozen diagnostic references, full-game heads-up bridge.
 Only hero cards, public contributions/history and legal bounds reach Dolly.
 """
 import numpy as np
@@ -18,8 +18,7 @@ class Candidate:
         self.seat=seat
         self.ids=('D','R') if seat==0 else ('R','D')
         self.spec=spec
-        if self.version in ('076','final'):self.bot.start(self.ids,[spec.stack]*2,spec.big_blind)
-        else:self.bot.begin(seat,[spec.stack]*2,spec.big_blind)
+        self.bot.start(self.ids,[spec.stack]*2,spec.big_blind)
     def history(self,events):
         return [(self.ids[e['player']],STREET[e['street']],0 if e['kind']=='fold' else 1 if e['kind']=='call' else 3 if e['all_in'] else 2) for e in events]
     def public_events(self,s):
@@ -61,7 +60,7 @@ class Candidate:
         assert slot in slots
         return slots[slot]
     def finish(self,net,events=None,protocol=None):
-        if self.version in ('076','final'):
+        if self.version in ('076','final','frozen'):
             if protocol is None:hist=self.history(events)
             else:
                 hist=[];street=-1;actor=None
@@ -70,5 +69,4 @@ class Candidate:
                     hist.append((self.ids[actor],STREET[street],0 if e.code=='f' else 2 if e.code=='b' else 1))
                     actor=1-actor
             self.bot.end(net,hist)
-        else:self.bot.finish(net)
         assert self.bot.seat is None

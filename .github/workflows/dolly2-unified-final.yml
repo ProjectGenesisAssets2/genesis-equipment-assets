@@ -1,4 +1,4 @@
-name: Dolly 2.0 opponent wager pressure gate
+name: Dolly 2.0 opponent pressure gate - lifecycle correction
 on:
   push:
     branches: [release-dolly2-unified]
@@ -67,6 +67,7 @@ jobs:
           python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
           python -m pip check
+      - run: python -u scripts/test_fullgame_lifecycle.py
       - run: python -u scripts/holdem_unified_final.py
       - uses: actions/upload-artifact@v4
         with:
@@ -104,6 +105,7 @@ jobs:
           python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
           python -m pip check
+      - run: python -u scripts/test_fullgame_lifecycle.py
       - run: python -u scripts/slumbot_unified_final.py
       - uses: actions/upload-artifact@v4
         if: always()
