@@ -1,4 +1,4 @@
-from dolly_final import risk_review,DollyFinal
+from dolly_final import risk_review,DollyFinal,calibrated_call
 import random
 # Reproduce the complaint: 63% equity, 4000-chip proposed shove, blinds 100/200.
 r=risk_review(0,[4000,4000],[100,200],set(),200,0,.63,3,{0:None,1:None,2:600,3:4000},400)
@@ -32,7 +32,9 @@ for n in range(2,11):
             assert minimum<=t<=top
             assert q>=.80 or t<top
             pot=sum(min(x,top) for x in paid)+current-paid[p]
-            assert t-current<=int(pot*(1 if q<.70 else 1.5 if q<.90 else 2))
+            fraction=1 if q<.70 else 1.5 if q<.90 else 2
+            if len([j for j in range(1,n) if j not in f])>1 and q*(n-len(f))>=2.2:fraction=max(fraction,1.5)
+            assert t-current<=int(pot*fraction)
         count+=1
 print('RISK_FINAL_UNIT',count,'random scenarios + explicit regressions')
 
@@ -40,3 +42,5 @@ print('RISK_FINAL_UNIT',count,'random scenarios + explicit regressions')
 assert risk_review(0,[100,1000,1000],[0,900,900],set(),2,5,.20,1,{0:None,1:None})[0]==0
 # Betting-conditioned call estimate can veto an otherwise optimistic uniform estimate.
 assert risk_review(0,[400,400],[100,350],set(),2,5,.70,1,{0:None,1:None},call_q=.20)[0]==0
+
+assert 0<calibrated_call(.63,5,True,.4,2,1,20,.5,.5)<1

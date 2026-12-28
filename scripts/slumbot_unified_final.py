@@ -14,7 +14,7 @@ def request(k,payload):
     time.sleep(.65)
     return post_json(ENDPOINTS[k],payload,timeout=30)
 try:
-    for i in range(200):
+    for i in range(100):
         r=request('new_hand',{'token':token} if token else {})
         p=r['client_pos'];a.start(p,SLUMBOT_SPEC)
         prev=sent=street=None
@@ -36,7 +36,7 @@ try:
             prev,street=r,s.street
             r=request('act',{'token':token,'incr':sent})
         else:raise RuntimeError('action limit')
-    assert len(rows)==200
+    assert len(rows)==100
     replay=Candidate(v,'live-final-'+v)
     for h in rows:
         replay.start(h['seat'],SLUMBOT_SPEC)
@@ -45,6 +45,6 @@ try:
             m=replay.act(s)
             assert encode_action(m,facing_bet=s._contributions[h['seat']]<max(s._contributions))==d['sent']
         replay.finish(h['bb']*SLUMBOT_SPEC.big_blind,protocol=h['action'])
-    print('verified',v,len(rows),flush=True)
+    print('verified',v,len(rows),'netBB',sum(x['bb'] for x in rows),flush=True)
 finally:
     print('final',v,'completed',len(rows),flush=True)

@@ -100,7 +100,7 @@ rows=[]
 from collections import Counter
 risk=Counter()
 for h in range(1000):
-    i=111000000+shard*2000+h
+    i=121000000+shard*2000+h
     stacks,ids,pattern=layout(h,shard+12200)
     if h%25==0:g=fullgame(stacks)
     u=run(i,a,stacks,g,ids);v=run(i,b,stacks,g,ids)
