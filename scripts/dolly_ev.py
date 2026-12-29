@@ -80,6 +80,7 @@ def weights():
 class DollyEV(Dolly076):
     """Conservative rollout policy improvement, one departure per hand."""
     predict_ev=True
+    parameters=staticmethod(weights)
     def start(self,*args):
         super().start(*args)
         self.risk=[]
@@ -91,9 +92,17 @@ class DollyEV(Dolly076):
         menu=options(self.seat,self.stacks,c,f,targets,minimum)
         if not self.deviated:
             x=encode(self,h,b,f,c,hist,public_events,base)
-            model=weights()
+            model=self.parameters()
             m=choose(scores(model,x,menu),model['penalty'])
             self.deviated=m!=base
         self.risk.append(dict(street=len(b),base=base,slot=m,target=menu[m],
                               reason='rollout' if m!=base else 'unchanged'))
         return m,menu[m]
+
+@lru_cache(maxsize=1)
+def downside_weights():
+    return json.loads(Path('ev-downside.json').read_text())
+
+class Downside(DollyEV):
+    """Same architecture, different training objective. Evaluation only."""
+    parameters=staticmethod(downside_weights)

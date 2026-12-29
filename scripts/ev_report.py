@@ -36,6 +36,10 @@ def summary(rows):
         if arm=='ev':continue
         out[arm]['ev_minus_arm_ci']=interval([[x-y for x,y in zip(a,b,strict=True)]
                         for a,b in zip(means['ev'],means[arm],strict=True)])
+        out[arm]['ev_minus_arm_stacks_per_100_ci']=interval([
+            [100*mean(x['loss_stack']-y['loss_stack'] for x,y in
+                zip(groups['ev',cell,k],groups[arm,cell,k],strict=True))
+             for k in range(50 if cell=='holdem' else 12)] for cell in cells])
     return out
 
 def read_panels():
@@ -45,9 +49,9 @@ def read_panels():
         with open(f'panel-{s}.csv') as f:
             it=csv.DictReader(f)
             for j in range(3000):
-                for arm in ('ev','076','final','context'):
+                for arm in ('ev','original','076','final','context'):
                     row=next(it)
-                    i=2000000000+10000*s+j
+                    i=2100000000+10000*s+j
                     assert (int(row['deal']),row['arm'],int(row['block']),row['regime'],int(row['n']))==(i,arm,j//250,reg,2+s%9)
                     if arm=='ev':
                         digest=row['deck']
@@ -62,10 +66,10 @@ def read_panels():
 def read_external():
     for j in range(10):
         data=json.loads(Path(f'holdem-{j}.json').read_text())
-        assert len(data)==3000
+        assert len(data)==4000
         for index,(i,p,v,bb,acts,jams,edits) in enumerate(data):
-            assert i==231000000+j*500+index//6 and p==(index//3)%2 and v==('ev','final','076')[index%3]
-            yield dict(cell='holdem',block=(i-231000000)//100,arm=v,bb=bb,decisions=acts,changes=edits,
+            assert i==241000000+j*500+index//8 and p==(index//4)%2 and v==('ev','original','final','076')[index%4]
+            yield dict(cell='holdem',block=(i-241000000)//100,arm=v,bb=bb,decisions=acts,changes=edits,
                        jam=jams,loss_stack=int(bb==-200),integer_bb=bb)
 
 if __name__=='__main__':

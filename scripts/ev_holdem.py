@@ -13,12 +13,12 @@ assert hashlib.sha256(path.read_bytes()).hexdigest()=='d3165605cd875bdee83413221
 rival=load_agent(str(path))
 rows=[]
 for block in range(5):
-    arms={(v,p):make(v,f'ext-final-{j}-{block}-{p}') for v in ('ev','final','076') for p in (0,1)}
+    arms={(v,p):make(v,f'ext-final-{j}-{block}-{p}') for v in ('downside','original','final','076') for p in (0,1)}
     for h in range(100):
-        i=231000000+j*500+block*100+h
+        i=241000000+j*500+block*100+h
         initial=HoldemState.new(1702600000+i,spec)
         for p in (0,1):
-            for v in ('ev','final','076'):
+            for v in ('downside','original','final','076'):
                 a=arms[v,p];s=initial.clone();a.start(p,spec)
                 step=0;actions=0;allin=0;lat=[]
                 while not s.is_terminal():
@@ -32,7 +32,7 @@ for block in range(5):
                 net=s.returns()
                 assert abs(sum(net))<1e-6 and abs(net[p])<=spec.stack
                 a.finish(net[p],events=s.history)
-                rows.append([i,p,v,net[p]/spec.big_blind,actions,allin,len([e for e in getattr(a.bot,'risk',[]) if e['reason']!='unchanged'])])
+                rows.append([i,p,("ev" if v=="downside" else v),net[p]/spec.big_blind,actions,allin,len([e for e in getattr(a.bot,'risk',[]) if e['reason']!='unchanged'])])
     print('block',block+1,'rows',len(rows),flush=True)
-assert len(rows)==3000
+assert len(rows)==4000
 Path(f'holdem-{j}.json').write_text(json.dumps(rows))

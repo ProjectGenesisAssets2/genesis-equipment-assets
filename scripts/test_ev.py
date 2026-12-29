@@ -1,5 +1,5 @@
 from ev_host import *
-from dolly_ev import DollyEV, weights, options, choose
+from dolly_ev import Downside as DollyEV, downside_weights as weights, options, choose
 from copy import deepcopy
 assert choose({1:(0.,0.),3:(1.,1.)},2)==1
 assert options(0,[100,100],[2,2],set(),{1:None,2:6,3:100},4)[4]==4
