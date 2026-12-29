@@ -13,55 +13,9 @@ env:
   MKL_NUM_THREADS: '1'
   PYTHONPATH: scripts
 jobs:
-  holdem:
+  fit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        batch: [0,1,2,3,4,5,6,7,8,9]
-    env:
-      PYTHONPATH: reference:scripts
-      BATCH: ${{ matrix.batch }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: JishnuJetwani/HoldemBot
-          ref: 0b39291ff8e971041594ce351dd21c263c024f50
-          path: reference
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: |
-          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
-          python -m pip check
-      - run: python -u scripts/test_fullgame_lifecycle.py
-      - uses: actions/download-artifact@v4
-        with:
-          name: policy
-          run-id: 52599419426
-          github-token: ${{ github.token }}
-      - run: echo "ea4d80ece3d462cc2265d1da329f5b2fd37c8c5ca2550131a80adb175ccd12e9  ev-model.json" | sha256sum -c -
-      - run: timeout 950 python -u scripts/ev_holdem.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: holdem-${{ matrix.batch }}
-          path: holdem-*.json
-          if-no-files-found: error
-  test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]
-    env:
-      SHARD: ${{ matrix.shard }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,43 +26,31 @@ jobs:
       - run: |
           python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
           python -m pip check
+      - name: Require all training shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 50); do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/52599044044 --jq '.conclusion // "running"')
+            if [ "$status" = success ]; then exit 0; fi
+            if [ "$status" != running ]; then exit 1; fi
+            sleep 10
+          done
+          exit 1
       - uses: actions/download-artifact@v4
         with:
-          name: policy
-          run-id: 52599419426
-          github-token: ${{ github.token }}
-      - run: echo "ea4d80ece3d462cc2265d1da329f5b2fd37c8c5ca2550131a80adb175ccd12e9  ev-model.json" | sha256sum -c -
-      - run: |
-          python scripts/test_final_risk.py
-          python scripts/test_dolly_context.py
-          python scripts/test_ev.py
-          timeout 1020 python -u scripts/ev_test.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: panel-${{ matrix.shard }}
-          path: panel-*.csv
-          if-no-files-found: error
-  report:
-    needs: [test, holdem]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@v4
-        with:
+          pattern: train-*
           merge-multiple: true
+          run-id: 52599044044
+          github-token: ${{ github.token }}
       - run: |
-          python -m pip install scipy==1.16.3 numpy==2.4.6
-          python scripts/ev_report.py
+          python -m pip install scikit-learn==1.7.2 scipy==1.16.3
+          python -m pip check
+          python -u scripts/ev_fit_downside.py
       - uses: actions/upload-artifact@v4
         with:
-          name: results
+          name: policy-downside
           path: |
-            results.csv
-            results.json
+            ev-model.json
+            ev-development.json
           if-no-files-found: error
