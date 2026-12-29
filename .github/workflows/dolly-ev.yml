@@ -13,15 +13,9 @@ env:
   MKL_NUM_THREADS: '1'
   PYTHONPATH: scripts
 jobs:
-  train:
+  fit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
-    env:
-      SHARD: ${{ matrix.shard }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +26,31 @@ jobs:
       - run: |
           python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
           python -m pip check
-      - run: timeout 1030 python -u scripts/ev_generate.py
+      - name: Require all training shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 50); do
+            status=$(gh api repos/${{ github.repository }}/actions/runs/52599044044 --jq '.conclusion // "running"')
+            if [ "$status" = success ]; then exit 0; fi
+            if [ "$status" != running ]; then exit 1; fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: train-*
+          merge-multiple: true
+          run-id: 52599044044
+          github-token: ${{ github.token }}
+      - run: |
+          python -m pip install scikit-learn==1.7.2 scipy==1.16.3
+          python -m pip check
+          python -u scripts/ev_fit.py
       - uses: actions/upload-artifact@v4
         with:
-          name: train-${{ matrix.shard }}
-          path: train-*.json
+          name: policy
+          path: |
+            ev-model.json
+            ev-development.json
           if-no-files-found: error

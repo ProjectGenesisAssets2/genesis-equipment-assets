@@ -44,3 +44,56 @@ def encode(a, h, b, f, c, hist, events, base):
             int(p==1 if a.n==2 else p==a.n-1),
             sum(i not in f and i!=p and not any(u==a.ids[i] and s==st for u,s,_ in hist)
                 for i in active)]
+
+import json
+import statistics
+from pathlib import Path
+from functools import lru_cache
+
+def predict(head, x):
+    intercept, trees = head
+    y = intercept
+    for tree in trees:
+        node = tree[0]
+        while len(node)>1:
+            feature, cut, left, right = node
+            node = tree[left if x[feature]<=cut else right]
+        y += node[0]
+    return y
+
+def scores(model, x, menu):
+    base=x[0]
+    out={base:(0.,0.)}
+    for m in menu:
+        if m==base:continue
+        preds=[predict(head,x) for head in model['heads'][str(m)]]
+        out[m]=(statistics.mean(preds),statistics.stdev(preds))
+    return out
+
+def choose(values,penalty):
+    return max(values,key=lambda m:values[m][0]-penalty*values[m][1])
+
+@lru_cache(maxsize=1)
+def weights():
+    return json.loads(Path('ev-model.json').read_text())
+
+class DollyEV(Dolly076):
+    """Conservative rollout policy improvement, one departure per hand."""
+    predict_ev=True
+    def start(self,*args):
+        super().start(*args)
+        self.risk=[]
+        self.deviated=False
+
+    def reviewed(self,h,b,f,c,targets,hist,minimum=None,public_events=()):
+        base=super().action(h,b,f,c,list(targets),hist)
+        m=base
+        menu=options(self.seat,self.stacks,c,f,targets,minimum)
+        if not self.deviated:
+            x=encode(self,h,b,f,c,hist,public_events,base)
+            model=weights()
+            m=choose(scores(model,x,menu),model['penalty'])
+            self.deviated=m!=base
+        self.risk.append(dict(street=len(b),base=base,slot=m,target=menu[m],
+                              reason='rollout' if m!=base else 'unchanged'))
+        return m,menu[m]
