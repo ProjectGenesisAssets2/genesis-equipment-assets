@@ -4,7 +4,8 @@ from pathlib import Path
 from poker_lab.slumbot import ENDPOINTS,SLUMBOT_SPEC,encode_action,state_from_response
 from poker_lab.slumbot_benchmark import post_json,_validate_response
 from ev_bridge import make as Candidate
-v='ev'
+v=os.environ.get('EV_OBJECTIVE','ev')
+assert v in ('ev','downside')
 batch=int(os.environ['BATCH'])
 assert 0<=batch<100
 name='slumbot-ev-'+str(batch)

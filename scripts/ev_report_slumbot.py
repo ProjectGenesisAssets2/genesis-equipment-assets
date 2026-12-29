@@ -1,12 +1,13 @@
 """Summarize only verified, complete sessions; never count a partial run as 10k."""
-import json,math,csv
+import json,math,csv,os
+version=os.environ.get('EV_OBJECTIVE','ev')
 from pathlib import Path
 from statistics import mean,stdev
 from collections import Counter
 sessions=[];seen=set();risk=Counter()
 for p in sorted(Path('.').glob('slumbot-ev-*/slumbot-ev.json')):
     x=json.loads(p.read_text());b=x['batch']
-    assert b not in seen and 0<=b<100 and x['version']=='ev'
+    assert b not in seen and 0<=b<100 and x['version']==version
     seen.add(b)
     if not x['verified']:continue
     rows=x['hands'];assert len(rows)==100 and [h['hand'] for h in rows]==list(range(100))
@@ -20,7 +21,7 @@ m=[sum(h['bb'] for h in rows) for _,rows in sessions]
 mu=mean(m) if m else None
 # Cluster by independent 100-hand session; asymptotic 95% only for >=30 clusters.
 half=1.984*stdev(m)/math.sqrt(len(m)) if len(m)>=30 else None
-out=dict(requested=10000,completed=len(vals),verified_sessions=len(m),complete=len(vals)==10000,netBB=sum(vals),bb100=mu,ci95_approx=[mu-half,mu+half] if half is not None else None,gross_won=sum(max(0,x) for x in vals),gross_lost=sum(min(0,x) for x in vals),large_losses=sum(x<=-30 for x in vals),stack_losses=sum(x<=-200 for x in vals),win_rate=sum(x>0 for x in vals)/len(vals) if vals else None,seat_counts=dict(Counter(str(h['seat']) for _,rows in sessions for h in rows)),risk=dict(risk),method='100 independent 100-hand sessions, fresh opponent memory each session; not one continuous session. Session-cluster interval; partial results descriptive.')
+out=dict(version=version,requested=10000,completed=len(vals),verified_sessions=len(m),complete=len(vals)==10000,netBB=sum(vals),bb100=mu,ci95_approx=[mu-half,mu+half] if half is not None else None,gross_won=sum(max(0,x) for x in vals),gross_lost=sum(min(0,x) for x in vals),large_losses=sum(x<=-30 for x in vals),stack_losses=sum(x<=-200 for x in vals),win_rate=sum(x>0 for x in vals)/len(vals) if vals else None,seat_counts=dict(Counter(str(h['seat']) for _,rows in sessions for h in rows)),risk=dict(risk),method='100 independent 100-hand sessions, fresh opponent memory each session; not one continuous session. Session-cluster interval; partial results descriptive.')
 if out['complete']:
     from scipy.stats import t
     prev=[0.]*100

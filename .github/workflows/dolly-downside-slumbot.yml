@@ -1,0 +1,98 @@
+name: Dolly downside Slumbot 10000
+on:
+  push:
+    branches: [research-dolly-ev-20261229]
+    paths: ['.github/workflows/dolly-downside-slumbot.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  EV_OBJECTIVE: downside
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+concurrency:
+  group: dolly-slumbot-10k
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Prevent overlapping sessions or retrying a service failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/${{ github.repository }}/actions/runs/52599889120 --jq .conclusion)" = success
+  slumbot:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        batch: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99]
+    env:
+      PYTHONPATH: reference:scripts
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python -u scripts/test_fullgame_lifecycle.py
+      - run: |
+          echo "585fca6ccdbe7cb51805d87775fde0c50d22d9149fdd5449dba917af5d0a70b5  ev-downside.json" | sha256sum -c -
+          timeout 1000 python -u scripts/ev_slumbot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slumbot-ev-${{ matrix.batch }}
+          path: slumbot-ev.json
+          if-no-files-found: warn
+  report:
+    if: always() && needs.slumbot.result != 'skipped'
+    needs: slumbot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slumbot-ev-*
+      - uses: actions/download-artifact@v4
+        with:
+          name: slumbot10k-report
+          path: prior
+          run-id: 52353009957
+          github-token: ${{ github.token }}
+      - run: |
+          python -m pip install scipy==1.16.3 numpy==2.4.6
+          python scripts/ev_report_slumbot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ev-external-report
+          path: |
+            slumbot-ev-summary.json
+            slumbot-ev-hands.csv
