@@ -3,7 +3,7 @@ import csv
 import hashlib
 import os
 from pathlib import Path
-from d21_arms import ARMS, extra
+from d21_arms import ARMS, extra, ROBUST
 import torch
 from poker_lab.game import HoldemState, GameSpec
 from poker_lab.agents import load_agent
@@ -13,7 +13,8 @@ from final_fullgame_adapter import Candidate
 def make(arm,name):
     if arm=='076':return Candidate('076',name)
     c=Candidate('final',name)
-    c.bot=ARMS[arm](2,name)
+    if arm!='final':
+        c.bot=ARMS[arm](2,name)
     return c
 
 torch.set_num_threads(1)
@@ -32,6 +33,7 @@ for block in range(5):
     opponents = {key: make('final', 'matched') for key in players} if match == 'duel' else {}
     for h in range(100):
         deal = (4240000000 if match == 'holdem' else 4250000000)+batch*500+block*100+h
+        if ROBUST:deal+=20000000 if match=='holdem' else 15000000
         initial = HoldemState.new(deal, spec)
         digest = hashlib.sha256(bytes(initial.deck)).hexdigest()
         for p in (0, 1):
@@ -63,7 +65,7 @@ for block in range(5):
                 net = s.returns()
                 assert abs(sum(net)) < 1e-6 and abs(net[p]) <= spec.stack
                 public=a.public_events(s)
-                if arm in ('d21','blind','plain'):
+                if arm in ('d21','blind','plain','robust'):
                     a.bot.observe_public(public)
                 detail=extra(a.bot,public,p,2)
                 a.finish(net[p], events=s.history)

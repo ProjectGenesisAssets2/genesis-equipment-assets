@@ -9,7 +9,9 @@ from statistics import mean
 from ev_report import interval
 
 ARMS=('d21','blind','plain','downside','value','ev','final','076')
-contrast='d21_minus_arm'
+ROBUST=os.environ.get('D21_ROBUST','0')=='1'
+if ROBUST:ARMS=('robust','d21','downside')
+contrast=ARMS[0]+'_minus_arm'
 
 
 def read(name, batch, start, deals, seats, block_size):
@@ -80,13 +82,14 @@ def summarize(cells):
 fingerprints = {}
 decks = set()
 results = {}
-panels = [list(read('panel', i, 4200000000+10000*i, 3000, 1, 250)) for i in range(36)]
+panels = [list(read('panel', i, (4400000000 if ROBUST else 4200000000)+10000*i, 3000, 1, 250)) for i in range(36)]
 for i, cell in enumerate(panels):
     results[str(i)] = summarize([cell])
 results['primary'] = summarize(panels[:18])
 for j, regime in enumerate(('stable','changing','unseen','pressure')):
     results[regime] = summarize(panels[j*9:j*9+9])
 for name, start in [('holdem',4240000000), ('duel',4250000000)]:
+    if ROBUST:start+=20000000 if name=='holdem' else 15000000
     rows = [r for i in range(10) for r in read(name,i,start+i*500,500,2,100)]
     results[name] = summarize([rows])
 assert len(decks) == 118000 and len(fingerprints) == 56

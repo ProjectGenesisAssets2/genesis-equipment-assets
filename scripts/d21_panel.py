@@ -1,7 +1,7 @@
 """Independent matched deals with the three historical families and fresh adverse profiles."""
 import csv
 from ev_host import fullgame, layout, n, run, shard
-from d21_arms import ARMS,extra
+from d21_arms import ARMS,extra,ROBUST
 from d21_arena import Opponent
 import random
 
@@ -11,7 +11,7 @@ for block in range(12):
     players = {k: cls(n, 'paired') for k, cls in ARMS.items()}
     rival=regime
     if regime=='pressure':
-        rng=random.Random(180000+100*shard+block)
+        rng=random.Random((270000 if ROBUST else 180000)+100*shard+block)
         # Deliberately separate isolation, second-barrel and call behavior.
         rival=Opponent([rng.random(),[.05,.9][block%2],.95,
                         [.95,.1][block//2%2],[.05,.55,.98][block//4],
@@ -26,8 +26,8 @@ for block in range(12):
         a.observe_public=record(getattr(a,'observe_public',None))
     for j in range(250):
         h = 250*block+j
-        deal = 4200000000+10000*shard+h
-        stacks, ids, pattern = layout(h, shard+730000)
+        deal = (4400000000 if ROBUST else 4200000000)+10000*shard+h
+        stacks, ids, pattern = layout(h, shard+(920000 if ROBUST else 730000))
         if j % 25 == 0:
             game = fullgame(stacks)
         bundle = []
@@ -37,7 +37,7 @@ for block in range(12):
             assert a.seat is None and a.count == j+1
             if name in ('single', 'downside', 'ev'):
                 assert edits <= 1
-            if name in ('value', 'd21', 'blind', 'plain'):
+            if name in ('value', 'd21', 'blind', 'plain', 'robust'):
                 assert len(a.risk) == result['decisions']
             bundle.append(dict(deal=deal, arm=name, regime=regime, n=n, block=block,
                                pattern=pattern, changes=edits, **extra(a,log,result['seat'],n), **result))

@@ -1,5 +1,6 @@
 """Frozen evaluation arms. Only Dolly21 is a candidate."""
-from dolly21 import Dolly21
+import os
+from dolly21 import Dolly21,Robust21
 from dolly_ev import Downside, DollyEV, Dolly076
 from dolly_final import DollyFinal
 from dolly_value import Value
@@ -15,6 +16,10 @@ class Plain(Dolly21):
 
 ARMS={'d21':Dolly21,'blind':Blind,'plain':Plain,'downside':Downside,
       'value':Value,'ev':DollyEV,'final':DollyFinal,'076':Dolly076}
+
+ROBUST=os.environ.get('D21_ROBUST','0')=='1'
+if ROBUST:
+    ARMS={'robust':Robust21,'d21':Dolly21,'downside':Downside}
 
 
 def extra(a,events,seat,n):

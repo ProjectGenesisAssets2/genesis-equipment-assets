@@ -5,7 +5,8 @@ from d21_range import decode
 from dolly21 import inference,select,Dolly21
 from dolly_ev import Downside
 from copy import deepcopy
-from d21_arms import ARMS
+from d21_arms import ARMS,ROBUST
+from dolly21 import Robust21,robust
 from math import isclose
 
 
@@ -28,7 +29,7 @@ for j in range(8):
     stacks,ids,_=layout(25*j,740000+shard)
     g=fullgame(stacks)
     def replay():
-        bot=Dolly21(n,'test')
+        bot=(Robust21 if ROBUST else Dolly21)(n,'test')
         res=run(4270000000+shard*100+j,bot,stacks,g,ids,'changing')
         assert sum(e['reason']=='dolly21' for e in bot.risk)<=1
         assert bot.observed and bot.seat is None
@@ -38,6 +39,12 @@ for j in range(8):
     assert x==other and log==rep
     if not any(e['reason']=='dolly21' for e in log):
         assert x==run(4270000000+shard*100+j,Downside(n,'test'),stacks,g,ids,'changing')
-    clone=Dolly21(n,'test',snapshot=deepcopy(snap))
+    clone=(Robust21 if ROBUST else Dolly21)(n,'test',snapshot=deepcopy(snap))
     assert clone.frequencies==snap['frequencies']
 print('DOLLY21_REGRESSION_PASS',n)
+
+if ROBUST:
+    heads={'2':[[1,[]],[2,[]],[-.01,[]]]}
+    assert select(robust(heads,[1],[1,2]),0)==1
+    heads['2'][-1]=[.01,[]]
+    assert select(robust(heads,[1],[1,2]),0)==2
