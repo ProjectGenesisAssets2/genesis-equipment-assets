@@ -1,0 +1,38 @@
+name: Dolly ACPC compile G5 HU200 rival
+on:
+  push:
+    branches: [research-dolly-acpc-20261231]
+    paths: ['.github/workflows/dolly-acpc-g5.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: Nemandza82/g5-poker-bot
+          ref: cc51e81ceaf3e61887e84cabdc94f9be9b5792d8
+          path: opponent
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libtbb-dev
+          bash scripts/g5_build.sh
