@@ -98,7 +98,7 @@ def session(arm,block,side,count,start):
         rows.append(dict(arm=arm,block=block,side=side,seat=p,deal=deal,
             digest=hashlib.sha256(bytes(s.deck)).hexdigest(),bb=net[p]/100,pre=pre,
             decisions=sum(e['player']==p for e in s.history),translated=rival.translated-before,
-            hu_edits=len(getattr(a.bot,'changes_hu',[]))))
+            supervised=len(getattr(a.bot,'elicited',[]))))
     rival.close(total)
     return rows
 
