@@ -1,0 +1,32 @@
+name: Dolly ACPC inspect archival index
+on:
+  push:
+    branches: [research-dolly-acpc-20261231]
+    paths: ['.github/workflows/dolly-acpc-index.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: timeout 510 python -u scripts/phh_remote.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phh-index
+          path: index.json
+          retention-days: 7
+          if-no-files-found: error
