@@ -1,0 +1,36 @@
+name: Dolly 2.1 independent reconciliation
+on:
+  push:
+    branches: [research-dolly-21-20261231]
+    paths: ['.github/workflows/dolly21-verify.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install scipy==1.16.3 numpy==2.4.6
+      - run: python -u scripts/d21_retrieve.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          python scripts/d21_verify.py > audit.json
+          python scripts/d21_details.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d21-audit
+          path: |
+            audit.json
+            artifacts.json
+            configs.csv
+            d21-hu.json
+            robust-hu.json
+          if-no-files-found: error
