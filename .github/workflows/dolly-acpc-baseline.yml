@@ -1,4 +1,4 @@
-name: Dolly ACPC G5 robust mirrored 5k
+name: Dolly ACPC G5 robust corrected mirrored 5k
 on:
   push:
     branches: [research-dolly-acpc-20261231]
