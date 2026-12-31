@@ -51,6 +51,10 @@ def run(i,a,stacks,g,ids,regime, record=None, override=None):
                     edit+=1
             samples.append(move)
             jam+=int(move==3)
+        elif callable(regime):
+            move, target = regime(i, ids[p], counts[p], p, h, b, c, f, stacks,
+                                  public_events, targets, minimum)
+            counts[p] += 1
         elif regime=='unseen':
             r=random.Random(f'holdout/{n}/{i}/{ids[p]}/{counts[p]}')
             counts[p]+=1
