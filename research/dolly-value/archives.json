@@ -1,0 +1,142 @@
+{
+  "base": {
+    "run": 52353009957,
+    "artifact": 18144215114,
+    "sha256": "9b84757db10a7c124ce7364aa62c3a9dfb3eb685b5965c84858f1a9bf0bccb82",
+    "summary": {
+      "requested": 10000,
+      "completed": 10000,
+      "verified_sessions": 100,
+      "complete": true,
+      "netBB": -3681.0,
+      "bb100": -36.81,
+      "ci95_approx": [
+        -66.98744568990651,
+        -6.6325543100934965
+      ],
+      "gross_won": 28639.5,
+      "gross_lost": -32320.5,
+      "large_losses": 100,
+      "stack_losses": 12,
+      "win_rate": 0.4534,
+      "seat_counts": {
+        "0": 5000,
+        "1": 5000
+      },
+      "risk": {
+        "unchanged": 42390,
+        "expensive-call": 498
+      },
+      "method": "100 independent 100-hand sessions, fresh opponent memory each session; not one continuous session. Session-cluster interval; partial results descriptive."
+    },
+    "ci95_student": [
+      -36.81,
+      -66.99074561163859,
+      -6.629254388361414
+    ],
+    "independent_delta_welch": null,
+    "missing": [],
+    "interventions": 498,
+    "decisions": 42888,
+    "intervention_rate": 0.011611639619473979
+  },
+  "ev": {
+    "run": 52599889120,
+    "artifact": 18232777492,
+    "sha256": "cd4e930a0230029220ca2684c4af8984e05a200db50c055b113e05ed166a0da7",
+    "summary": {
+      "requested": 10000,
+      "completed": 10000,
+      "verified_sessions": 100,
+      "complete": true,
+      "netBB": -4660.0,
+      "bb100": -46.6,
+      "ci95_approx": [
+        -93.8464950564675,
+        0.6464950564675007
+      ],
+      "gross_won": 32212.0,
+      "gross_lost": -36872.0,
+      "large_losses": 172,
+      "stack_losses": 76,
+      "win_rate": 0.464,
+      "seat_counts": {
+        "0": 5000,
+        "1": 5000
+      },
+      "risk": {
+        "rollout": 6810,
+        "unchanged": 26620
+      },
+      "method": "100 independent 100-hand sessions, fresh opponent memory each session; not one continuous session. Session-cluster interval; partial results descriptive.",
+      "delta": -9.79,
+      "delta_ci": [
+        -65.5737172800555,
+        45.993717280055506
+      ],
+      "paired": false
+    },
+    "ci95_student": [
+      -46.6,
+      -93.85166148895499,
+      0.6516614889549857
+    ],
+    "independent_delta_welch": [
+      -9.79,
+      -65.57371728020988,
+      45.99371728020988
+    ],
+    "missing": [],
+    "interventions": 6810,
+    "decisions": 33430,
+    "intervention_rate": 0.20370924319473527
+  },
+  "down": {
+    "run": 52600904444,
+    "artifact": 18291639498,
+    "sha256": "7580816f667f2e8914087f9f8e827af8cfb580f4bacf4be61b9d5ddbdd9ef35d",
+    "summary": {
+      "version": "downside",
+      "requested": 10000,
+      "completed": 9900,
+      "verified_sessions": 99,
+      "complete": false,
+      "netBB": -7088.0,
+      "bb100": -71.5959595959596,
+      "ci95_approx": [
+        -108.82070856070749,
+        -34.37121063121172
+      ],
+      "gross_won": 16663.0,
+      "gross_lost": -23751.0,
+      "large_losses": 70,
+      "stack_losses": 35,
+      "win_rate": 0.3145454545454546,
+      "seat_counts": {
+        "0": 4950,
+        "1": 4950
+      },
+      "risk": {
+        "unchanged": 24234,
+        "rollout": 6163
+      },
+      "method": "100 independent 100-hand sessions, fresh opponent memory each session; not one continuous session. Session-cluster interval; partial results descriptive."
+    },
+    "ci95_student": [
+      -71.5959595959596,
+      -108.82947916389834,
+      -34.362440028020856
+    ],
+    "independent_delta_welch": [
+      -34.785959595959596,
+      -82.43160596455792,
+      12.859686772638732
+    ],
+    "missing": [
+      95
+    ],
+    "interventions": 6163,
+    "decisions": 30397,
+    "intervention_rate": 0.20275027140836266
+  }
+}

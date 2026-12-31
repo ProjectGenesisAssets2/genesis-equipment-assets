@@ -1,0 +1,133 @@
+{
+  "value": {
+    "paired_vs_downside": {
+      "primary": {
+        "delta": [
+          270.34430555555554,
+          217.27588878798613,
+          323.41272232312497
+        ],
+        "sign": "positive"
+      },
+      "unseen": {
+        "delta": [
+          31.913580246913583,
+          -13.698080224582853,
+          77.52524071841002
+        ],
+        "sign": "unresolved"
+      },
+      "holdem": {
+        "delta": [
+          -24.6,
+          -78.67024753622928,
+          29.47024753622928
+        ],
+        "sign": "unresolved"
+      },
+      "duel": {
+        "delta": [
+          -61.26,
+          -107.2175549024538,
+          -15.302445097546205
+        ],
+        "sign": "negative"
+      }
+    },
+    "primary_transfer_supported": false,
+    "slumbot": "untested"
+  },
+  "risk": {
+    "paired_vs_downside": {
+      "primary": {
+        "delta": [
+          -48.93378086419753,
+          -75.0769388028969,
+          -22.79062292549815
+        ],
+        "sign": "negative"
+      },
+      "unseen": {
+        "delta": [
+          9.662037037037033,
+          -17.737782176957253,
+          37.061856251031315
+        ],
+        "sign": "unresolved"
+      },
+      "holdem": {
+        "delta": [
+          -71.045,
+          -119.81248787448976,
+          -22.277512125510235
+        ],
+        "sign": "negative"
+      },
+      "duel": {
+        "delta": [
+          -69.85,
+          -98.3339125133836,
+          -41.366087486616394
+        ],
+        "sign": "negative"
+      }
+    },
+    "primary_transfer_supported": false,
+    "slumbot": "untested"
+  },
+  "call": {
+    "paired_vs_downside": {
+      "primary": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sign": "unresolved"
+      },
+      "unseen": {
+        "delta": [
+          -0.0555555555555545,
+          -0.17783250889349378,
+          0.06672139778238478
+        ],
+        "sign": "unresolved"
+      },
+      "holdem": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sign": "unresolved"
+      },
+      "duel": {
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sign": "unresolved"
+      }
+    },
+    "primary_transfer_supported": false,
+    "slumbot": "untested"
+  },
+  "archived_vs_final": {
+    "ev": "unresolved",
+    "down": "incomplete"
+  },
+  "call_diagnostic": {
+    "synthetic": "positive",
+    "archive": "negative",
+    "sign_reversal": true
+  },
+  "pooled_value_vs_downside": {
+    "primary": "positive",
+    "stable": "positive",
+    "changing": "positive",
+    "unseen": "positive",
+    "holdem": "negative",
+    "duel": "negative"
+  }
+}

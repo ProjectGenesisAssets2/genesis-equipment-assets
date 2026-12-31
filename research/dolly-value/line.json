@@ -1,0 +1,357 @@
+{
+  "dev": {
+    "raise_size_bb_for_paid_calls": {
+      "2.0": 445,
+      "4.0": 190,
+      "3.0": 421,
+      "2.5": 225
+    },
+    "called_3bb": {
+      "all": {
+        "n": 421,
+        "net": 1208.0,
+        "increment_vs_fold": 1629.0,
+        "mean_vs_fold": 3.869358669833729,
+        "large": 5,
+        "stacks": 1
+      },
+      "pressure": {
+        "n": 206,
+        "net": 460.0,
+        "increment_vs_fold": 666.0,
+        "mean_vs_fold": 3.233009708737864,
+        "large": 1,
+        "stacks": 0
+      },
+      "stable": {
+        "n": 127,
+        "net": 474.0,
+        "increment_vs_fold": 601.0,
+        "mean_vs_fold": 4.73228346456693,
+        "large": 2,
+        "stacks": 1
+      },
+      "changing": {
+        "n": 88,
+        "net": 274.0,
+        "increment_vs_fold": 362.0,
+        "mean_vs_fold": 4.113636363636363,
+        "large": 2,
+        "stacks": 0
+      }
+    },
+    "incremental_bb100": [
+      16.29,
+      1.2792000926475655,
+      31.300799907352435
+    ]
+  },
+  "train": {
+    "raise_size_bb_for_paid_calls": {
+      "2.5": 758,
+      "2.0": 1396,
+      "4.0": 506,
+      "3.0": 1265,
+      "200.0": 1
+    },
+    "called_3bb": {
+      "all": {
+        "n": 1265,
+        "net": 5221.5,
+        "increment_vs_fold": 6486.5,
+        "mean_vs_fold": 5.127667984189723,
+        "large": 13,
+        "stacks": 7
+      },
+      "pressure": {
+        "n": 679,
+        "net": 1676.5,
+        "increment_vs_fold": 2355.5,
+        "mean_vs_fold": 3.4690721649484537,
+        "large": 3,
+        "stacks": 1
+      },
+      "stable": {
+        "n": 355,
+        "net": 1960.0,
+        "increment_vs_fold": 2315.0,
+        "mean_vs_fold": 6.52112676056338,
+        "large": 7,
+        "stacks": 4
+      },
+      "changing": {
+        "n": 231,
+        "net": 1585.0,
+        "increment_vs_fold": 1816.0,
+        "mean_vs_fold": 7.861471861471862,
+        "large": 3,
+        "stacks": 2
+      }
+    },
+    "incremental_bb100": [
+      21.62166666666667,
+      12.602425785450961,
+      30.640907547882378
+    ]
+  },
+  "reference": {
+    "raise_size_bb": {
+      "3.0": 2165
+    },
+    "called_3bb": {
+      "n": 2041,
+      "net": -1458.0,
+      "increment_vs_fold": 583.0,
+      "mean_vs_fold": 0.28564429201371877,
+      "large": 48,
+      "stacks": 7
+    },
+    "incremental_bb100": [
+      5.83,
+      -12.118827300680314,
+      23.778827300680312
+    ],
+    "paths": {
+      "showdown": {
+        "n": 1228,
+        "net": -804.0,
+        "increment_vs_fold": 424.0,
+        "mean_vs_fold": 0.3452768729641694,
+        "large": 41,
+        "stacks": 7
+      },
+      "fold_hero_3": {
+        "n": 303,
+        "net": -2670.0,
+        "increment_vs_fold": -2367.0,
+        "mean_vs_fold": -7.811881188118813,
+        "large": 6,
+        "stacks": 0
+      },
+      "fold_rival_2": {
+        "n": 86,
+        "net": 759.0,
+        "increment_vs_fold": 845.0,
+        "mean_vs_fold": 9.825581395348838,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_3": {
+        "n": 113,
+        "net": 1680.0,
+        "increment_vs_fold": 1793.0,
+        "mean_vs_fold": 15.867256637168142,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_hero_2": {
+        "n": 112,
+        "net": -564.0,
+        "increment_vs_fold": -452.0,
+        "mean_vs_fold": -4.035714285714286,
+        "large": 1,
+        "stacks": 0
+      },
+      "fold_hero_1": {
+        "n": 119,
+        "net": -357.0,
+        "increment_vs_fold": -238.0,
+        "mean_vs_fold": -2.0,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_1": {
+        "n": 80,
+        "net": 498.0,
+        "increment_vs_fold": 578.0,
+        "mean_vs_fold": 7.225,
+        "large": 0,
+        "stacks": 0
+      }
+    }
+  },
+  "ev": {
+    "raise_size_bb": {
+      "3.0": 1297
+    },
+    "called_3bb": {
+      "n": 1291,
+      "net": -1864.0,
+      "increment_vs_fold": -573.0,
+      "mean_vs_fold": -0.4438419829589466,
+      "large": 13,
+      "stacks": 11
+    },
+    "incremental_bb100": [
+      -5.73,
+      -24.5941985323069,
+      13.1341985323069
+    ],
+    "paths": {
+      "fold_hero_1": {
+        "n": 398,
+        "net": -1194.0,
+        "increment_vs_fold": -796.0,
+        "mean_vs_fold": -2.0,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_1": {
+        "n": 111,
+        "net": 447.0,
+        "increment_vs_fold": 558.0,
+        "mean_vs_fold": 5.027027027027027,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_hero_2": {
+        "n": 236,
+        "net": -951.0,
+        "increment_vs_fold": -715.0,
+        "mean_vs_fold": -3.0296610169491522,
+        "large": 0,
+        "stacks": 0
+      },
+      "showdown": {
+        "n": 305,
+        "net": -289.0,
+        "increment_vs_fold": 16.0,
+        "mean_vs_fold": 0.05245901639344264,
+        "large": 13,
+        "stacks": 11
+      },
+      "fold_hero_3": {
+        "n": 130,
+        "net": -558.0,
+        "increment_vs_fold": -428.0,
+        "mean_vs_fold": -3.292307692307692,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_2": {
+        "n": 55,
+        "net": 285.0,
+        "increment_vs_fold": 340.0,
+        "mean_vs_fold": 6.181818181818182,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_3": {
+        "n": 56,
+        "net": 396.0,
+        "increment_vs_fold": 452.0,
+        "mean_vs_fold": 8.071428571428571,
+        "large": 0,
+        "stacks": 0
+      }
+    }
+  },
+  "downside": {
+    "raise_size_bb": {
+      "3.0": 1719
+    },
+    "called_3bb": {
+      "n": 1537,
+      "net": -3435.0,
+      "increment_vs_fold": -1898.0,
+      "mean_vs_fold": -1.2348731294729993,
+      "large": 20,
+      "stacks": 7
+    },
+    "incremental_bb100": [
+      -19.171717171717173,
+      -34.39381045767266,
+      -3.9496238857616905
+    ],
+    "paths": {
+      "showdown": {
+        "n": 483,
+        "net": -1368.0,
+        "increment_vs_fold": -885.0,
+        "mean_vs_fold": -1.8322981366459627,
+        "large": 17,
+        "stacks": 7
+      },
+      "fold_hero_3": {
+        "n": 156,
+        "net": -969.0,
+        "increment_vs_fold": -813.0,
+        "mean_vs_fold": -5.211538461538462,
+        "large": 3,
+        "stacks": 0
+      },
+      "fold_hero_1": {
+        "n": 473,
+        "net": -1434.0,
+        "increment_vs_fold": -961.0,
+        "mean_vs_fold": -2.031712473572939,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_hero_2": {
+        "n": 247,
+        "net": -1059.0,
+        "increment_vs_fold": -812.0,
+        "mean_vs_fold": -3.287449392712551,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_2": {
+        "n": 57,
+        "net": 384.0,
+        "increment_vs_fold": 441.0,
+        "mean_vs_fold": 7.7368421052631575,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_1": {
+        "n": 61,
+        "net": 315.0,
+        "increment_vs_fold": 376.0,
+        "mean_vs_fold": 6.163934426229508,
+        "large": 0,
+        "stacks": 0
+      },
+      "fold_rival_3": {
+        "n": 60,
+        "net": 696.0,
+        "increment_vs_fold": 756.0,
+        "mean_vs_fold": 12.6,
+        "large": 0,
+        "stacks": 0
+      }
+    }
+  },
+  "overlap": {
+    "train": {
+      "classes": 166,
+      "train": {
+        "covered": 1261,
+        "total": 1265,
+        "standardized_bb_per_call": 5.215077691592579,
+        "clipped20": 0.6307724428803875
+      },
+      "down": {
+        "covered": 1537,
+        "total": 1537,
+        "standardized_bb_per_call": -1.3962535706526424,
+        "clipped20": -0.7698203875744113
+      }
+    },
+    "dev": {
+      "classes": 138,
+      "dev": {
+        "covered": 421,
+        "total": 421,
+        "standardized_bb_per_call": 4.2441434201664565,
+        "clipped20": 0.4979028595667807
+      },
+      "down": {
+        "covered": 1382,
+        "total": 1537,
+        "standardized_bb_per_call": -1.9064895706845049,
+        "clipped20": -0.8144563234256431
+      }
+    }
+  }
+}

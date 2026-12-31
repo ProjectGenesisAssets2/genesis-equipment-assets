@@ -1,0 +1,30 @@
+{
+  "verified": 9900,
+  "decisions": 30397,
+  "same_path": 9900,
+  "first_changed_to_fold": 0,
+  "fold_delta_sum": 0,
+  "old_open": {
+    "c": 3947,
+    "b20000": 100,
+    "f": 888,
+    "b300": 15
+  },
+  "new_open": {
+    "c": 3947,
+    "b20000": 100,
+    "f": 888,
+    "b300": 15
+  },
+  "delta_fixed_history": [
+    0,
+    0.0,
+    0.0
+  ],
+  "bb100_fixed_history": [
+    -71.5959595959596,
+    -108.82947916236377,
+    -34.36244002955543
+  ],
+  "changed_by_street": {}
+}
