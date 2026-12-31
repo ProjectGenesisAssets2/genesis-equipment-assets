@@ -1,0 +1,3 @@
+# Control de inactividad
+
+El ajuste 52980078866 eligió lambda 4 con cero cambios en las 25.000 manos de desarrollo. La mejor puntuación es 0, compatible con no intervenir. Las diferencias del orden de 10⁻¹⁸ entre los dos últimos umbrales son redondeo. No se considera evidencia positiva. Antes de ver la muestra independiente se agrega la comparación diagnóstica con lambda cero (raw). Conservamos todas las políticas de referencia. No sustituir la candidata por esta variante según el resultado del examen. El archivo de Slumbot se revisa solo para el ajuste elegido.

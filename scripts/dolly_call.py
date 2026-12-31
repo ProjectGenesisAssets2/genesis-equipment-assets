@@ -13,6 +13,7 @@ def estimates():
 
 class CallValue(Downside):
     collecting = False
+    use_disagreement = True
 
     def start(self, *args):
         super().start(*args)
@@ -34,7 +35,7 @@ class CallValue(Downside):
             return move, target
         model = estimates()
         values = [predict(head, x) for head in model['heads']]
-        upper = mean(values) + model['penalty']*stdev(values)
+        upper = mean(values) + (model['penalty'] if self.use_disagreement else 0.)*stdev(values)
         if upper < 0:
             self.risk[-1].update(slot=0, target=None, reason='call_value', upper=upper)
             return 0, None
@@ -43,3 +44,8 @@ class CallValue(Downside):
 
 class RecordCalls(CallValue):
     collecting = True
+
+
+class RawCall(CallValue):
+    """Ablation only. Isolate whether disagreement suppresses useful changes."""
+    use_disagreement = False

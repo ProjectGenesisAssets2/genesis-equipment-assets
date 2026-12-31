@@ -1,5 +1,6 @@
 """Policy registry for the fixed comparison. Single is an ablation only."""
 import os
+from dolly_call import CallValue, RawCall
 from dolly076 import Dolly076
 from dolly_ev import Downside, DollyEV
 from dolly_final import DollyFinal
@@ -23,5 +24,6 @@ SECOND = {'risk': RiskValue, 'value': Value, 'downside': Downside,
         'ev': DollyEV, 'final': DollyFinal, '076': Dolly076}
 
 TRIAL = int(os.environ.get('VALUE_TRIAL', '1'))
-assert TRIAL in (1, 2)
-ARMS = ORIGINAL if TRIAL == 1 else SECOND
+THIRD = {'call': CallValue, 'raw': RawCall, 'value': Value, 'downside': Downside,
+         'ev': DollyEV, 'final': DollyFinal, '076': Dolly076}
+ARMS = {1: ORIGINAL, 2: SECOND, 3: THIRD}[TRIAL]

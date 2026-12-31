@@ -9,8 +9,7 @@ from statistics import mean
 from ev_report import interval
 
 TRIAL = int(os.environ.get('VALUE_TRIAL', '1'))
-assert TRIAL in (1, 2)
-pair = ('value', 'single') if TRIAL == 1 else ('risk', 'value')
+pair = {1: ('value', 'single'), 2: ('risk', 'value'), 3: ('call', 'raw', 'value')}[TRIAL]
 ARMS = (*pair, 'downside', 'ev', 'final', '076')
 contrast = ARMS[0] + '_minus_arm'
 
@@ -79,15 +78,14 @@ def summarize(cells):
 fingerprints = {}
 decks = set()
 results = {}
-panels = [list(read('panel', i, (2300000000 if TRIAL == 1 else 2400000000)+10000*i, 3000, 1, 250)) for i in range(27)]
+panels = [list(read('panel', i, (2200000000+100000000*TRIAL)+10000*i, 3000, 1, 250)) for i in range(27)]
 for i, cell in enumerate(panels):
     results[str(i)] = summarize([cell])
 results['primary'] = summarize(panels[:18])
 for j, regime in enumerate(('stable','changing','unseen')):
     results[regime] = summarize(panels[j*9:j*9+9])
 for name, start in [('holdem',351000000), ('duel',362000000)]:
-    if TRIAL == 2:
-        start += 30000000
+    start += 30000000*(TRIAL-1)
     rows = [r for i in range(10) for r in read(name,i,start+i*500,500,2,100)]
     results[name] = summarize([rows])
 assert len(decks) == 91000 and len(fingerprints) == 47

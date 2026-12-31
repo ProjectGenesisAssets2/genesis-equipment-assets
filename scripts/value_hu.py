@@ -25,8 +25,7 @@ for block in range(5):
     opponents = {key: make('final', 'matched') for key in players} if match == 'duel' else {}
     for h in range(100):
         deal = (351000000 if match == 'holdem' else 362000000)+batch*500+block*100+h
-        if TRIAL == 2:
-            deal += 30000000
+        deal += 30000000*(TRIAL-1)
         initial = HoldemState.new(1100000000+deal, spec)
         digest = hashlib.sha256(bytes(initial.deck)).hexdigest()
         for p in (0, 1):

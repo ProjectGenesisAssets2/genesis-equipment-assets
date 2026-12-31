@@ -1,0 +1,118 @@
+name: Dolly on-policy call validation
+on:
+  push:
+    branches: [research-dolly-value-20261231]
+    paths: ['.github/workflows/dolly-call-test.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  VALUE_TRIAL: '3'
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+jobs:
+  holdem:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        match: [holdem, duel]
+        batch: [0,1,2,3,4,5,6,7,8,9]
+    env:
+      PYTHONPATH: reference:scripts
+      MATCH: ${{ matrix.match }}
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: python -u scripts/test_fullgame_lifecycle.py
+      - run: |
+          echo "42fa905d6e155ff227ae3d959310345c8303c44316a1c8deeb2dc5a1c767facc  value-call.json" | sha256sum -c -
+          echo "a5eb375a8f333e2b431fe520966fcf4e76abe7e2601cc4381596e9d1b6637dff  value-model.json" | sha256sum -c -
+          echo "ea4d80ece3d462cc2265d1da329f5b2fd37c8c5ca2550131a80adb175ccd12e9  ev-model.json" | sha256sum -c -
+          echo "585fca6ccdbe7cb51805d87775fde0c50d22d9149fdd5449dba917af5d0a70b5  ev-downside.json" | sha256sum -c -
+      - run: timeout 950 python -u scripts/value_hu.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.match }}-${{ matrix.batch }}
+          path: ${{ matrix.match }}-*.csv
+          if-no-files-found: error
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: |
+          echo "42fa905d6e155ff227ae3d959310345c8303c44316a1c8deeb2dc5a1c767facc  value-call.json" | sha256sum -c -
+          echo "a5eb375a8f333e2b431fe520966fcf4e76abe7e2601cc4381596e9d1b6637dff  value-model.json" | sha256sum -c -
+          echo "ea4d80ece3d462cc2265d1da329f5b2fd37c8c5ca2550131a80adb175ccd12e9  ev-model.json" | sha256sum -c -
+          echo "585fca6ccdbe7cb51805d87775fde0c50d22d9149fdd5449dba917af5d0a70b5  ev-downside.json" | sha256sum -c -
+      - run: |
+          python scripts/test_final_risk.py
+          python scripts/test_dolly_context.py
+          python scripts/test_ev.py
+          python scripts/test_value.py
+          python scripts/test_call_value.py
+          timeout 1020 python -u scripts/value_panel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panel-${{ matrix.shard }}
+          path: panel-*.csv
+          if-no-files-found: error
+  report:
+    needs: [test, holdem]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          python -m pip install scipy==1.16.3 numpy==2.4.6
+          python scripts/value_results.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            results.csv
+            results.json
+            sha.json
+          if-no-files-found: error
