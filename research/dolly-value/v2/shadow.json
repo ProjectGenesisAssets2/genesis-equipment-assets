@@ -1,0 +1,20 @@
+{
+  "verified": 9900,
+  "decisions": 30397,
+  "same_path": 4206,
+  "first_changed_to_fold": 575,
+  "fold_delta_sum": 667.0,
+  "old_open": {
+    "c": 3947,
+    "b20000": 100,
+    "f": 888,
+    "b300": 15
+  },
+  "new_open": {
+    "c": 4921,
+    "b300": 10,
+    "b200": 6,
+    "f": 8,
+    "b20000": 5
+  }
+}
