@@ -1,0 +1,49 @@
+name: Dolly paired risk fit
+on:
+  push:
+    branches: [research-dolly-value-20261231]
+    paths: ['.github/workflows/dolly-risk-fit.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4 scikit-learn==1.7.2 scipy==1.16.3
+          python -m pip check
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: train-*
+          merge-multiple: true
+          run-id: 52599044044
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: value-data-*
+          merge-multiple: true
+          run-id: 52977215880
+          github-token: ${{ github.token }}
+      - run: timeout 660 python -u scripts/value_risk_fit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: risk-fit
+          path: |
+            value-risk.json
+            sources.json
+            risk-dev.json
+          if-no-files-found: error
