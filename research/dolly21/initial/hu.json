@@ -1,0 +1,84 @@
+{
+  "holdem": {
+    "positions": {
+      "0": [
+        -35.6,
+        -102.03540587468555,
+        30.835405874685556
+      ],
+      "1": [
+        11.22,
+        -57.45542221316505,
+        79.89542221316505
+      ]
+    },
+    "breakdown": {
+      "other": {
+        "n": 230,
+        "delta_bb": -716.0,
+        "bb100_contribution": -7.16
+      },
+      "no_new_action": {
+        "n": 6855,
+        "delta_bb": 520.5,
+        "bb100_contribution": 5.205
+      },
+      "fold_to_call": {
+        "n": 2100,
+        "delta_bb": -2948.0,
+        "bb100_contribution": -29.48
+      },
+      "to_jam": {
+        "n": 751,
+        "delta_bb": 1899.5,
+        "bb100_contribution": 18.995
+      },
+      "from_jam": {
+        "n": 64,
+        "delta_bb": 25.0,
+        "bb100_contribution": 0.25
+      }
+    }
+  },
+  "duel": {
+    "positions": {
+      "0": [
+        -44.36,
+        -89.27667443564474,
+        0.5566744356447302
+      ],
+      "1": [
+        -80.12,
+        -133.65963728871262,
+        -26.580362711287385
+      ]
+    },
+    "breakdown": {
+      "no_new_action": {
+        "n": 8497,
+        "delta_bb": -643.0,
+        "bb100_contribution": -6.43
+      },
+      "fold_to_call": {
+        "n": 317,
+        "delta_bb": -2162.0,
+        "bb100_contribution": -21.62
+      },
+      "to_jam": {
+        "n": 986,
+        "delta_bb": -3611.0,
+        "bb100_contribution": -36.11
+      },
+      "other": {
+        "n": 198,
+        "delta_bb": 195.0,
+        "bb100_contribution": 1.95
+      },
+      "from_jam": {
+        "n": 2,
+        "delta_bb": -3.0,
+        "bb100_contribution": -0.03
+      }
+    }
+  }
+}
