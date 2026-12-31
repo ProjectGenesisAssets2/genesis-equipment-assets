@@ -50,7 +50,7 @@ def run(i,a,stacks,g,ids,regime, record=None, override=None):
                     move,target=override[1:]
                     edit+=1
             samples.append(move)
-            jam+=int(move==3)
+
         elif callable(regime):
             move, target = regime(i, ids[p], counts[p], p, h, b, c, f, stacks,
                                   public_events, targets, minimum)
@@ -95,6 +95,8 @@ def run(i,a,stacks,g,ids,regime, record=None, override=None):
             elif 2 in legal and (power>(2.7,1.6,1.35,1.9,1.6)[style] or r.random()<(.01,.03,.28,.1,.15)[style]):move=2
             else:move=1
         actual=target if target is not None else (targets[move] if move>=2 else move)
+        if p == hero:
+            jam += int(move >= 2 and actual == stacks[p])
         assert actual in raw and (move<2 or minimum is not None and actual>=minimum)
         assert move>=2 or move in legal
         hist.append((ids[p],len(b),3 if move>=2 and actual==stacks[p] else 2 if move>=2 else move))
