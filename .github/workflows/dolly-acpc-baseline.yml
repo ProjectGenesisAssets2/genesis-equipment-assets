@@ -1,0 +1,63 @@
+name: Dolly ACPC G5 robust mirrored 5k
+on:
+  push:
+    branches: [research-dolly-acpc-20261231]
+    paths: ['.github/workflows/dolly-acpc-baseline.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: reference:scripts
+  ARMS: robust
+  COUNT: '100'
+  FIRST: '6200000000'
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    env:
+      BLOCK: ${{ matrix.block }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: Nemandza82/g5-poker-bot
+          ref: cc51e81ceaf3e61887e84cabdc94f9be9b5792d8
+          path: opponent
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libtbb-dev
+          bash scripts/g5_build.sh
+      - uses: actions/checkout@v4
+        with:
+          repository: JishnuJetwani/HoldemBot
+          ref: 0b39291ff8e971041594ce351dd21c263c024f50
+          path: reference
+          persist-credentials: false
+      - run: |
+          python -m pip install --disable-pip-version-check open_spiel==2.0.2 numpy==2.4.6 dm-tree==0.1.9 eval7==0.1.10 pokerkit==0.7.4
+          python -m pip check
+      - run: timeout 940 python -u scripts/g5_match.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g5-robust-${{ matrix.block }}
+          path: matches.csv
+          retention-days: 14
+          if-no-files-found: error
