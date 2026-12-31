@@ -7,9 +7,9 @@ from dolly_ev import Downside, encode, options, predict
 from d21_range import Range, commit_memory
 
 
-@lru_cache(maxsize=1)
-def weights():
-    return json.loads(Path('dolly21.json').read_text())
+@lru_cache(maxsize=3)
+def weights(variant=''):
+    return json.loads(Path('dolly21'+variant+'.json').read_text())
 
 
 @lru_cache(maxsize=1)
@@ -32,12 +32,13 @@ def select(q,lam):
 
 class Dolly21(Downside):
     collecting=False
-    neutral=False
+    variant=''
     override=None
 
     def __init__(self,n,name,snapshot=None):
         super().__init__(n,name,snapshot)
-        self.frequencies=snapshot.get('frequencies',{}) if snapshot else {}
+        from copy import deepcopy
+        self.frequencies=deepcopy(snapshot.get('frequencies',{})) if snapshot else {}
 
     def snapshot(self):
         from copy import deepcopy
@@ -73,7 +74,7 @@ class Dolly21(Downside):
         menu=options(self.seat,self.stacks,c,f,targets,minimum)
         if len(menu)<2:return anchor,target
         x=encode(self,h,b,f,c,hist,public_events,anchor)
-        post=inference().features(self,h,b,f,public_events,neutral=self.neutral)
+        post=inference().features(self,h,b,f,public_events,neutral=self.variant=="-blind")
         x.extend(post)
         x.extend([int(self.deviated),self.risk[-1]['base'],
                   sum(m[0]==self.seat and m[2]==1 for m in public_events),
@@ -83,7 +84,10 @@ class Dolly21(Downside):
         if self.collecting:
             self.records.append((len(self.risk),x,menu))
             return anchor,target
-        model=weights()
+        if self.variant=="-blind":
+            x[34:40]=[0.]*6
+            x[48:50]=[0.]*2
+        model=weights(self.variant)
         q=scores(model['heads'],x,menu)
         chosen=select(q,model['lambda'])
         if chosen!=anchor:

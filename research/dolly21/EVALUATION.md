@@ -1,0 +1,7 @@
+# Examen congelado antes del primer reparto de prueba
+
+El ajuste 53026031767 eligió riesgo 0 y descuento de 0,5 desviaciones entre los tres ajustes por grupos. Optimizó el peor promedio familiar menos un error estándar en BB/100 sin penalización de riesgo. Calibración de 18 combinaciones en 60 bloques de 200 manos. Los tres grupos usan el mismo modelo por tamaño de mesa. No se adaptan los pesos durante el examen.
+
+Se usan 36 paneles de 3.000 manos desde 4.200.000.000. Índices 0–8 estables, 9–17 cambiantes, 18–26 familia alternativa y 27–35 adversarios de presión con parámetros nuevos. Cada grupo va de 2 a 10 jugadores. Control principal contra HoldemBot desde 4.240.000.000. Duelo de contraste con Final desde 4.250.000.000. En cada uno se invierten los asientos sobre 5.000 mazos. Medir el saldo neto, brutos y colas. Contrastar Dolly 2.1 contra Downside con t por bloques de memoria para la transferencia. Las demás pruebas son exploratorias. Los intervalos múltiples no están corregidos.
+
+Blind se ajustó en la misma muestra anulando la equity posterior y los atributos que la usan. Conserva precios y frecuencias públicas. Plain se ajustó sin el tercio de manos generado con rivales seleccionados. Ambos usan los mismos hiperparámetros que la política completa para aislar las diferencias. Plain también tiene menos datos, por lo que la comparación no separa por completo dificultad y cantidad. Se mantienen las versiones 076, Final, EV, Value y Downside. Solo d21 es candidata.
