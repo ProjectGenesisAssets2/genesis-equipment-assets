@@ -4,7 +4,8 @@ import json
 from collections import Counter
 from pathlib import Path
 from poker_lab.slumbot import SLUMBOT_SPEC, encode_action, state_from_response
-from dolly_value import Value
+from dolly_value import Value, RiskValue
+from value_arms import TRIAL
 from value_bridge import make
 
 seen = set()
@@ -24,7 +25,7 @@ for folder in sorted(Path('.').glob('slumbot-ev-*')):
     for i, hand in enumerate(data['hands']):
         p = hand['seat']
         assert hand['hand'] == i
-        shadow.bot = Value(2, name, snapshot=logged.bot.snapshot())
+        shadow.bot = (Value if TRIAL == 1 else RiskValue)(2, name, snapshot=logged.bot.snapshot())
         for a in (logged, shadow):
             a.start(p, SLUMBOT_SPEC)
         diff = None

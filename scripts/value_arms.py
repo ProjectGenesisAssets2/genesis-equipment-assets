@@ -1,8 +1,9 @@
 """Policy registry for the fixed comparison. Single is an ablation only."""
+import os
 from dolly076 import Dolly076
 from dolly_ev import Downside, DollyEV
 from dolly_final import DollyFinal
-from dolly_value import Value
+from dolly_value import Value, RiskValue
 
 
 class Single(Value):
@@ -15,5 +16,12 @@ class Single(Value):
         return super().reviewed(h, b, f, c, targets, hist, minimum, public_events)
 
 
-ARMS = {'value': Value, 'single': Single, 'downside': Downside,
+ORIGINAL = {'value': Value, 'single': Single, 'downside': Downside,
         'ev': DollyEV, 'final': DollyFinal, '076': Dolly076}
+
+SECOND = {'risk': RiskValue, 'value': Value, 'downside': Downside,
+        'ev': DollyEV, 'final': DollyFinal, '076': Dolly076}
+
+TRIAL = int(os.environ.get('VALUE_TRIAL', '1'))
+assert TRIAL in (1, 2)
+ARMS = ORIGINAL if TRIAL == 1 else SECOND

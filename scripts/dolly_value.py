@@ -51,6 +51,7 @@ def select(values, penalty, exposure):
 
 class Value(Dolly076):
     predict_ev = True
+    parameters = staticmethod(weights)
 
     def start(self, *args):
         super().start(*args)
@@ -60,7 +61,7 @@ class Value(Dolly076):
         base = super().action(h, b, f, c, list(targets), hist)
         moves = options(self.seat, self.stacks, c, f, targets, minimum)
         x = encode(self, h, b, f, c, hist, public_events, base)
-        model = weights()
+        model = self.parameters()
         values = contrasts(x, estimate(model, x, moves))
         chosen = select(values, model['penalty'], model['exposure'])
         self.risk.append(dict(street=len(b), base=base, slot=chosen,
@@ -68,3 +69,13 @@ class Value(Dolly076):
                               disagreement=values[chosen][1],
                               reason='value' if chosen != base else 'unchanged'))
         return chosen, moves[chosen]
+
+
+@lru_cache(maxsize=1)
+def risk_weights():
+    return json.loads(Path('value-risk.json').read_text())
+
+
+class RiskValue(Value):
+    """Same policy and menus, paired loss-sensitive training objective."""
+    parameters = staticmethod(risk_weights)

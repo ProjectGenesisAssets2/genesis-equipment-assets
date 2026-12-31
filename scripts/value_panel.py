@@ -1,7 +1,7 @@
 """Independent matched deals with the original three opponent families."""
 import csv
 from ev_host import fullgame, layout, n, run, shard
-from value_arms import ARMS
+from value_arms import ARMS, TRIAL
 
 regime = ('stable', 'changing', 'unseen')[shard//9]
 rows = []
@@ -9,8 +9,8 @@ for block in range(12):
     players = {k: cls(n, 'paired') for k, cls in ARMS.items()}
     for j in range(250):
         h = 250*block+j
-        deal = 2300000000+10000*shard+h
-        stacks, ids, pattern = layout(h, shard+79200)
+        deal = (2300000000 if TRIAL == 1 else 2400000000)+10000*shard+h
+        stacks, ids, pattern = layout(h, shard+(79200 if TRIAL == 1 else 174120))
         if j % 25 == 0:
             game = fullgame(stacks)
         bundle = []
@@ -20,7 +20,7 @@ for block in range(12):
             assert a.seat is None and a.count == j+1
             if name in ('single', 'downside', 'ev'):
                 assert edits <= 1
-            if name in ('single', 'value'):
+            if name in ('single', 'value', 'risk'):
                 assert len(a.risk) == result['decisions']
             bundle.append(dict(deal=deal, arm=name, regime=regime, n=n, block=block,
                                pattern=pattern, changes=edits, **result))

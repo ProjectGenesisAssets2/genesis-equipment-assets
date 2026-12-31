@@ -1,4 +1,5 @@
 """Each confidence interval clusters paired outcomes by reset block."""
+import os
 import csv
 import hashlib
 import json
@@ -7,7 +8,11 @@ from pathlib import Path
 from statistics import mean
 from ev_report import interval
 
-ARMS = ('value', 'single', 'downside', 'ev', 'final', '076')
+TRIAL = int(os.environ.get('VALUE_TRIAL', '1'))
+assert TRIAL in (1, 2)
+pair = ('value', 'single') if TRIAL == 1 else ('risk', 'value')
+ARMS = (*pair, 'downside', 'ev', 'final', '076')
+contrast = ARMS[0] + '_minus_arm'
 
 
 def read(name, batch, start, deals, seats, block_size):
@@ -64,9 +69,9 @@ def summarize(cells):
         if rows[0]['opening'] is not None:
             result[a]['opens'] = dict(Counter(r['opening'] for r in rows if r['seat']==1))
             result[a]['seat_bb100'] = [100*mean(r['bb'] for r in rows if r['seat']==p) for p in (0,1)]
-        for index, key in enumerate(('value_minus_arm', 'stack_delta100')):
+        for index, key in enumerate((contrast, 'stack_delta100')):
             diff = [[x-y for x,y in zip(new[index], old[index], strict=True)]
-                    for new, old in zip(metrics['value'], metrics[a], strict=True)]
+                    for new, old in zip(metrics[ARMS[0]], metrics[a], strict=True)]
             result[a][key] = interval(diff)
     return result
 
@@ -74,13 +79,15 @@ def summarize(cells):
 fingerprints = {}
 decks = set()
 results = {}
-panels = [list(read('panel', i, 2300000000+10000*i, 3000, 1, 250)) for i in range(27)]
+panels = [list(read('panel', i, (2300000000 if TRIAL == 1 else 2400000000)+10000*i, 3000, 1, 250)) for i in range(27)]
 for i, cell in enumerate(panels):
     results[str(i)] = summarize([cell])
 results['primary'] = summarize(panels[:18])
 for j, regime in enumerate(('stable','changing','unseen')):
     results[regime] = summarize(panels[j*9:j*9+9])
 for name, start in [('holdem',351000000), ('duel',362000000)]:
+    if TRIAL == 2:
+        start += 30000000
     rows = [r for i in range(10) for r in read(name,i,start+i*500,500,2,100)]
     results[name] = summarize([rows])
 assert len(decks) == 91000 and len(fingerprints) == 47
@@ -92,6 +99,6 @@ with open('results.csv', 'w', newline='') as f:
                      'gross_won','gross_lost','large','stacks','jams','changes','decisions'])
     for cell, arms in results.items():
         for arm, r in arms.items():
-            writer.writerow([cell, arm, r['hands'], *r['bb100'], *r['value_minus_arm'],
+            writer.writerow([cell, arm, r['hands'], *r['bb100'], *r[contrast],
                              *[r[k] for k in ('net','gross_won','gross_lost','large','stacks',
                                               'jams','changes','decisions')]])
