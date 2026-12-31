@@ -1,5 +1,5 @@
 """Historical accounting only. No card inference or counterfactual returns."""
-import csv, io, json, re, zipfile, statistics
+import csv, io, json, re, zipfile, statistics, math
 from collections import Counter, defaultdict
 
 def classify(row):
@@ -52,6 +52,8 @@ def classify(row):
 def audit(label):
     with zipfile.ZipFile(label + '.zip') as z:
         rows = list(csv.DictReader(io.TextIOWrapper(z.open(next(n for n in z.namelist() if n.endswith('csv'))))))
+    button = defaultdict(float)
+    limps = defaultdict(float)
     groups = defaultdict(list)
     counts = Counter()
     for r in rows:
@@ -66,7 +68,14 @@ def audit(label):
             groups['jam over 10 pots' if jam[1] > 10 else 'jam up to 10 pots'].append(v)
             groups['jam increment over fold'].append(v+jam[2])
         if r['seat']=='1':
-            groups['button '+first[0]].append(v)
-    return dict(hands=len(rows), actions=dict(counts), stats={g:[len(v),sum(v),round(100*sum(v)/len(rows),3)] for g,v in sorted(groups.items())})
+            groups['button '+first].append(v)
+            button[r['session']] += v + .5
+            limps[r['session']] += (v + .5) if first == 'c' else 0.
+    estimates = {}
+    for key, values in [('button_minus_always_fold', button), ('limps_minus_fold', limps)]:
+        z = list(values.values())
+        half = 1.985 * statistics.stdev(z) / math.sqrt(len(z))
+        estimates[key] = [statistics.mean(z), statistics.mean(z)-half, statistics.mean(z)+half]
+    return dict(relative_to_fold_bb_per_session=estimates, hands=len(rows), actions=dict(counts), stats={g:[len(v),sum(v),round(100*sum(v)/len(rows),3)] for g,v in sorted(groups.items())})
 if __name__ == '__main__':
     print(json.dumps({f:audit(f) for f in ('base','ev','down')},indent=2))
