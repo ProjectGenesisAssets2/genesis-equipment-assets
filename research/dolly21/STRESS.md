@@ -1,0 +1,5 @@
+# Prueba de exposición posterior a la congelación
+
+Buscar por separado respuestas a Downside y Dolly 2.1 con cinco configuraciones iniciales y una segunda generación sobre repartos nuevos. Elegir dentro de cada una el rival que minimiza el retorno limitado a ±20 BB por mano de su objetivo. Usar ese límite solo para buscar. Enfrentar luego a ambas políticas contra ambos rivales elegidos en otros 1.200 repartos por tamaño de mesa, reutilizando los mazos y posiciones. Publicar el retorno íntegro y el contraste emparejado por bloques de 100. Para cada rival, ponderar por igual las nueve mesas. El mismo mazo se usa en los dos cruces y no se considera independiente entre ellos.
+
+Es un intento de explotar las dos políticas dentro de una familia limitada. No estima la explotabilidad formal ni modifica pesos. El examen principal continúa siendo HoldemBot.
