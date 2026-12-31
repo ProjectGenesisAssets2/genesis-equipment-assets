@@ -1,0 +1,48 @@
+name: Dolly ACPC audit 609k hands and partition by deck series
+on:
+  push:
+    branches: [research-dolly-acpc-20261231]
+    paths: ['.github/workflows/dolly-acpc-records.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: scripts
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check archived PHHS against the frozen file hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/18365190545/zip > subset.zip; then
+            echo "46b31c17a644e66395e2126337cd9cd0d5d7c0d21d59368cfc94433426d80321  subset.zip" | sha256sum -c -
+            unzip -q subset.zip -d raw
+          else
+            python -u scripts/phh_select.py
+            mv subset raw
+          fi
+      - run: python -m pip install eval7==0.1.10 numpy==2.4.6
+      - run: timeout 1000 python -u scripts/phh_prepare.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acpc-states
+          path: |
+            data/*.csv.gz
+            series.csv
+            research/dolly-acpc/NOTICE.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
