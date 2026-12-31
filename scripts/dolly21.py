@@ -26,6 +26,16 @@ def scores(heads,x,menu):
     return out
 
 
+def robust(heads,x,menu):
+    # Keep the incumbent at zero and maximize the lower envelope over families.
+    q={x[0]:(0.,0.)}
+    for m in menu:
+        if m!=x[0]:
+            estimates=[predict(head,x) for head in heads[str(m)]]
+            q[m]=(min(estimates),stdev(estimates))
+    return q
+
+
 def select(q,lam):
     return max(q,key=lambda i:q[i][0]-lam*q[i][1])
 
@@ -88,7 +98,8 @@ class Dolly21(Downside):
             x[34:40]=[0.]*6
             x[48:50]=[0.]*2
         model=weights(self.variant)
-        q=scores(model['heads'],x,menu)
+        evaluate=robust if model.get('criterion')=='maximin' else scores
+        q=evaluate(model['heads'],x,menu)
         chosen=select(q,model['lambda'])
         if chosen!=anchor:
             self.used21=True
@@ -99,3 +110,8 @@ class Dolly21(Downside):
 
 class Collector(Dolly21):
     collecting=True
+
+
+class Robust21(Dolly21):
+    """Second research checkpoint. Same inputs and labels, one regressor per domain."""
+    variant='-robust'
