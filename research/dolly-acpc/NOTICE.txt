@@ -1,0 +1,1 @@
+Source: Juho Kim (University of Toronto), v3 (2025). A Dataset of Poker Hand Histories, https://zenodo.org/records/17136841 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Historical 2017 ACPC logs only. Selected raw .phhs records, reorganized into a subset. See research/dolly-acpc/README.md for attribution and transformations.
