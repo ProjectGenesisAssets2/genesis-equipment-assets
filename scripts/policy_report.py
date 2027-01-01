@@ -2,7 +2,7 @@
 from pathlib import Path
 from collections import defaultdict, Counter
 from statistics import mean, stdev
-from policy_trial import MAIN,CONTROL,ARMS,PAIRS,OFFSET
+from policy_trial import MAIN,CONTROL,ARMS,PAIRS,OFFSET,CALIBRATE
 import csv, sys, json, hashlib, math
 from scipy.stats import t
 
@@ -35,6 +35,7 @@ blocks=[]
 for kind in ('holdem','final','stable','changing','unseen'):
     ext=kind in ('holdem','final')
     size,count=(200,50) if ext else (250,20)
+    if CALIBRATE and kind=='holdem':count=150
     start=OFFSET+{'holdem':8200000000,'final':8300000000,'stable':8400000000,
            'changing':8401000000,'unseen':8402000000}[kind]
     assert len(data[kind])==size*count
@@ -76,9 +77,9 @@ for kind in ('holdem','final','stable','changing','unseen'):
         current[left+'-'+right]=stats([a-b for a,b in zip(values[left],values[right],strict=True)])
     print(kind,current)
 hold=out['results']['holdem']
-if MAIN!='blend':out['advance']=bool(hold[MAIN+'-acpc'][1]>0 and out['results']['final'][MAIN+'-acpc'][0]>=0)
-if MAIN!='blend':out['memory_supported']=bool(hold[MAIN+'-'+CONTROL][1]>0)
-assert len(decks)==25000
+if MAIN not in ('blend','calibrated'):out['advance']=bool(hold[MAIN+'-acpc'][1]>0 and out['results']['final'][MAIN+'-acpc'][0]>=0)
+if MAIN not in ('blend','calibrated'):out['memory_supported']=bool(hold[MAIN+'-'+CONTROL][1]>0)
+assert len(decks)==(35000 if CALIBRATE else 25000)
 out['distinct_deals']=len(decks)
 Path('summary.json').write_text(json.dumps(out,sort_keys=True,indent=2))
 with open('blocks.csv','w',newline='') as f:

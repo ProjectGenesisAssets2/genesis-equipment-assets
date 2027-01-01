@@ -15,7 +15,20 @@ if BLEND:
     MAIN,CONTROL='blend','family'
     PAIRS=[(MAIN,ref) for ref in ARMS[:-1]]
 
+CALIBRATE=os.getenv('CALIBRATION_EXAM')=='1'
+if CALIBRATE:
+    assert not BLEND and not FAMILY
+    OFFSET=3000000000
+    ARMS=('acpc','memory','family','blend','calibrated')
+    MAIN,CONTROL='calibrated','blend'
+    PAIRS=[(MAIN,ref) for ref in ARMS[:-1]]
+
 def trace(bot):
+    if CALIBRATE:
+        a,b,k,s=getattr(bot,'vote',(-1,-1,-1,'reference'))
+        return dict(ini=a,rev=b,selected=k,source=s,
+                    trials=getattr(bot,'trials',0),raises=getattr(bot,'raises',0),
+                    weight=getattr(bot,'weight',None))
     if not BLEND:return {}
     a,b,k,s=getattr(bot,'vote',(-1,-1,-1,'reference'))
     return dict(ini=a,rev=b,selected=k,source=s)

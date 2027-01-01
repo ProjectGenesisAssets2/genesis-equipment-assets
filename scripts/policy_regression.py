@@ -16,7 +16,34 @@ assert features((0,51),(1,2,4),1,[1,1],[])==features((51,0),(4,2,1),1,[1,1],[])
 assert options((1,None),[100,100],{1:None,3:400},102)=={}
 assert options((1,None),[50,50],{1:None,3:400},52)=={2:(2,200)}
 assert options((0,None),[10,200],{0:None,1:None,3:400},390)=={1:(1,None)}
-if MAIN=='blend':
+if MAIN=='calibrated':
+    from calibration import posterior,fitted
+    from dolly_policy import interpolate,select
+    import numpy as np
+    rates=fitted()
+    assert posterior(0,0,rates)==.5
+    probs=[posterior(48,i,rates) for i in range(49)]
+    assert probs[0]<.5<probs[-1] and all(x<=y for x,y in zip(probs,probs[1:]))
+    rng=np.random.default_rng(91+shard)
+    for j in range(64):
+        x=rng.random(46).tolist()
+        menu={k:None for k in range(3) if (j+1)&(1<<k)}
+        for w,mode in enumerate(('memory','family')):
+            assert interpolate(x,menu,w)[0]==select(x,menu,mode,read(mode))[0]
+    if n==2:
+        aa=Policy(2,'history',mode=MAIN)
+        g=fullgame([400,400])
+        for i in range(56):
+            ids=['D','P1'] if i!=53 else ['P1','D']
+            save=deepcopy(aa.snapshot())
+            bb=Policy(2,'history',snapshot=save,mode=MAIN)
+            args=([400,400],g,ids,'stable')
+            assert run(11600000000+i,aa,*args)==run(11600000000+i,bb,*args)
+            assert aa.trials==min(i,48) and aa.weight==bb.weight
+            assert aa.snapshot()==bb.snapshot()
+        run(11600000060,aa,[400,400],g,['D','P2'],'stable')
+        assert aa.trials==0 and aa.weight==.5
+elif MAIN=='blend':
     from dolly_blend import gate,choose,gate_rows,advice
     assert gate().num_features()==29
     from dolly_policy import select

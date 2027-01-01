@@ -1,5 +1,5 @@
 """Fresh mirrored external comparisons using the same game rules and policy."""
-from policy_trial import ARMS,OFFSET,trace
+from policy_trial import ARMS,OFFSET,trace,CALIBRATE
 import csv,hashlib,os,time
 from pathlib import Path
 from g5_match import player,message
@@ -20,7 +20,8 @@ if which=='holdem':
 spec=GameSpec()
 rows=[]
 clock=time.monotonic()
-for block in range(part*5,part*5+5):
+span=15 if CALIBRATE and which=='holdem' else 5
+for block in range(part*span,part*span+span):
     for side in (0,1):
         for arm in ARMS:
             a=player('acpc')
@@ -54,7 +55,7 @@ for block in range(part*5,part*5+5):
                     action=a.bot.risk[len([x for x in a.bot.risk if x['street']==0])]['slot'] if any(x['street'] for x in a.bot.risk) else -1,
                     first=next((k for k,v in a.bot.elicited[len([x for x in a.bot.risk if x['street']==0]):]),-1)))
     print(which,block,len(rows),time.monotonic()-clock,flush=True)
-assert len(rows)==1000*len(ARMS)
+assert len(rows)==200*span*len(ARMS)
 with open(f'matches-{which}-{part}.csv','w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=list(rows[0]))
     w.writeheader()
