@@ -16,7 +16,22 @@ assert features((0,51),(1,2,4),1,[1,1],[])==features((51,0),(4,2,1),1,[1,1],[])
 assert options((1,None),[100,100],{1:None,3:400},102)=={}
 assert options((1,None),[50,50],{1:None,3:400},52)=={2:(2,200)}
 assert options((0,None),[10,200],{0:None,1:None,3:400},390)=={1:(1,None)}
-for mode in (MAIN,CONTROL):read(mode)
+if MAIN=='blend':
+    from dolly_blend import gate,choose,gate_rows,advice
+    assert gate().num_features()==29
+    from dolly_policy import select
+    import numpy as np
+    rng=np.random.default_rng(1+shard)
+    for j in range(64):
+        x=rng.random(46).tolist()
+        menu={k:None for k in range(3) if (j+1)&(1<<k)}
+        if not menu:continue
+        k,_,(a,b,selected,source)=choose(x,menu)
+        assert selected==k and k in (-1,a,b)
+        for mode,act in zip(('memory','family'),(a,b)):
+            assert act==select(x,menu,mode,read(mode))[0]
+else:
+    for mode in (MAIN,CONTROL):read(mode)
 stats=dict(seats=n,active=0,equivalent=0,stable=0,changing=0)
 for kind in ['stable','changing']:
     for j in range(64):
@@ -29,6 +44,7 @@ for kind in ['stable','changing']:
         r=run(key,a,stacks,g,ids,kind)
         other=Policy(n,'audit',snapshot=cp,mode=MAIN)
         assert r==run(key,other,stacks,g,ids,kind)
+        assert a.vote==other.vote
         assert a.risk==other.risk and a.snapshot()==other.snapshot()
         assert a.seat is None and a.observed
         if n==2 and stacks==[400,400]:

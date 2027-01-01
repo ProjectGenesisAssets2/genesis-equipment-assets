@@ -1,5 +1,5 @@
 """Complete separate sessions with endogenous public history for every arm."""
-from policy_trial import ARMS,OFFSET
+from policy_trial import ARMS,OFFSET,trace
 import csv, os
 from ev_host import fullgame, run, n
 from dolly_policy import Policy
@@ -22,7 +22,7 @@ for k,kind in enumerate(('stable','changing','unseen')):
                 r=run(offset+j,a,stacks,game,ids,kind)
                 assert a.supervised and a.observed and r['decisions']==len(a.elicited)
                 pre=sum(x['street']==0 for x in a.risk)
-                rows.append(dict(kind=kind,arm=arm,block=block,side=0,seat=r['seat'],deal=offset+j,
+                rows.append(dict(**trace(a),kind=kind,arm=arm,block=block,side=0,seat=r['seat'],deal=offset+j,
                     digest=r['deck'],bb=r['bb'],pre=str(a.elicited[:pre]),decisions=r['decisions'],
                     edited=int(getattr(a,'edited',False)),probes=int(getattr(a,'probe',None) is not None),
                     action=a.risk[pre]['slot'] if pre<len(a.risk) else -1,

@@ -1,5 +1,5 @@
 """Fresh mirrored external comparisons using the same game rules and policy."""
-from policy_trial import ARMS,OFFSET
+from policy_trial import ARMS,OFFSET,trace
 import csv,hashlib,os,time
 from pathlib import Path
 from g5_match import player,message
@@ -47,7 +47,7 @@ for block in range(part*5,part*5+5):
                 a.finish(net[p],events=s.history)
                 if which=='final':other.finish(net[1-p],events=s.history)
                 pre=message(s,1-p,i).split(':')[3].split('/')[0]
-                rows.append(dict(arm=arm,block=block,side=side,seat=p,deal=seed,
+                rows.append(dict(**trace(a.bot),arm=arm,block=block,side=side,seat=p,deal=seed,
                     digest=hashlib.sha256(bytes(s.deck)).hexdigest(),bb=net[p]/100,pre=pre,
                     decisions=sum(e['player']==p for e in s.history),translated=0,
                     edited=int(getattr(a.bot,'edited',False)),probes=int(getattr(a.bot,'probe',None) is not None),

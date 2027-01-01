@@ -76,8 +76,8 @@ for kind in ('holdem','final','stable','changing','unseen'):
         current[left+'-'+right]=stats([a-b for a,b in zip(values[left],values[right],strict=True)])
     print(kind,current)
 hold=out['results']['holdem']
-out['advance']=bool(hold[MAIN+'-acpc'][1]>0 and out['results']['final'][MAIN+'-acpc'][0]>=0)
-out['memory_supported']=bool(hold[MAIN+'-'+CONTROL][1]>0)
+if MAIN!='blend':out['advance']=bool(hold[MAIN+'-acpc'][1]>0 and out['results']['final'][MAIN+'-acpc'][0]>=0)
+if MAIN!='blend':out['memory_supported']=bool(hold[MAIN+'-'+CONTROL][1]>0)
 assert len(decks)==25000
 out['distinct_deals']=len(decks)
 Path('summary.json').write_text(json.dumps(out,sort_keys=True,indent=2))

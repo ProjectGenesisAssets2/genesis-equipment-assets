@@ -1,0 +1,47 @@
+{
+  "counts": {
+    "alternatives": 107389,
+    "both": 2176,
+    "disagreements": 26891,
+    "env_0": 24000,
+    "env_1": 24000,
+    "env_2": 24000,
+    "env_3": 24000,
+    "family": 387,
+    "flops": 75290,
+    "matched_frozen": 1514,
+    "memory": 24358
+  },
+  "examples": 26921,
+  "files": {
+    "paired-0.json": "4bd7e9e2d0ef7f7fcae91f083cb132e2c99e5e76bbe877a43dc3a91fe8d950de",
+    "paired-1.json": "1d059376aac0fbf2b575f3d3484f3aee5ce61713787605908e0fd073e7e61a59",
+    "paired-10.json": "14649545c4e708489c353b00effe6edf78fd4dc888841558879a00fb6f89d14b",
+    "paired-11.json": "ca20c81381fc1f17566ae60c39698e0e0b47859314414997671cf02f9acd1060",
+    "paired-12.json": "1ffa9e89a3f5036522f30852535e2808e79b14adbf0b41621b367fe37d622297",
+    "paired-13.json": "247b25b0c843c9c7c90accc4b354d3ef02a89a6fcb11c3373c678a09cd8f2167",
+    "paired-14.json": "09e6af2037402701358ceb3b9d525390337f69f4d3db2aa201e4fc922d48117e",
+    "paired-15.json": "6a7419c0fac4945787476d020adcd198298db04e1ec7125d3db157ace5ffe386",
+    "paired-2.json": "4aef436af4eeff3ce067c2df461a0eaa0e1692e57c6385b69794107c706f29f9",
+    "paired-3.json": "11c984487346a20e020aa4fb3fecef7c7e51d42c0f779279d183a7ee23a984dd",
+    "paired-4.json": "09ffc1f3a08c29d40219c0a7472d146138eeaa47097dc77f68c695deb4903496",
+    "paired-5.json": "99d94206f8e6f467f513b6506499e3142d63cbad146c991825d0e9b6d6fa379b",
+    "paired-6.json": "bba8a013d314320221b8197c10400276f703b823516ca0a40982dd2e3d48c084",
+    "paired-7.json": "479c30eddd4b3f2ea804a73f9022a4706c49af255f27ed35ae2d0b1cebd3dc08",
+    "paired-8.json": "f990c3853437f70aff9d1ca98be87a3ca7e75954bdc880b310da0648aa56d24a",
+    "paired-9.json": "b517f3fea52d457442c6701146b16a594d00e636066e63c5500e1612fdf6b89a"
+  },
+  "hands": 96000,
+  "params": {
+    "eta": 0.075,
+    "max_depth": 3,
+    "min_child_weight": 150,
+    "nthread": 1,
+    "objective": "reg:squarederror",
+    "reg_lambda": 40,
+    "seed": 7143,
+    "tree_method": "hist"
+  },
+  "rounds": 64,
+  "sha256": "a1008dc45948fb2ff1552e040f223170c8f6efb81b73ade0a6dfd5bbb839243f"
+}
