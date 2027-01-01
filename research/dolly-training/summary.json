@@ -1,0 +1,54 @@
+{
+  "fit_hands": 18000,
+  "fit_actions": 196775,
+  "all": {
+    "hands": 54000,
+    "public_actions": 590266,
+    "compared": 53585,
+    "decisions": 138951,
+    "changed": 8993,
+    "negative": 18,
+    "positive": 0,
+    "cells": 18
+  },
+  "two": {
+    "hands": 6000,
+    "public_actions": 22603,
+    "compared": 5866,
+    "decisions": 20374,
+    "changed": 0,
+    "negative": 2,
+    "positive": 0,
+    "cells": 2
+  },
+  "multi": {
+    "hands": 48000,
+    "public_actions": 567663,
+    "compared": 47719,
+    "decisions": 118577,
+    "changed": 8993,
+    "negative": 16,
+    "positive": 0,
+    "cells": 16
+  },
+  "stable": {
+    "hands": 27000,
+    "public_actions": 299773,
+    "compared": 26792,
+    "decisions": 67123,
+    "changed": 4510,
+    "negative": 9,
+    "positive": 0,
+    "cells": 9
+  },
+  "changing": {
+    "hands": 27000,
+    "public_actions": 290493,
+    "compared": 26793,
+    "decisions": 71828,
+    "changed": 4483,
+    "negative": 9,
+    "positive": 0,
+    "cells": 9
+  }
+}

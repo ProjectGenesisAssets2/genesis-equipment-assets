@@ -1,0 +1,52 @@
+{
+  "branch": "research-dolly-training-20270101",
+  "commit": "adf391a84ede9850c85344e2ab421159bc8c9926",
+  "run": 53151007952,
+  "files": [
+    {
+      "id": 18405854419,
+      "seats": 2,
+      "sha256": "5da3e83e0fa9c35dfa3498196e1406ca078f9fd3f9205771ce28519a536ad06a"
+    },
+    {
+      "id": 18406955378,
+      "seats": 3,
+      "sha256": "144279f80860a4edb3136870690a3f08e4bbbf6df1ef26ea97dfb57fb5d638b0"
+    },
+    {
+      "id": 18405872743,
+      "seats": 4,
+      "sha256": "b5eec22637b0d61d97b0b95d3e3a7cbf77b50ef4a02d464e3ffd089bb19ef1c6"
+    },
+    {
+      "id": 18407135498,
+      "seats": 5,
+      "sha256": "d19d07b95b8620d561969c19994b16c572ffc2e192d97af37cd68248aa6ca3b9"
+    },
+    {
+      "id": 18406172392,
+      "seats": 6,
+      "sha256": "9b4dcc243b024f8757ab46f37133a4b91b2aada5916ab5e1ff5f97284d116118"
+    },
+    {
+      "id": 18406811014,
+      "seats": 7,
+      "sha256": "5bbdfc657dc86dd6ceaee52bc7ad787a70da9bae4fc7b362966e3e43fefe2813"
+    },
+    {
+      "id": 18405628765,
+      "seats": 8,
+      "sha256": "162ca55fc27d9074dc5bd91db4664ba282bfe9fb3b7dfbd672e4d13fccae8520"
+    },
+    {
+      "id": 18405738410,
+      "seats": 9,
+      "sha256": "27019b4cab6ce81f011b4e3463cde6296cc7cfb0b8f3ca1c3b7d76b552859e61"
+    },
+    {
+      "id": 18405489316,
+      "seats": 10,
+      "sha256": "a0ad9ea69f44ffa8eccbffe777c57bed251d9457c6c159112e05e56ffc53ec5c"
+    }
+  ]
+}
