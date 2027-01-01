@@ -1,0 +1,265 @@
+[
+  {
+    "id": 53216047602,
+    "sha": "e50ad9479c96ebe91af29cfb1ba286587647ed99",
+    "branch": "research-dolly-g5-defense-20270101",
+    "conclusion": "success",
+    "maxSeconds": 609,
+    "artifacts": [
+      {
+        "id": 18431903930,
+        "digest": "sha256:5d627f6bf25fdeb511f2f63d29bd96c799317e7452c7c3b6b320b42606825e8a",
+        "name": "d22-g5-0"
+      },
+      {
+        "id": 18432086949,
+        "digest": "sha256:839fc90f588bf33e2e90564d47d2de38c6af196161bac16dccc2192c2df58f96",
+        "name": "d22-g5-1"
+      },
+      {
+        "id": 18432168630,
+        "digest": "sha256:7cff35a547ec02df2916d17710301a3f3d07419be54fa37adebaf8a8e2abd87b",
+        "name": "d22-g5-10"
+      },
+      {
+        "id": 18432870490,
+        "digest": "sha256:45971f07b00cf5489b7eaa0c6fa93bf8b8966aa07de8534ae357f36be1a29e1e",
+        "name": "d22-g5-11"
+      },
+      {
+        "id": 18432102586,
+        "digest": "sha256:8a861513ce09abb00f05fe84925187cfa1585e2b52950f3ca988f82e6f5ad332",
+        "name": "d22-g5-12"
+      },
+      {
+        "id": 18432566345,
+        "digest": "sha256:0f411af7b366c29d66cd33954b5a6ffb0356f9b5a13b0ee778519c411a3b0bd4",
+        "name": "d22-g5-13"
+      },
+      {
+        "id": 18432042625,
+        "digest": "sha256:dfce3563a5ad0466a0939c57f523b813ce10815a4ccdaa67fef2a6ebe54238ab",
+        "name": "d22-g5-14"
+      },
+      {
+        "id": 18432376973,
+        "digest": "sha256:7a8266702cbb2e3400e584908750a48f8b17c4ef7b6e05344ff5b8233c101ce9",
+        "name": "d22-g5-15"
+      },
+      {
+        "id": 18431379731,
+        "digest": "sha256:04ea82987dbcf8e5f39f867c085a33bdd0889f36c000e2b5d90310d5a20225c9",
+        "name": "d22-g5-16"
+      },
+      {
+        "id": 18431383327,
+        "digest": "sha256:5801bb3ec10b4100e50034820a88057254c7d55ee9db4fd1eeb12d8564a61a98",
+        "name": "d22-g5-17"
+      },
+      {
+        "id": 18432535963,
+        "digest": "sha256:be75739cdf2dbd4dc5bbb43f2740152f6e6878f9401b0ec13b0d3b884572a458",
+        "name": "d22-g5-18"
+      },
+      {
+        "id": 18432358846,
+        "digest": "sha256:3f11d904dd55dfcb9fb4eb11a8d21b855d70194821a03fecbf47328a7fb2871a",
+        "name": "d22-g5-19"
+      },
+      {
+        "id": 18431798177,
+        "digest": "sha256:420ca4f611947367eb87945d13915c3ab47c9975ac6663ce610e730b41cd1eb5",
+        "name": "d22-g5-2"
+      },
+      {
+        "id": 18432177036,
+        "digest": "sha256:347df54ea52b3079592edb657c2800a0f895a91a69baabb7bc906172735aff1c",
+        "name": "d22-g5-3"
+      },
+      {
+        "id": 18432028958,
+        "digest": "sha256:9b7128a5e4deaf8a596c5cf2cf6f67aecbc4842ba96dae96d230de8def4bed6a",
+        "name": "d22-g5-4"
+      },
+      {
+        "id": 18432234242,
+        "digest": "sha256:de63fe274f60fe58863a24a47b6577bf7b3c62f0a31344f70bc2d704f093f7ec",
+        "name": "d22-g5-5"
+      },
+      {
+        "id": 18432018630,
+        "digest": "sha256:28c0a5e3b10e9ca79f6051a172b652ed717c5f9a9817d0343bab34a38163773c",
+        "name": "d22-g5-6"
+      },
+      {
+        "id": 18432047055,
+        "digest": "sha256:7e286e08b8d9ed024120b2405fdf7ba34516a9735d544219f65d9e46f6b8ceac",
+        "name": "d22-g5-7"
+      },
+      {
+        "id": 18431879111,
+        "digest": "sha256:c371a6a0a57b8f9390bd531af88bcf66c2d8f4d1735125fc4c523e11698ed8c6",
+        "name": "d22-g5-8"
+      },
+      {
+        "id": 18432341503,
+        "digest": "sha256:a5079b15367f87173c305b5f5795d88039e80698d35b740d363ad17631f48e70",
+        "name": "d22-g5-9"
+      }
+    ]
+  },
+  {
+    "id": 53216114889,
+    "sha": "61a70f53fd54a60d4d82023826a7d7fd14841ef6",
+    "branch": "research-dolly-g5-defense-20270101",
+    "conclusion": "success",
+    "maxSeconds": 88,
+    "artifacts": [
+      {
+        "id": 18432322125,
+        "digest": "sha256:44e80dd873dcd7e019868e91faf5d66a5fd946333cac50568ac2fa6aea516940",
+        "name": "check-0"
+      },
+      {
+        "id": 18431104086,
+        "digest": "sha256:85233ffb4b569a2a9e24397f6e9b852767efec7c363bf8d2c3e1c79aa850392a",
+        "name": "check-1"
+      },
+      {
+        "id": 18431969138,
+        "digest": "sha256:20ebec53f559c3260dd000d59d633c45798c9456cafc7b7eaad1a825422c8ea5",
+        "name": "check-2"
+      },
+      {
+        "id": 18432171757,
+        "digest": "sha256:98f9649ddb6e6d3c658038d4d2e451c4f00b0290327663b0f8469623cada2057",
+        "name": "check-3"
+      },
+      {
+        "id": 18431829335,
+        "digest": "sha256:3af9f370b54eb4995838961f12d8f7a8dfeb9da915914048a6ad44249345de09",
+        "name": "check-4"
+      },
+      {
+        "id": 18432238859,
+        "digest": "sha256:81480d17a10cee1950fbcd7aeef2ffecbb86bea2c4a74eef37ca1b5bbf81be4b",
+        "name": "check-5"
+      },
+      {
+        "id": 18431149103,
+        "digest": "sha256:4adbada0bb68b952b1e274ba3db53300ad6f243557219cfbb83fa3e468b59e26",
+        "name": "check-6"
+      },
+      {
+        "id": 18431188817,
+        "digest": "sha256:b830ab0ddf2dfb86e6b0b763c22cf4f1fa083c2cc92ba78b5e8bc28037a76c98",
+        "name": "check-7"
+      },
+      {
+        "id": 18431398446,
+        "digest": "sha256:d5220ba131de0acc0d99d6a16d13d9ca2a6950cc19a70b33cf524b92d2323607",
+        "name": "check-8"
+      },
+      {
+        "id": 18431434613,
+        "digest": "sha256:9508f1a5289fcbf2b4c6f143b545b035697f94cdb398c93682984f68b6aed327",
+        "name": "match-final-0"
+      },
+      {
+        "id": 18433045572,
+        "digest": "sha256:e844925bdb70d71e3507796b85832fc4ec695662c3d91b3e5d7b42f87c760f3a",
+        "name": "match-final-1"
+      },
+      {
+        "id": 18432711567,
+        "digest": "sha256:9c9eb964ec7732e859d3ad3ecf5ee500df1af391114d9a9904d6c30c28663d68",
+        "name": "match-final-2"
+      },
+      {
+        "id": 18432377105,
+        "digest": "sha256:0fd0db58438052f11a24282a770f5645da575ee3ebf44ba34ce2ec3045059b42",
+        "name": "match-final-3"
+      },
+      {
+        "id": 18432547751,
+        "digest": "sha256:d5593c1b36db00b447287e8d9af494d2b0755b431a7a4d2bf13df90ea350ae94",
+        "name": "match-final-4"
+      },
+      {
+        "id": 18432800457,
+        "digest": "sha256:44c8e0d5bff0b9b73104c2fb1d29b78e53a01cc811da530134322b343cd698df",
+        "name": "match-final-5"
+      },
+      {
+        "id": 18431648076,
+        "digest": "sha256:097042b4911d74da32c25e7215c6a0d18c826595d252341152d5f13ba7643037",
+        "name": "match-final-6"
+      },
+      {
+        "id": 18432971101,
+        "digest": "sha256:cfd73e7e781f615fe4b578c21235d3f6ccc9ceb466fd77fb62d7f05b4d133edd",
+        "name": "match-final-7"
+      },
+      {
+        "id": 18431734843,
+        "digest": "sha256:6bd406efa8a53c848b24328b9d41fec4d0b19209d69394eb034cc253f480166c",
+        "name": "match-final-8"
+      },
+      {
+        "id": 18431929199,
+        "digest": "sha256:6f9df87f9398e157a96dac90a2480c451a548805190db1ce927e8e3b57f74c13",
+        "name": "match-final-9"
+      },
+      {
+        "id": 18432467451,
+        "digest": "sha256:bfa2bd02278bc43be7a998cd2280166aa3cefeb78832a008e931f258c61be78f",
+        "name": "match-holdem-0"
+      },
+      {
+        "id": 18432387934,
+        "digest": "sha256:1f4aa9b774c62640099be179b2aff0bd231dbbada095e81759cc318c16432fcf",
+        "name": "match-holdem-1"
+      },
+      {
+        "id": 18430884663,
+        "digest": "sha256:9cd7d1f6d46966968e9ccdb0f60285488919a51930df6587e24f4f4d14e01e23",
+        "name": "match-holdem-2"
+      },
+      {
+        "id": 18432472485,
+        "digest": "sha256:dc1b719c2d18d8f0f743d78c77f44025c2aede007b773094ad26eb9a90498f5a",
+        "name": "match-holdem-3"
+      },
+      {
+        "id": 18432571513,
+        "digest": "sha256:b92df3ec8519e76ccf36f3bf9449b94a8324cc014a22ac35573fdb924eb6e84f",
+        "name": "match-holdem-4"
+      },
+      {
+        "id": 18431904322,
+        "digest": "sha256:a125d894548985f15a840f24e77e892d24fdcb81f672efc999e750b088926aa7",
+        "name": "match-holdem-5"
+      },
+      {
+        "id": 18432636255,
+        "digest": "sha256:e40b47a7fd3bf6c5c608926ce1a7a94062b3fd1db09d52ccefbc4e8cb1d69e46",
+        "name": "match-holdem-6"
+      },
+      {
+        "id": 18431923204,
+        "digest": "sha256:079eefa5ca81bf2378578496cac16e15ec2da324bb8f0a64b52b098d902d6853",
+        "name": "match-holdem-7"
+      },
+      {
+        "id": 18432550970,
+        "digest": "sha256:624be04e78e8d40d8116dc038f8be07e527936c82da95c32f05141a901544935",
+        "name": "match-holdem-8"
+      },
+      {
+        "id": 18431868392,
+        "digest": "sha256:1264ae37906c57e52f8cd878703fb5a9931b5232fc91127f80cbcbb67f88cd9c",
+        "name": "match-holdem-9"
+      }
+    ]
+  }
+]

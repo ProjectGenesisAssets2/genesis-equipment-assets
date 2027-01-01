@@ -1,0 +1,1341 @@
+{
+  "checks": [
+    {
+      "active": 78,
+      "changing": 64,
+      "equivalent": 50,
+      "seats": 2,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 3,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 4,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 5,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 6,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 7,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 8,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 9,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 10,
+      "stable": 64
+    }
+  ],
+  "final": {
+    "blocks": 50,
+    "calibrated": {
+      "attacks": {
+        "folds": 0,
+        "loss30": 0,
+        "lost": 0.0,
+        "n": 0,
+        "net": 0.0,
+        "stacks": 0,
+        "vs_fold": 0.0,
+        "vs_matched": 0.0,
+        "won": 0.0
+      },
+      "bb": {
+        "loss30": 110,
+        "lost": 16909.01,
+        "n": 5000,
+        "net": 1565.83,
+        "stacks": 11,
+        "won": 18474.84
+      },
+      "btn": {
+        "loss30": 50,
+        "lost": 14358.16,
+        "n": 5000,
+        "net": 5674.82,
+        "stacks": 6,
+        "won": 20032.98
+      },
+      "decisions": 35186,
+      "eligible": 0,
+      "flop_edits": 4575,
+      "loss30": 160,
+      "lost": 31267.17,
+      "n": 10000,
+      "net": 7240.65,
+      "paths": {
+        "BB-limp": {
+          "loss30": 110,
+          "lost": 16870.01,
+          "n": 4978,
+          "net": 1564.33,
+          "stacks": 11,
+          "won": 18434.34
+        },
+        "BB-open": {
+          "loss30": 0,
+          "lost": 39.0,
+          "n": 13,
+          "net": -3.0,
+          "stacks": 0,
+          "won": 36.0
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 9,
+          "net": 4.5,
+          "stacks": 0,
+          "won": 4.5
+        },
+        "BTN-2-6-call": {
+          "loss30": 0,
+          "lost": 18.0,
+          "n": 2,
+          "net": 6.0,
+          "stacks": 0,
+          "won": 24.0
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 14.0,
+          "n": 7,
+          "net": -14.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 1,
+          "lost": 72.0,
+          "n": 2,
+          "net": -72.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-call": {
+          "loss30": 49,
+          "lost": 13990.66,
+          "n": 4461,
+          "net": 6017.32,
+          "stacks": 6,
+          "won": 20007.98
+        },
+        "BTN-other": {
+          "loss30": 0,
+          "lost": 263.5,
+          "n": 528,
+          "net": -262.5,
+          "stacks": 0,
+          "won": 1.0
+        }
+      },
+      "rate": [
+        72.4065,
+        43.82621,
+        100.98679
+      ],
+      "stacks": 17,
+      "won": 38507.82
+    },
+    "d22": {
+      "attacks": {
+        "folds": 0,
+        "loss30": 0,
+        "lost": 0.0,
+        "n": 0,
+        "net": 0.0,
+        "stacks": 0,
+        "vs_fold": 0.0,
+        "vs_matched": 0.0,
+        "won": 0.0
+      },
+      "bb": {
+        "loss30": 110,
+        "lost": 16909.01,
+        "n": 5000,
+        "net": 1565.83,
+        "stacks": 11,
+        "won": 18474.84
+      },
+      "btn": {
+        "loss30": 50,
+        "lost": 14358.16,
+        "n": 5000,
+        "net": 5674.82,
+        "stacks": 6,
+        "won": 20032.98
+      },
+      "decisions": 35186,
+      "eligible": 7,
+      "flop_edits": 4575,
+      "loss30": 160,
+      "lost": 31267.17,
+      "n": 10000,
+      "net": 7240.65,
+      "paths": {
+        "BB-limp": {
+          "loss30": 110,
+          "lost": 16870.01,
+          "n": 4978,
+          "net": 1564.33,
+          "stacks": 11,
+          "won": 18434.34
+        },
+        "BB-open": {
+          "loss30": 0,
+          "lost": 39.0,
+          "n": 13,
+          "net": -3.0,
+          "stacks": 0,
+          "won": 36.0
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 9,
+          "net": 4.5,
+          "stacks": 0,
+          "won": 4.5
+        },
+        "BTN-2-6-call": {
+          "loss30": 0,
+          "lost": 18.0,
+          "n": 2,
+          "net": 6.0,
+          "stacks": 0,
+          "won": 24.0
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 14.0,
+          "n": 7,
+          "net": -14.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 1,
+          "lost": 72.0,
+          "n": 2,
+          "net": -72.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-call": {
+          "loss30": 49,
+          "lost": 13990.66,
+          "n": 4461,
+          "net": 6017.32,
+          "stacks": 6,
+          "won": 20007.98
+        },
+        "BTN-other": {
+          "loss30": 0,
+          "lost": 263.5,
+          "n": 528,
+          "net": -262.5,
+          "stacks": 0,
+          "won": 1.0
+        }
+      },
+      "rate": [
+        72.4065,
+        43.82621,
+        100.98679
+      ],
+      "stacks": 17,
+      "won": 38507.82
+    },
+    "delta": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "positive": 0,
+    "zero": 50
+  },
+  "g5": {
+    "bb_delta": [
+      -30.9696,
+      -62.13251,
+      0.19331
+    ],
+    "bins": {
+      "0": {
+        "loss30": 0,
+        "lost": 4165.63,
+        "n": 3780,
+        "net": -1165.1,
+        "stacks": 0,
+        "won": 3000.53
+      },
+      "10": {
+        "loss30": 0,
+        "lost": 3668.71,
+        "n": 448,
+        "net": -156.34,
+        "stacks": 0,
+        "won": 3512.37
+      },
+      "100": {
+        "loss30": 4,
+        "lost": 492.53,
+        "n": 29,
+        "net": 2764.4,
+        "stacks": 0,
+        "won": 3256.93
+      },
+      "200": {
+        "loss30": 6,
+        "lost": 1200.0,
+        "n": 11,
+        "net": -200.0,
+        "stacks": 6,
+        "won": 1000.0
+      },
+      "30": {
+        "loss30": 41,
+        "lost": 2037.03,
+        "n": 120,
+        "net": 2214.91,
+        "stacks": 0,
+        "won": 4251.94
+      },
+      "5": {
+        "loss30": 0,
+        "lost": 2988.26,
+        "n": 612,
+        "net": -1787.7,
+        "stacks": 0,
+        "won": 1200.56
+      }
+    },
+    "blocks": 20,
+    "bluff_vs_fold_per100": [
+      -4.32,
+      -15.9057,
+      7.2657
+    ],
+    "btn_delta": [
+      -17.6976,
+      -54.44152,
+      19.04632
+    ],
+    "calibrated": {
+      "after_call": {
+        "end-flop": {
+          "loss30": 0,
+          "lost": 946.0,
+          "n": 170,
+          "net": -562.0,
+          "stacks": 0,
+          "won": 384.0
+        },
+        "end-river": {
+          "loss30": 2,
+          "lost": 536.65,
+          "n": 53,
+          "net": -269.33,
+          "stacks": 0,
+          "won": 267.32
+        },
+        "end-showdown": {
+          "loss30": 6,
+          "lost": 883.31,
+          "n": 38,
+          "net": -342.51,
+          "stacks": 3,
+          "won": 540.8
+        },
+        "end-turn": {
+          "loss30": 2,
+          "lost": 485.09,
+          "n": 92,
+          "net": 548.22,
+          "stacks": 0,
+          "won": 1033.31
+        },
+        "flop-bet-call": {
+          "loss30": 5,
+          "lost": 697.74,
+          "n": 64,
+          "net": 125.06,
+          "stacks": 1,
+          "won": 822.8
+        },
+        "flop-bet-fold": {
+          "loss30": 0,
+          "lost": 714.0,
+          "n": 119,
+          "net": -714.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "flop-bet-raise": {
+          "loss30": 1,
+          "lost": 269.99,
+          "n": 27,
+          "net": 103.34,
+          "stacks": 1,
+          "won": 373.33
+        },
+        "flop-check-check": {
+          "loss30": 1,
+          "lost": 539.99,
+          "n": 101,
+          "net": -118.67,
+          "stacks": 0,
+          "won": 421.32
+        },
+        "flop-check-raise": {
+          "loss30": 3,
+          "lost": 629.33,
+          "n": 42,
+          "net": -21.35,
+          "stacks": 1,
+          "won": 607.98
+        }
+      },
+      "attacks": {
+        "folds": 0,
+        "loss30": 0,
+        "lost": 0.0,
+        "n": 0,
+        "net": 0.0,
+        "stacks": 0,
+        "vs_fold": 0.0,
+        "vs_matched": 0.0,
+        "won": 0.0
+      },
+      "baseline": {
+        "call_diff_fold": 80.38,
+        "call_loss_exactly_six": 179,
+        "calls": {
+          "loss30": 10,
+          "lost": 2851.05,
+          "n": 353,
+          "net": -625.62,
+          "stacks": 3,
+          "won": 2225.43
+        },
+        "folds": 43,
+        "four": {
+          "loss30": 0,
+          "lost": 108.0,
+          "n": 54,
+          "net": 620.0,
+          "stacks": 0,
+          "won": 728.0
+        }
+      },
+      "bb": {
+        "loss30": 36,
+        "lost": 7136.58,
+        "n": 2500,
+        "net": 947.94,
+        "stacks": 2,
+        "won": 8084.52
+      },
+      "btn": {
+        "loss30": 15,
+        "lost": 7415.58,
+        "n": 2500,
+        "net": 722.23,
+        "stacks": 4,
+        "won": 8137.81
+      },
+      "decisions": 12862,
+      "eligible": 0,
+      "flop": [
+        {
+          "chips": 800,
+          "loss30": 5,
+          "lost": 697.74,
+          "n": 64,
+          "net": 125.06,
+          "reply": "c",
+          "stacks": 1,
+          "vs_flop_fold": 509.06,
+          "won": 822.8
+        },
+        {
+          "chips": 800,
+          "loss30": 0,
+          "lost": 714.0,
+          "n": 119,
+          "net": -714.0,
+          "reply": "f",
+          "stacks": 0,
+          "vs_flop_fold": 0.0,
+          "won": 0.0
+        },
+        {
+          "chips": 800,
+          "loss30": 1,
+          "lost": 269.99,
+          "n": 27,
+          "net": 103.34,
+          "reply": "r",
+          "stacks": 1,
+          "vs_flop_fold": 265.34,
+          "won": 373.33
+        }
+      ],
+      "flop_edits": 850,
+      "funding": {
+        "base_raise": {
+          "loss30": 0,
+          "lost": 108.0,
+          "n": 55,
+          "net": 626.0,
+          "stacks": 0,
+          "vs_fold": 736.0,
+          "won": 734.0
+        },
+        "call": {
+          "loss30": 10,
+          "lost": 2851.05,
+          "n": 353,
+          "net": -625.62,
+          "stacks": 3,
+          "vs_fold": 80.38,
+          "won": 2225.43
+        },
+        "fold": {
+          "loss30": 0,
+          "lost": 562.0,
+          "n": 281,
+          "net": -562.0,
+          "stacks": 0,
+          "vs_fold": 0.0,
+          "won": 0.0
+        }
+      },
+      "loss30": 51,
+      "lost": 14552.16,
+      "n": 5000,
+      "net": 1670.17,
+      "paths": {
+        "BB-limp": {
+          "loss30": 18,
+          "lost": 3345.22,
+          "n": 1025,
+          "net": 213.3,
+          "stacks": 0,
+          "won": 3558.52
+        },
+        "BB-open": {
+          "loss30": 18,
+          "lost": 3791.36,
+          "n": 898,
+          "net": 446.14,
+          "stacks": 2,
+          "won": 4237.5
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 577,
+          "net": 288.5,
+          "stacks": 0,
+          "won": 288.5
+        },
+        "BTN-2-6-call": {
+          "loss30": 10,
+          "lost": 2851.05,
+          "n": 353,
+          "net": -625.62,
+          "stacks": 3,
+          "won": 2225.43
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 562.0,
+          "n": 281,
+          "net": -562.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 0,
+          "lost": 108.0,
+          "n": 55,
+          "net": 626.0,
+          "stacks": 0,
+          "won": 734.0
+        },
+        "BTN-2-call": {
+          "loss30": 5,
+          "lost": 3772.03,
+          "n": 1551,
+          "net": 1390.02,
+          "stacks": 1,
+          "won": 5162.05
+        },
+        "BTN-other": {
+          "loss30": 0,
+          "lost": 122.5,
+          "n": 260,
+          "net": -106.17,
+          "stacks": 0,
+          "won": 16.33
+        }
+      },
+      "pressure": {
+        "hands": 5000,
+        "net": 1670.17,
+        "opens": 2254,
+        "raises": 689
+      },
+      "pressure_nodes": 110,
+      "rate": [
+        33.4034,
+        -20.36403,
+        87.17083
+      ],
+      "responses": {},
+      "stacks": 6,
+      "when_contested": {
+        "loss30": 0,
+        "lost": 0.0,
+        "n": 0,
+        "net": 0.0,
+        "stacks": 0,
+        "won": 0.0
+      },
+      "won": 16222.33
+    },
+    "d22": {
+      "after_call": {
+        "end-flop": {
+          "loss30": 0,
+          "lost": 474.0,
+          "n": 84,
+          "net": -354.0,
+          "stacks": 0,
+          "won": 120.0
+        },
+        "end-river": {
+          "loss30": 2,
+          "lost": 325.99,
+          "n": 29,
+          "net": -170.67,
+          "stacks": 0,
+          "won": 155.32
+        },
+        "end-showdown": {
+          "loss30": 5,
+          "lost": 742.65,
+          "n": 17,
+          "net": -610.67,
+          "stacks": 3,
+          "won": 131.98
+        },
+        "end-turn": {
+          "loss30": 0,
+          "lost": 177.33,
+          "n": 40,
+          "net": 76.67,
+          "stacks": 0,
+          "won": 254.0
+        },
+        "flop-bet-call": {
+          "loss30": 3,
+          "lost": 475.32,
+          "n": 27,
+          "net": -214.02,
+          "stacks": 1,
+          "won": 261.3
+        },
+        "flop-bet-fold": {
+          "loss30": 0,
+          "lost": 402.0,
+          "n": 67,
+          "net": -402.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "flop-bet-raise": {
+          "loss30": 1,
+          "lost": 223.33,
+          "n": 9,
+          "net": -83.33,
+          "stacks": 1,
+          "won": 140.0
+        },
+        "flop-check-check": {
+          "loss30": 2,
+          "lost": 295.32,
+          "n": 52,
+          "net": -113.32,
+          "stacks": 0,
+          "won": 182.0
+        },
+        "flop-check-raise": {
+          "loss30": 1,
+          "lost": 324.0,
+          "n": 15,
+          "net": -246.0,
+          "stacks": 1,
+          "won": 78.0
+        }
+      },
+      "attacks": {
+        "folds": 28,
+        "loss30": 4,
+        "lost": 602.0,
+        "n": 52,
+        "net": -320.0,
+        "stacks": 1,
+        "vs_fold": -216.0,
+        "vs_matched": -216.0,
+        "won": 282.0
+      },
+      "baseline": {
+        "call_diff_fold": -718.67,
+        "call_loss_exactly_six": 96,
+        "calls": {
+          "loss30": 7,
+          "lost": 1719.97,
+          "n": 170,
+          "net": -1058.67,
+          "stacks": 3,
+          "won": 661.3
+        },
+        "folds": 44,
+        "four": {
+          "loss30": 5,
+          "lost": 764.0,
+          "n": 81,
+          "net": 126.0,
+          "stacks": 1,
+          "won": 890.0
+        }
+      },
+      "bb": {
+        "loss30": 36,
+        "lost": 7315.12,
+        "n": 2500,
+        "net": 173.7,
+        "stacks": 2,
+        "won": 7488.82
+      },
+      "btn": {
+        "loss30": 21,
+        "lost": 7573.8,
+        "n": 2500,
+        "net": 279.79,
+        "stacks": 5,
+        "won": 7853.59
+      },
+      "decisions": 12901,
+      "eligible": 149,
+      "flop": [
+        {
+          "chips": 800,
+          "loss30": 3,
+          "lost": 475.32,
+          "n": 27,
+          "net": -214.02,
+          "reply": "c",
+          "stacks": 1,
+          "vs_flop_fold": -52.02,
+          "won": 261.3
+        },
+        {
+          "chips": 800,
+          "loss30": 0,
+          "lost": 402.0,
+          "n": 67,
+          "net": -402.0,
+          "reply": "f",
+          "stacks": 0,
+          "vs_flop_fold": 0.0,
+          "won": 0.0
+        },
+        {
+          "chips": 800,
+          "loss30": 1,
+          "lost": 223.33,
+          "n": 9,
+          "net": -83.33,
+          "reply": "r",
+          "stacks": 1,
+          "vs_flop_fold": -29.33,
+          "won": 140.0
+        }
+      ],
+      "flop_edits": 947,
+      "funding": {
+        "base_raise": {
+          "loss30": 1,
+          "lost": 162.0,
+          "n": 30,
+          "net": 452.0,
+          "stacks": 0,
+          "vs_fold": 512.0,
+          "won": 614.0
+        },
+        "call": {
+          "loss30": 7,
+          "lost": 1719.97,
+          "n": 170,
+          "net": -1058.67,
+          "stacks": 3,
+          "vs_fold": -718.67,
+          "won": 661.3
+        },
+        "fold": {
+          "loss30": 0,
+          "lost": 194.0,
+          "n": 97,
+          "net": -194.0,
+          "stacks": 0,
+          "vs_fold": 0.0,
+          "won": 0.0
+        },
+        "new": {
+          "loss30": 4,
+          "lost": 602.0,
+          "n": 52,
+          "net": -320.0,
+          "stacks": 1,
+          "vs_fold": -216.0,
+          "won": 282.0
+        }
+      },
+      "loss30": 57,
+      "lost": 14888.92,
+      "n": 5000,
+      "net": 453.49,
+      "paths": {
+        "BB-limp": {
+          "loss30": 17,
+          "lost": 3457.94,
+          "n": 1027,
+          "net": 124.69,
+          "stacks": 0,
+          "won": 3582.63
+        },
+        "BB-open": {
+          "loss30": 19,
+          "lost": 3857.18,
+          "n": 897,
+          "net": -238.99,
+          "stacks": 2,
+          "won": 3618.19
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 576,
+          "net": 288.0,
+          "stacks": 0,
+          "won": 288.0
+        },
+        "BTN-2-6-call": {
+          "loss30": 7,
+          "lost": 1719.97,
+          "n": 170,
+          "net": -1058.67,
+          "stacks": 3,
+          "won": 661.3
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 194.0,
+          "n": 97,
+          "net": -194.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 5,
+          "lost": 764.0,
+          "n": 82,
+          "net": 132.0,
+          "stacks": 1,
+          "won": 896.0
+        },
+        "BTN-2-call": {
+          "loss30": 9,
+          "lost": 4773.33,
+          "n": 1887,
+          "net": 1502.63,
+          "stacks": 1,
+          "won": 6275.96
+        },
+        "BTN-other": {
+          "loss30": 0,
+          "lost": 122.5,
+          "n": 264,
+          "net": -102.17,
+          "stacks": 0,
+          "won": 20.33
+        }
+      },
+      "pressure": {
+        "hands": 5000,
+        "net": 453.49,
+        "opens": 2254,
+        "raises": 349
+      },
+      "pressure_nodes": 116,
+      "rate": [
+        9.0698,
+        -40.41623,
+        58.55583
+      ],
+      "responses": {
+        "r200r600r1800c": 14,
+        "r200r600r1800f": 28,
+        "r200r600r1800r5400f": 10
+      },
+      "stacks": 7,
+      "when_contested": {
+        "loss30": 4,
+        "lost": 602.0,
+        "n": 24,
+        "net": -488.0,
+        "stacks": 1,
+        "won": 114.0
+      },
+      "won": 15342.41
+    },
+    "delta": [
+      -24.3336,
+      -45.20826,
+      -3.45894
+    ],
+    "divergence": {
+      "different": 721,
+      "first_exposure": 31,
+      "indirect": 669,
+      "prior_divergence": 5,
+      "same_fold": 52
+    },
+    "first100": {
+      "loss30": 40,
+      "lost": 11271.75,
+      "n": 4000,
+      "net": 1836.96,
+      "stacks": 3,
+      "won": 13108.71
+    },
+    "phases": {
+      "before_or_never-calibrated": {
+        "hands": 2408,
+        "net": 285.09,
+        "opens": 1064,
+        "raises": 195
+      },
+      "before_or_never-d22": {
+        "hands": 2408,
+        "net": 300.84,
+        "opens": 1064,
+        "raises": 195
+      },
+      "first-calibrated": {
+        "hands": 31,
+        "net": -62.0,
+        "opens": 31,
+        "raises": 31
+      },
+      "first-d22": {
+        "hands": 31,
+        "net": -90.0,
+        "opens": 31,
+        "raises": 31
+      },
+      "later-calibrated": {
+        "hands": 2561,
+        "net": 1447.08,
+        "opens": 1159,
+        "raises": 463
+      },
+      "later-d22": {
+        "hands": 2561,
+        "net": 242.65,
+        "opens": 1159,
+        "raises": 123
+      }
+    },
+    "pooled_rate": -19.6297,
+    "positive": 8,
+    "prior_bins": {
+      "0": {
+        "loss30": 0,
+        "lost": 4075.45,
+        "n": 3697,
+        "net": -1291.28,
+        "stacks": 0,
+        "won": 2784.17
+      },
+      "10": {
+        "loss30": 0,
+        "lost": 4392.91,
+        "n": 482,
+        "net": -1026.43,
+        "stacks": 0,
+        "won": 3366.48
+      },
+      "100": {
+        "loss30": 12,
+        "lost": 1603.6,
+        "n": 28,
+        "net": 468.39,
+        "stacks": 0,
+        "won": 2071.99
+      },
+      "200": {
+        "loss30": 11,
+        "lost": 2200.0,
+        "n": 19,
+        "net": -600.0,
+        "stacks": 11,
+        "won": 1600.0
+      },
+      "30": {
+        "loss30": 70,
+        "lost": 3364.88,
+        "n": 144,
+        "net": 590.62,
+        "stacks": 0,
+        "won": 3955.5
+      },
+      "5": {
+        "loss30": 0,
+        "lost": 3039.19,
+        "n": 630,
+        "net": -1774.44,
+        "stacks": 0,
+        "won": 1264.75
+      }
+    },
+    "prior_divergent_blocks": [
+      9,
+      18
+    ],
+    "sensitivity": [
+      -23.39067,
+      -45.21209,
+      -1.56925
+    ],
+    "three_bet_pp": [
+      -15.04952,
+      -20.97878,
+      -9.12027
+    ],
+    "zero": 1
+  },
+  "history": {
+    "acpc": {
+      "call_diff_fold": 280.19,
+      "call_loss_exactly_six": 140,
+      "calls": {
+        "loss30": 14,
+        "lost": 2839.35,
+        "n": 356,
+        "net": -431.81,
+        "stacks": 1,
+        "won": 2407.54
+      },
+      "folds": 43,
+      "four": {
+        "loss30": 0,
+        "lost": 54.0,
+        "n": 46,
+        "net": 204.0,
+        "stacks": 0,
+        "won": 258.0
+      }
+    },
+    "calibrated": {
+      "call_diff_fold": -679.16,
+      "call_loss_exactly_six": 175,
+      "calls": {
+        "loss30": 17,
+        "lost": 3459.7,
+        "n": 373,
+        "net": -1425.16,
+        "stacks": 3,
+        "won": 2034.54
+      },
+      "folds": 44,
+      "four": {
+        "loss30": 1,
+        "lost": 218.0,
+        "n": 48,
+        "net": 106.0,
+        "stacks": 1,
+        "won": 324.0
+      }
+    }
+  },
+  "holdem": {
+    "blocks": 50,
+    "calibrated": {
+      "attacks": {
+        "folds": 0,
+        "loss30": 0,
+        "lost": 0.0,
+        "n": 0,
+        "net": 0.0,
+        "stacks": 0,
+        "vs_fold": 0.0,
+        "vs_matched": 0.0,
+        "won": 0.0
+      },
+      "bb": {
+        "loss30": 96,
+        "lost": 18256.01,
+        "n": 5000,
+        "net": -3073.33,
+        "stacks": 19,
+        "won": 15182.68
+      },
+      "btn": {
+        "loss30": 64,
+        "lost": 13053.18,
+        "n": 5000,
+        "net": 382.49,
+        "stacks": 7,
+        "won": 13435.67
+      },
+      "decisions": 26825,
+      "eligible": 0,
+      "flop_edits": 496,
+      "loss30": 160,
+      "lost": 31309.19,
+      "n": 10000,
+      "net": -2690.84,
+      "paths": {
+        "BB-limp": {
+          "loss30": 13,
+          "lost": 2765.17,
+          "n": 809,
+          "net": -827.17,
+          "stacks": 2,
+          "won": 1938.0
+        },
+        "BB-open": {
+          "loss30": 83,
+          "lost": 15490.84,
+          "n": 3485,
+          "net": -2599.16,
+          "stacks": 17,
+          "won": 12891.68
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 706,
+          "net": 353.0,
+          "stacks": 0,
+          "won": 353.0
+        },
+        "BTN-2-6-call": {
+          "loss30": 6,
+          "lost": 1357.67,
+          "n": 118,
+          "net": -181.67,
+          "stacks": 1,
+          "won": 1176.0
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 214.0,
+          "n": 107,
+          "net": -214.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 6,
+          "lost": 560.0,
+          "n": 21,
+          "net": -416.0,
+          "stacks": 1,
+          "won": 144.0
+        },
+        "BTN-2-call": {
+          "loss30": 23,
+          "lost": 5642.01,
+          "n": 2017,
+          "net": 1152.66,
+          "stacks": 1,
+          "won": 6794.67
+        },
+        "BTN-other": {
+          "loss30": 29,
+          "lost": 5279.5,
+          "n": 2737,
+          "net": 41.5,
+          "stacks": 4,
+          "won": 5321.0
+        }
+      },
+      "rate": [
+        -26.9084,
+        -57.14801,
+        3.33121
+      ],
+      "stacks": 26,
+      "won": 28618.35
+    },
+    "d22": {
+      "attacks": {
+        "folds": 5,
+        "loss30": 3,
+        "lost": 450.0,
+        "n": 27,
+        "net": -294.0,
+        "stacks": 0,
+        "vs_fold": -240.0,
+        "vs_matched": -240.0,
+        "won": 156.0
+      },
+      "bb": {
+        "loss30": 96,
+        "lost": 18262.01,
+        "n": 5000,
+        "net": -3079.33,
+        "stacks": 19,
+        "won": 15182.68
+      },
+      "btn": {
+        "loss30": 67,
+        "lost": 13451.18,
+        "n": 5000,
+        "net": 138.49,
+        "stacks": 7,
+        "won": 13589.67
+      },
+      "decisions": 26864,
+      "eligible": 107,
+      "flop_edits": 495,
+      "loss30": 163,
+      "lost": 31713.19,
+      "n": 10000,
+      "net": -2940.84,
+      "paths": {
+        "BB-limp": {
+          "loss30": 13,
+          "lost": 2771.17,
+          "n": 809,
+          "net": -833.17,
+          "stacks": 2,
+          "won": 1938.0
+        },
+        "BB-open": {
+          "loss30": 83,
+          "lost": 15490.84,
+          "n": 3485,
+          "net": -2599.16,
+          "stacks": 17,
+          "won": 12891.68
+        },
+        "BB-walk": {
+          "loss30": 0,
+          "lost": 0.0,
+          "n": 706,
+          "net": 353.0,
+          "stacks": 0,
+          "won": 353.0
+        },
+        "BTN-2-6-call": {
+          "loss30": 6,
+          "lost": 1357.67,
+          "n": 118,
+          "net": -181.67,
+          "stacks": 1,
+          "won": 1176.0
+        },
+        "BTN-2-6-fold": {
+          "loss30": 0,
+          "lost": 160.0,
+          "n": 80,
+          "net": -160.0,
+          "stacks": 0,
+          "won": 0.0
+        },
+        "BTN-2-6-raise": {
+          "loss30": 9,
+          "lost": 1010.0,
+          "n": 48,
+          "net": -710.0,
+          "stacks": 1,
+          "won": 300.0
+        },
+        "BTN-2-call": {
+          "loss30": 23,
+          "lost": 5644.01,
+          "n": 2017,
+          "net": 1148.66,
+          "stacks": 1,
+          "won": 6792.67
+        },
+        "BTN-other": {
+          "loss30": 29,
+          "lost": 5279.5,
+          "n": 2737,
+          "net": 41.5,
+          "stacks": 4,
+          "won": 5321.0
+        }
+      },
+      "rate": [
+        -29.4084,
+        -59.4033,
+        0.5865
+      ],
+      "stacks": 26,
+      "won": 28772.35
+    },
+    "delta": [
+      -2.5,
+      -5.52187,
+      0.52187
+    ],
+    "positive": 8,
+    "zero": 27
+  }
+}
