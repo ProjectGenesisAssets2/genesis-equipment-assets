@@ -1,0 +1,218 @@
+{
+  "breakdown": {
+    "changing": {
+      "acpc": {
+        "BB": 14.78,
+        "BTN": 85.16
+      },
+      "blend": {
+        "BB": 111.76,
+        "BTN": 160.32
+      },
+      "calibrated": {
+        "BB": 106.28,
+        "BTN": 165.84
+      },
+      "count": {
+        "acpc": 13,
+        "both": 111,
+        "consensus": 2570,
+        "memory": 1536,
+        "no_flop": 770
+      },
+      "difference_bb": {
+        "acpc": -2.0,
+        "both": 0.0,
+        "consensus": -18.0,
+        "memory": 21.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 32.14,
+        "BTN": 89.8
+      },
+      "mean_weight": 0.006905319870885576,
+      "memory": {
+        "BB": 107.72,
+        "BTN": 166.32
+      }
+    },
+    "final": {
+      "acpc": {
+        "BB": 17.21,
+        "BTN": 63.8266
+      },
+      "blend": {
+        "BB": 60.2634,
+        "BTN": 116.6662
+      },
+      "calibrated": {
+        "BB": 57.3134,
+        "BTN": 118.2662
+      },
+      "count": {
+        "acpc": 44,
+        "both": 229,
+        "consensus": 4642,
+        "memory": 4464,
+        "no_flop": 621
+      },
+      "difference_bb": {
+        "acpc": 32.0,
+        "both": 6.0,
+        "consensus": 2.0,
+        "memory": -107.5,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 31.4368,
+        "BTN": 70.7066
+      },
+      "mean_weight": 0.009878572636642217,
+      "memory": {
+        "BB": 57.1034,
+        "BTN": 117.7062
+      }
+    },
+    "holdem": {
+      "acpc": {
+        "BB": -8.051633333333333,
+        "BTN": 5.5451
+      },
+      "blend": {
+        "BB": -12.9111,
+        "BTN": 0.6205333333333334
+      },
+      "calibrated": {
+        "BB": 2.0439333333333334,
+        "BTN": 6.5984
+      },
+      "count": {
+        "acpc": 8491,
+        "both": 1472,
+        "consensus": 26221,
+        "family": 553,
+        "memory": 667,
+        "no_flop": 22596
+      },
+      "difference_bb": {
+        "acpc": 5402.54,
+        "both": 1049.33,
+        "consensus": -310.0,
+        "family": 26.0,
+        "memory": 112.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 0.5950333333333333,
+        "BTN": 6.585066666666667
+      },
+      "mean_weight": 0.8868168437261742,
+      "memory": {
+        "BB": -13.492233333333333,
+        "BTN": -5.2917
+      }
+    },
+    "stable": {
+      "acpc": {
+        "BB": 212.74,
+        "BTN": 158.8
+      },
+      "blend": {
+        "BB": 289.92,
+        "BTN": 319.66
+      },
+      "calibrated": {
+        "BB": 293.24,
+        "BTN": 309.1
+      },
+      "count": {
+        "acpc": 19,
+        "both": 107,
+        "consensus": 2573,
+        "memory": 1418,
+        "no_flop": 883
+      },
+      "difference_bb": {
+        "acpc": -2.0,
+        "both": 0.0,
+        "consensus": -56.0,
+        "memory": -123.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 221.62,
+        "BTN": 165.52
+      },
+      "mean_weight": 0.00592761354246875,
+      "memory": {
+        "BB": 291.92,
+        "BTN": 309.58
+      }
+    },
+    "unseen": {
+      "acpc": {
+        "BB": -18.08,
+        "BTN": 187.4
+      },
+      "blend": {
+        "BB": 86.18,
+        "BTN": 283.68
+      },
+      "calibrated": {
+        "BB": 84.38,
+        "BTN": 284.92
+      },
+      "count": {
+        "acpc": 12,
+        "both": 112,
+        "consensus": 2537,
+        "memory": 1196,
+        "no_flop": 1143
+      },
+      "difference_bb": {
+        "acpc": 31.0,
+        "both": 1.0,
+        "consensus": -7.0,
+        "memory": -39.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": -8,
+        "BTN": 219.42
+      },
+      "mean_weight": 0.008364679989658293,
+      "memory": {
+        "BB": 83.44,
+        "BTN": 284.06
+      }
+    }
+  },
+  "primary": true,
+  "retained": true,
+  "superiority": false,
+  "test_decks": 50000,
+  "training_decks": 12000,
+  "weighted": {
+    "calibrated-acpc": [
+      70.86519,
+      50.80319,
+      90.92718
+    ],
+    "calibrated-blend": [
+      1.18229,
+      -5.2494,
+      7.61398
+    ],
+    "calibrated-family": [
+      59.81584,
+      41.2421,
+      78.38958
+    ],
+    "calibrated-memory": [
+      2.89163,
+      0.58016,
+      5.20309
+    ]
+  }
+}

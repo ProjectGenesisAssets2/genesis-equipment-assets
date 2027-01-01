@@ -1,0 +1,44 @@
+{
+  "blend": {
+    "decisions": 13273,
+    "edits": 837,
+    "gross_lost": 18415.14,
+    "gross_won": 14256.88,
+    "hands": 5000,
+    "loss30": 92,
+    "net": -4158.26,
+    "rate_ci": [
+      -83.1652,
+      -127.60129,
+      -38.72911
+    ],
+    "stacks": 11,
+    "translations": 10
+  },
+  "blocks": 25,
+  "calibrated": {
+    "decisions": 13309,
+    "edits": 914,
+    "gross_lost": 18676.03,
+    "gross_won": 15042.89,
+    "hands": 5000,
+    "loss30": 93,
+    "net": -3633.14,
+    "rate_ci": [
+      -72.6628,
+      -115.85771,
+      -29.46789
+    ],
+    "stacks": 11,
+    "translations": 11
+  },
+  "confirmed_panel": true,
+  "decks": 2500,
+  "delta": [
+    10.5024,
+    -26.92708,
+    47.93188
+  ],
+  "external_regression": false,
+  "global_panel": false
+}
