@@ -1,0 +1,700 @@
+{
+  "advance": false,
+  "distinct_deals": 25000,
+  "files": {
+    "check-10.json": "1a6d961364b1eeabc12a910897f50596f2b94b4026a8defeae8d08c972b2775f",
+    "check-2.json": "5a2b1e6b581c051d02e9abcc4d75a2a2a469ed0bd4e8b4da5f54585195a3696a",
+    "check-3.json": "4873d8c394b32a2f428fe9d6b8c94c061971e8eb6555555f43d6f077dff03495",
+    "check-4.json": "ea0bd6b3a3966dc6a467e629a0ce78ef543375879a97e87fd4afd4f096932075",
+    "check-5.json": "34ab8652d7e7812e05329f809c5490e127102f40dc5fc4026b4fc0415a31b780",
+    "check-6.json": "f68e59c756da2818a51aff31679913d07d956cc79edc84a5a8f1f7bca22ea033",
+    "check-7.json": "cfc4485ee32914f7ef411baa15e8a4352c0c3f1cdfafeae5781ecea3dec43b10",
+    "check-8.json": "a93e02abc289229bc6cadd916070e023cbe0343c510622f7f92f40120d724efe",
+    "check-9.json": "da12913e8c5000369f367efa22e728561ea87e1e333033880709cda75e286a39",
+    "matches-final-0.csv": "48e215bc5f09d00859da299e725e09b7535a62c2905f2c3bf738f5b1ea21f595",
+    "matches-final-1.csv": "4013f70bfd3d3dcd2264fd8b5f228712981e9a017882dd51d45a7f1bfe35ce7d",
+    "matches-final-2.csv": "10a4080c15800d0b37ed45355667ff78aa650c88bc8f38cd7d7cdd715e70707e",
+    "matches-final-3.csv": "ad44ddfd5a3d680d0158aaeadbc11c2d309dddac6ea9d481702ad0becb56e208",
+    "matches-final-4.csv": "8533ee1b895df5d8a1316c5e33e592a4e452e8d19eebd8e7bfbedb21cf7ab997",
+    "matches-final-5.csv": "a609b11396c982c0650032b6685766b4e4a8769570855fa97b281bcdf12f078e",
+    "matches-final-6.csv": "537912ebad14dcd47c04e21ce26a33d470b9379df988c2b3c4103e82d6971096",
+    "matches-final-7.csv": "56cffad2a0d36a7a60e8f718fdfbd0c984cb8865ce807b86dc1694d5e3f9028e",
+    "matches-final-8.csv": "a3403a209abc52ab8d4806fe41b87981285603ff05c73321b8ab103ad13137dc",
+    "matches-final-9.csv": "52267358c193901ad2a8a72b7449c1746b997ca50cd2c630d64071fd21681d2e",
+    "matches-holdem-0.csv": "8ea8fe3212b539d0363d9469d728fb206497f9a6ece4948a3a663319c422132e",
+    "matches-holdem-1.csv": "71ad821f784ea8c2986a15ee2211418978fabd5971385367d8dea528cba189a2",
+    "matches-holdem-2.csv": "15fb27ccd0098c258ea2d0e9e2c5c033cfae5032b9e2bf28c2fd20693a519066",
+    "matches-holdem-3.csv": "5b854bb20d8c31d7937b91f64e7c85492ea7e6185d2df420b3ea61071d91022f",
+    "matches-holdem-4.csv": "6845f3c76d0e25e523001b0861bbbfd6f0bc99946975ce7f8d4e69e631ecd135",
+    "matches-holdem-5.csv": "fca7869552d3d768ce4a330a0be5ed923210fe071b182475349b935e587cc5ca",
+    "matches-holdem-6.csv": "cb8168bbe4c42e0a36a162ead51502a4704862ef845d51ac7d8aabadcfbdd6d8",
+    "matches-holdem-7.csv": "46da43cc76889a7c011b0f3ed53862cff1c7e4de68a89b2d0a2eb78a14c5aa7c",
+    "matches-holdem-8.csv": "d9c586a387f4c3655140dda9e6726bd10fddf58dd6cb185515e14019a4240155",
+    "matches-holdem-9.csv": "1ada44ce6bbd0633ad5cda2c293de4ceb20eb1cb8e97761396b82005e66d0dd2",
+    "sim-0.csv": "5bf60cfe4f7ff7f4c5b14f866dccf47eca28a21d72b10904db10e74db942a1d2",
+    "sim-1.csv": "78691eed775c1fcaf061820cc18e08bdd498118f80c16338a4d8bc1df88f8f56",
+    "sim-2.csv": "d2adb8c8def8a4a6a49481d8f7d733b97f54362bcc0972c57bdea4dfec5e16de",
+    "sim-3.csv": "4b443662c307b8bd317a746819b6dae557aa8260cb25abda11f8802f015a68dc",
+    "sim-4.csv": "6ea61c7bf54d9aff6229660bb4cc4932e2e5043e3d06117198926e69b1ed25a5",
+    "sim-5.csv": "87c0b985bc6c8a528cbbcfbdf92403ef26cbcc50e77092005888360c747f637f",
+    "sim-6.csv": "779f0504f77e6f17f2df13d66fe9a80c5d7d02f8b903685861e268afbfec8755",
+    "sim-7.csv": "0090751f88c2f012d793bf92a72fba805224fccb5bbb10714d2d2ee048dc4585",
+    "sim-8.csv": "0bdf0392abe7d0a087ab2ccc4875bb0b8b0753879c1670ccf69578e38d73d977",
+    "sim-9.csv": "4c5ca7631f23c8b9f93093b2b2fe33ac0dfdbc1df3e2bd76e0befa90a6b443ba"
+  },
+  "memory_supported": false,
+  "regression": [
+    {
+      "active": 78,
+      "changing": 64,
+      "equivalent": 50,
+      "seats": 2,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 3,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 4,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 5,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 6,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 7,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 8,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 9,
+      "stable": 64
+    },
+    {
+      "active": 0,
+      "changing": 64,
+      "equivalent": 128,
+      "seats": 10,
+      "stable": 64
+    }
+  ],
+  "results": {
+    "changing": {
+      "acpc": {
+        "blocks": 20,
+        "decisions": 17175,
+        "edits": 0,
+        "gross_lost": 16893.0,
+        "gross_won": 19493.0,
+        "hands": 5000,
+        "loss30": 83,
+        "net": 2600.0,
+        "probes": 4239,
+        "rate_ci": [
+          52.0,
+          -0.58132,
+          104.58132
+        ],
+        "stacks": 5,
+        "transitions": {}
+      },
+      "family": {
+        "blocks": 20,
+        "decisions": 17111,
+        "edits": 102,
+        "gross_lost": 17110.0,
+        "gross_won": 19831.0,
+        "hands": 5000,
+        "loss30": 85,
+        "net": 2721.0,
+        "probes": 4239,
+        "rate_ci": [
+          54.42,
+          0.51181,
+          108.32819
+        ],
+        "stacks": 5,
+        "transitions": {
+          "1->0": 6,
+          "1->2": 48,
+          "2->2": 48
+        }
+      },
+      "family-acpc": [
+        2.42,
+        -15.00517,
+        19.84517
+      ],
+      "family-masked": [
+        -19.6,
+        -38.45987,
+        -0.74013
+      ],
+      "family-memory": [
+        -100.96,
+        -155.63136,
+        -46.28864
+      ],
+      "masked": {
+        "blocks": 20,
+        "decisions": 17022,
+        "edits": 304,
+        "gross_lost": 17742.0,
+        "gross_won": 21443.0,
+        "hands": 5000,
+        "loss30": 91,
+        "net": 3701.0,
+        "probes": 4239,
+        "rate_ci": [
+          74.02,
+          23.14452,
+          124.89548
+        ],
+        "stacks": 7,
+        "transitions": {
+          "1->0": 10,
+          "1->2": 125,
+          "2->1": 39,
+          "2->2": 130
+        }
+      },
+      "masked-acpc": [
+        22.02,
+        -0.71107,
+        44.75107
+      ],
+      "memory": {
+        "blocks": 20,
+        "decisions": 16806,
+        "edits": 1665,
+        "gross_lost": 18088.5,
+        "gross_won": 25857.5,
+        "hands": 5000,
+        "loss30": 102,
+        "net": 7769.0,
+        "probes": 4239,
+        "rate_ci": [
+          155.38,
+          86.76581,
+          223.99419
+        ],
+        "stacks": 10,
+        "transitions": {
+          "0->1": 1,
+          "1->0": 23,
+          "1->2": 482,
+          "2->0": 7,
+          "2->1": 649,
+          "2->2": 503
+        }
+      },
+      "memory-acpc": [
+        103.38,
+        39.77242,
+        166.98758
+      ]
+    },
+    "final": {
+      "acpc": {
+        "blocks": 50,
+        "decisions": 36859,
+        "edits": 0,
+        "gross_lost": 26244.33,
+        "gross_won": 30147.51,
+        "hands": 10000,
+        "loss30": 110,
+        "net": 3903.18,
+        "probes": 9355,
+        "rate_ci": [
+          39.0318,
+          18.88685,
+          59.17675
+        ],
+        "stacks": 6,
+        "transitions": {}
+      },
+      "family": {
+        "blocks": 50,
+        "decisions": 36718,
+        "edits": 237,
+        "gross_lost": 26736.33,
+        "gross_won": 31287.84,
+        "hands": 10000,
+        "loss30": 115,
+        "net": 4551.51,
+        "probes": 9355,
+        "rate_ci": [
+          45.5151,
+          26.03671,
+          64.99349
+        ],
+        "stacks": 7,
+        "transitions": {
+          "1->0": 1,
+          "1->2": 134,
+          "2->2": 102
+        }
+      },
+      "family-acpc": [
+        6.4833,
+        0.41576,
+        12.55084
+      ],
+      "family-masked": [
+        -12.1333,
+        -23.95127,
+        -0.31533
+      ],
+      "family-memory": [
+        -39.6096,
+        -60.38302,
+        -18.83618
+      ],
+      "masked": {
+        "blocks": 50,
+        "decisions": 36497,
+        "edits": 763,
+        "gross_lost": 27864.33,
+        "gross_won": 33629.17,
+        "hands": 10000,
+        "loss30": 124,
+        "net": 5764.84,
+        "probes": 9355,
+        "rate_ci": [
+          57.6484,
+          36.56315,
+          78.73365
+        ],
+        "stacks": 12,
+        "transitions": {
+          "0->2": 2,
+          "1->0": 6,
+          "1->2": 297,
+          "2->1": 101,
+          "2->2": 357
+        }
+      },
+      "masked-acpc": [
+        18.6166,
+        5.80355,
+        31.42965
+      ],
+      "memory": {
+        "blocks": 50,
+        "decisions": 35291,
+        "edits": 4768,
+        "gross_lost": 31668.33,
+        "gross_won": 40180.8,
+        "hands": 10000,
+        "loss30": 154,
+        "net": 8512.47,
+        "probes": 9355,
+        "rate_ci": [
+          85.1247,
+          60.85232,
+          109.39708
+        ],
+        "stacks": 23,
+        "transitions": {
+          "0->1": 1,
+          "0->2": 4,
+          "1->0": 11,
+          "1->2": 1688,
+          "2->0": 2,
+          "2->1": 1519,
+          "2->2": 1543
+        }
+      },
+      "memory-acpc": [
+        46.0929,
+        24.42473,
+        67.76107
+      ]
+    },
+    "holdem": {
+      "acpc": {
+        "blocks": 50,
+        "decisions": 27785,
+        "edits": 0,
+        "gross_lost": 29884.0,
+        "gross_won": 29425.0,
+        "hands": 10000,
+        "loss30": 140,
+        "net": -459.0,
+        "probes": 6328,
+        "rate_ci": [
+          -4.59,
+          -32.94984,
+          23.76984
+        ],
+        "stacks": 19,
+        "transitions": {}
+      },
+      "family": {
+        "blocks": 50,
+        "decisions": 27536,
+        "edits": 391,
+        "gross_lost": 30244.0,
+        "gross_won": 30751.33,
+        "hands": 10000,
+        "loss30": 147,
+        "net": 507.33,
+        "probes": 6328,
+        "rate_ci": [
+          5.0733,
+          -26.01185,
+          36.15845
+        ],
+        "stacks": 21,
+        "transitions": {
+          "0->2": 1,
+          "1->0": 72,
+          "1->2": 143,
+          "2->1": 77,
+          "2->2": 97,
+          "3->1": 1
+        }
+      },
+      "family-acpc": [
+        9.6633,
+        -4.49663,
+        23.82323
+      ],
+      "family-masked": [
+        1.975,
+        -11.84848,
+        15.79848
+      ],
+      "family-memory": [
+        12.425,
+        -6.40269,
+        31.25269
+      ],
+      "masked": {
+        "blocks": 50,
+        "decisions": 27467,
+        "edits": 476,
+        "gross_lost": 30493.0,
+        "gross_won": 30802.83,
+        "hands": 10000,
+        "loss30": 144,
+        "net": 309.83,
+        "probes": 6328,
+        "rate_ci": [
+          3.0983,
+          -29.8675,
+          36.0641
+        ],
+        "stacks": 23,
+        "transitions": {
+          "0->2": 1,
+          "1->0": 41,
+          "1->2": 212,
+          "2->1": 51,
+          "2->2": 171
+        }
+      },
+      "masked-acpc": [
+        7.6883,
+        -9.3174,
+        24.694
+      ],
+      "memory": {
+        "blocks": 50,
+        "decisions": 27107,
+        "edits": 1810,
+        "gross_lost": 33064.0,
+        "gross_won": 32328.83,
+        "hands": 10000,
+        "loss30": 181,
+        "net": -735.17,
+        "probes": 6328,
+        "rate_ci": [
+          -7.3517,
+          -37.66376,
+          22.96036
+        ],
+        "stacks": 27,
+        "transitions": {
+          "0->1": 3,
+          "0->2": 40,
+          "1->0": 96,
+          "1->2": 721,
+          "2->0": 23,
+          "2->1": 530,
+          "2->2": 395,
+          "3->1": 1,
+          "3->2": 1
+        }
+      },
+      "memory-acpc": [
+        -2.7617,
+        -23.82095,
+        18.29755
+      ]
+    },
+    "stable": {
+      "acpc": {
+        "blocks": 20,
+        "decisions": 17027,
+        "edits": 0,
+        "gross_lost": 21485.5,
+        "gross_won": 23723.0,
+        "hands": 5000,
+        "loss30": 116,
+        "net": 2237.5,
+        "probes": 4206,
+        "rate_ci": [
+          44.75,
+          -35.58309,
+          125.08309
+        ],
+        "stacks": 20,
+        "transitions": {}
+      },
+      "family": {
+        "blocks": 20,
+        "decisions": 16951,
+        "edits": 130,
+        "gross_lost": 21749.5,
+        "gross_won": 25394.0,
+        "hands": 5000,
+        "loss30": 120,
+        "net": 3644.5,
+        "probes": 4206,
+        "rate_ci": [
+          72.89,
+          -12.88441,
+          158.66441
+        ],
+        "stacks": 20,
+        "transitions": {
+          "0->2": 1,
+          "1->0": 2,
+          "1->2": 61,
+          "2->2": 66
+        }
+      },
+      "family-acpc": [
+        28.14,
+        4.84104,
+        51.43896
+      ],
+      "family-masked": [
+        -41.44,
+        -69.10997,
+        -13.77003
+      ],
+      "family-memory": [
+        -75.48,
+        -126.97443,
+        -23.98557
+      ],
+      "masked": {
+        "blocks": 20,
+        "decisions": 16905,
+        "edits": 328,
+        "gross_lost": 21795.5,
+        "gross_won": 27512.0,
+        "hands": 5000,
+        "loss30": 120,
+        "net": 5716.5,
+        "probes": 4206,
+        "rate_ci": [
+          114.33,
+          23.41689,
+          205.24311
+        ],
+        "stacks": 20,
+        "transitions": {
+          "1->0": 4,
+          "1->2": 136,
+          "2->1": 47,
+          "2->2": 141
+        }
+      },
+      "masked-acpc": [
+        69.58,
+        33.53204,
+        105.62796
+      ],
+      "memory": {
+        "blocks": 20,
+        "decisions": 16748,
+        "edits": 1602,
+        "gross_lost": 22147.0,
+        "gross_won": 29565.5,
+        "hands": 5000,
+        "loss30": 130,
+        "net": 7418.5,
+        "probes": 4206,
+        "rate_ci": [
+          148.37,
+          48.30188,
+          248.43812
+        ],
+        "stacks": 22,
+        "transitions": {
+          "0->1": 10,
+          "0->2": 2,
+          "1->0": 23,
+          "1->2": 483,
+          "2->0": 3,
+          "2->1": 631,
+          "2->2": 450
+        }
+      },
+      "memory-acpc": [
+        103.62,
+        47.29297,
+        159.94703
+      ]
+    },
+    "unseen": {
+      "acpc": {
+        "blocks": 20,
+        "decisions": 16321,
+        "edits": 0,
+        "gross_lost": 18706.5,
+        "gross_won": 18871.5,
+        "hands": 5000,
+        "loss30": 100,
+        "net": 165.0,
+        "probes": 3833,
+        "rate_ci": [
+          3.3,
+          -53.22202,
+          59.82202
+        ],
+        "stacks": 16,
+        "transitions": {}
+      },
+      "family": {
+        "blocks": 20,
+        "decisions": 16220,
+        "edits": 135,
+        "gross_lost": 19053.0,
+        "gross_won": 20043.5,
+        "hands": 5000,
+        "loss30": 104,
+        "net": 990.5,
+        "probes": 3833,
+        "rate_ci": [
+          19.81,
+          -40.72077,
+          80.34077
+        ],
+        "stacks": 18,
+        "transitions": {
+          "1->0": 10,
+          "1->2": 70,
+          "2->2": 55
+        }
+      },
+      "family-acpc": [
+        16.51,
+        -2.8557,
+        35.8757
+      ],
+      "family-masked": [
+        -6.39,
+        -35.2987,
+        22.5187
+      ],
+      "family-memory": [
+        -58.64,
+        -101.4223,
+        -15.8577
+      ],
+      "masked": {
+        "blocks": 20,
+        "decisions": 16157,
+        "edits": 312,
+        "gross_lost": 19261.0,
+        "gross_won": 20571.0,
+        "hands": 5000,
+        "loss30": 107,
+        "net": 1310.0,
+        "probes": 3833,
+        "rate_ci": [
+          26.2,
+          -34.85781,
+          87.25781
+        ],
+        "stacks": 17,
+        "transitions": {
+          "1->0": 16,
+          "1->2": 131,
+          "2->1": 54,
+          "2->2": 111
+        }
+      },
+      "masked-acpc": [
+        22.9,
+        -7.50028,
+        53.30028
+      ],
+      "memory": {
+        "blocks": 20,
+        "decisions": 15960,
+        "edits": 1329,
+        "gross_lost": 19280.0,
+        "gross_won": 23202.5,
+        "hands": 5000,
+        "loss30": 112,
+        "net": 3922.5,
+        "probes": 3833,
+        "rate_ci": [
+          78.45,
+          14.64705,
+          142.25295
+        ],
+        "stacks": 14,
+        "transitions": {
+          "0->1": 4,
+          "0->2": 1,
+          "1->0": 49,
+          "1->2": 434,
+          "2->0": 9,
+          "2->1": 501,
+          "2->2": 331
+        }
+      },
+      "memory-acpc": [
+        75.15,
+        30.16926,
+        120.13074
+      ]
+    }
+  }
+}

@@ -6,6 +6,9 @@ from scipy.stats import t
 from decimal import Decimal
 import hashlib,json,zipfile,collections
 folder=Path('research/dolly-policy')
+split='--family' in sys.argv
+reference=folder
+if split:folder=folder/'family'
 src=json.loads((folder/'sources.json').read_text())
 def gh(path):
     return subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{path}"],timeout=30)
@@ -13,10 +16,13 @@ for run in src:
     if '--fetch' in sys.argv:
         actual=json.loads(gh(f"runs/{run['run']}"))
         assert actual['conclusion']=='success' and actual['head_sha']==run['sha'] and actual['head_branch']==run['branch']
-    for art in run['artifacts']:
+    def check_zip(art):
         f=Path('dp-'+art['name']+'.zip')
         if '--fetch' in sys.argv:f.write_bytes(gh(f"artifacts/{art['id']}/zip"))
         assert hashlib.sha256(f.read_bytes()).hexdigest()==art['digest'][7:]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        list(workers.map(check_zip,run['artifacts']))
 def raw(archive,name):
     with zipfile.ZipFile(archive) as f:return f.read(name)
 fit=json.loads(raw('dp-paired-fit.zip','fit.json'))
@@ -49,7 +55,11 @@ for part in range(16):
 assert all(v==n[k] for k,v in fit['sizes'].items())
 print(n)
 for name in ['fit.json','memory.json','blind.json']:
-    assert raw('dp-paired-fit.zip',name)==(folder/name).read_bytes()
+    assert raw('dp-paired-fit.zip',name)==(reference/name).read_bytes()
+    if split:assert raw('dp-family-fit.zip',name)==(folder/name).read_bytes()
+if split:
+    refit=json.loads(raw('dp-family-fit.zip','fit.json'))
+    assert refit['files']==fit['files'] and refit['sizes']==fit['sizes']
 def digest(deal,ext):
     if ext:deck=np.random.default_rng(deal).permutation(52).astype(np.uint8)
     else:
@@ -89,7 +99,19 @@ for name,h in res['files'].items():
         paired[key][arm]=(int(chips),int(r['decisions']),int(r['edited']),int(r['first']),int(r['action']))
         keys[opp].add(key)
 assert len(paired)==35000 and len(set(hashes.values()))==len(hashes)==25000
-arms=['acpc','memory','blind']
+if split:
+    first={}
+    for opp in keys:
+        with (reference/('paired-'+opp+'.csv')).open() as f:
+            for row in csv.DictReader(f):
+                deal=int(row['deal'])
+                if deal not in first:first[deal]=digest(deal,opp in ('holdem','final'))
+    assert len(first)==25000 and set(first).isdisjoint(hashes)
+    assert set(first.values()).isdisjoint(hashes.values())
+    assert {i+1000000000 for i in first}==set(hashes)
+    print('The two test sets share no decks')
+arms=['acpc','memory','family','masked'] if split else ['acpc','memory','blind']
+pairs=[('family','acpc'),('family','memory'),('family','masked'),('masked','acpc'),('memory','acpc')] if split else [('memory','acpc'),('blind','acpc'),('memory','blind')]
 def ci(xs):
     m=statistics.mean(xs)
     half=t.isf(.025,len(xs)-1)*statistics.stdev(xs)/math.sqrt(len(xs))
@@ -127,14 +149,14 @@ for opp,k in sorted(keys.items()):
         for seat in (0,1):
             x=[r[a][0] for key,r in rows if key[3]==seat]
             extra[opp][a][('BB','BTN')[seat]]=round(statistics.mean(x),4)
-    for a,b in [('memory','acpc'),('blind','acpc'),('memory','blind')]:
+    for a,b in pairs:
         verify_ci((rates[a]-rates[b]).tolist(),m[a+'-'+b])
     # Breakdown of the observed net difference. Against Final, subsequent
     # hands may change even when no new action is changed in that hand.
     decomp=collections.defaultdict(list)
     for key,r in rows:
         original=r['acpc']
-        v,_,edited,proposal,move=r['memory']
+        v,_,edited,proposal,move=r['family' if split else 'memory']
         code=f'{proposal}->{move}' if edited else 'unchanged'
         decomp[code].append(v-original[0])
     extra[opp]['contribution']={k:[len(v),sum(v)/100] for k,v in decomp.items()}

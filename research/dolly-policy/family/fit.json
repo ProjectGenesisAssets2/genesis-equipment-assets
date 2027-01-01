@@ -1,0 +1,46 @@
+{
+  "files": {
+    "paired-0.json": "82070f2b2eb77960aef038597a04b409a4c0024739a20045ab5f55721c472eae",
+    "paired-1.json": "c4a26d1f1ea59823b3302eb629983dea60504d984f147017084ab76031a58141",
+    "paired-10.json": "ccd201e69c1217b92c6d9b27597878c3cf7b85a15cc41fbc9ea98bc934d12035",
+    "paired-11.json": "14b8e441c0a7eaee5a631d0162485d9d52be62be36860249e5f3764d55faf1cc",
+    "paired-12.json": "b6306432ad27c424ff83bfee998613acc6d7449427c58ff04e12aa0f404e3cca",
+    "paired-13.json": "91c0697914e72a62dff268b327cee3104ae36b59e0d9c13cdc23cc6672dc4f8a",
+    "paired-14.json": "d0f3cbea4d1b18eb93bb23e30568a4151a8a0d154ebce2fe4a2b97795cad759e",
+    "paired-15.json": "7ee443ca028cee9a52252e87fd8e0bf078e1ca7cf59a4c9a35ffa5654d6a03c4",
+    "paired-2.json": "f1809e488c48ee3e1ebe9f8f21e2dc9a73a906caa3c11bfe541a16cc96dbcbac",
+    "paired-3.json": "b58c366aca5d30b05662f73b00d1c3cda816c2a0c37fec205d0e94cbbdc44857",
+    "paired-4.json": "3b9827f27a93848f06af4050ae7a37c54a22770f623d462f444c60bb4af0d376",
+    "paired-5.json": "9d38370384b9dde4fe2ec472976498474fe6746ca8caa4c143e9d774736d078a",
+    "paired-6.json": "a1ad8f0af47635d95c0f378bacf9b71a5bb4f6c1c28a47f57e0e68bc893e377f",
+    "paired-7.json": "88dd0da3a6cc555da8efcf63960485707aa6c5ffaef474785458c9861bc4d75f",
+    "paired-8.json": "f6be1409f5244dc806ba48010105a16e11bd2bc05ace13cbb7bc8678cd2393fb",
+    "paired-9.json": "8de5e0c31e2affa613b874c316a5be6237fcaeb2269f3de10222fe99a410f0f5"
+  },
+  "groups": [
+    "stable",
+    "changing",
+    "random",
+    "acpc"
+  ],
+  "sizes": {
+    "hands": 64000,
+    "options": 71624,
+    "probes": 50182,
+    "rollouts": 69301
+  },
+  "targets": {
+    "0/0": 599,
+    "0/1": 494,
+    "0/2": 680,
+    "0/3": 550,
+    "1/0": 5326,
+    "1/1": 5403,
+    "1/2": 4413,
+    "1/3": 4162,
+    "2/0": 13081,
+    "2/1": 13568,
+    "2/2": 11498,
+    "2/3": 11850
+  }
+}
