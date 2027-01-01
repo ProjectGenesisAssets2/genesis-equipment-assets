@@ -1,0 +1,40 @@
+name: Dolly confirm | independently reconcile all 66 archives
+on:
+  push:
+    branches: [research-dolly-confirm-20270101]
+    paths: ['.github/workflows/dolly-confirm-verify.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: reference:scripts
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check numpy==2.4.6 scipy==1.17.1
+      - run: |
+          git diff --exit-code de1fa17b5012598d8154b075a852c6e62f377e92 HEAD -- research/dolly-calibration research/dolly-policy research/dolly-acpc research/dolly-blend scripts/dolly_policy.py scripts/dolly_blend.py scripts/calibration.py scripts/dolly_acpc.py scripts/dolly21.py scripts/ev_host.py scripts/dolly_ev.py
+      - run: timeout 900 python -u scripts/confirm_verify.py --archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - run: timeout 120 python -u scripts/confirm_verify.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confirmation-evidence
+          path: research/dolly-confirm/
+          retention-days: 30
+          if-no-files-found: error
