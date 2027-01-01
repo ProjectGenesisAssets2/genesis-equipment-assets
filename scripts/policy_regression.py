@@ -1,5 +1,5 @@
 """Regression on independent seeds. No benchmark selection."""
-from policy_trial import MAIN,CONTROL,OFFSET
+from policy_trial import MAIN,CONTROL,OFFSET,CONFIRM
 import json
 from pathlib import Path
 from ev_host import run,fullgame,layout,shard,n
@@ -38,10 +38,10 @@ if MAIN=='calibrated':
             save=deepcopy(aa.snapshot())
             bb=Policy(2,'history',snapshot=save,mode=MAIN)
             args=([400,400],g,ids,'stable')
-            assert run(11600000000+i,aa,*args)==run(11600000000+i,bb,*args)
+            assert run((12700000000 if CONFIRM else 11600000000)+i,aa,*args)==run(11600000000+i,bb,*args)
             assert aa.trials==min(i,48) and aa.weight==bb.weight
             assert aa.snapshot()==bb.snapshot()
-        run(11600000060,aa,[400,400],g,['D','P2'],'stable')
+        run((12700000060 if CONFIRM else 11600000060),aa,[400,400],g,['D','P2'],'stable')
         assert aa.trials==0 and aa.weight==.5
 elif MAIN=='blend':
     from dolly_blend import gate,choose,gate_rows,advice

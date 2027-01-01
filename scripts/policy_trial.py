@@ -32,3 +32,8 @@ def trace(bot):
     if not BLEND:return {}
     a,b,k,s=getattr(bot,'vote',(-1,-1,-1,'reference'))
     return dict(ini=a,rev=b,selected=k,source=s)
+
+CONFIRM=os.getenv('CONFIRM_EXAM')=='1'
+if CONFIRM:
+    assert CALIBRATE
+    OFFSET=4000000000

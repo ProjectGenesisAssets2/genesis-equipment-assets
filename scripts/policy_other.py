@@ -1,5 +1,5 @@
 """Fresh mirrored external comparisons using the same game rules and policy."""
-from policy_trial import ARMS,OFFSET,trace,CALIBRATE
+from policy_trial import ARMS,OFFSET,trace,CALIBRATE,CONFIRM
 import csv,hashlib,os,time
 from pathlib import Path
 from g5_match import player,message
@@ -12,7 +12,7 @@ torch.set_num_threads(1)
 which=os.environ['MATCH']
 assert which in ('holdem','final')
 part=int(os.environ['PART'])
-assert 0<=part<10
+assert 0<=part<(40 if CONFIRM else 10)
 if which=='holdem':
     path=Path('reference/artifacts/deployment/holdem-ppo.pt').resolve()
     assert hashlib.sha256(path.read_bytes()).hexdigest()=='d3165605cd875bdee83413221cc180b80abf6bf042d799b214442de96b605377'
@@ -21,7 +21,13 @@ spec=GameSpec()
 rows=[]
 clock=time.monotonic()
 span=15 if CALIBRATE and which=='holdem' else 5
-for block in range(part*span,part*span+span):
+if CONFIRM:
+    # Split each independent set of blocks across local processes on the runner.
+    span=30 if which=='holdem' else 5
+    lane=int(os.environ['LANE'])
+    assigned=list(range(part*span,part*span+span))[lane::4]
+else:assigned=range(part*span,part*span+span)
+for block in assigned:
     for side in (0,1):
         for arm in ARMS:
             a=player('acpc')
@@ -55,8 +61,9 @@ for block in range(part*span,part*span+span):
                     action=a.bot.risk[len([x for x in a.bot.risk if x['street']==0])]['slot'] if any(x['street'] for x in a.bot.risk) else -1,
                     first=next((k for k,v in a.bot.elicited[len([x for x in a.bot.risk if x['street']==0]):]),-1)))
     print(which,block,len(rows),time.monotonic()-clock,flush=True)
-assert len(rows)==200*span*len(ARMS)
-with open(f'matches-{which}-{part}.csv','w',newline='') as f:
+assert len(rows)==200*len(assigned)*len(ARMS)
+dest=f'lane-{lane}.csv' if CONFIRM else f'matches-{which}-{part}.csv'
+with open(dest,'w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=list(rows[0]))
     w.writeheader()
     w.writerows(rows)

@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter,defaultdict
 import random,hashlib,json,csv,math,statistics
 from decimal import Decimal
-from policy_trial import ARMS,PAIRS,CALIBRATE
+from policy_trial import ARMS,PAIRS,CALIBRATE,CONFIRM
 from calibration import posterior,fitted
 
 assert CALIBRATE
@@ -13,11 +13,13 @@ report=json.loads(Path('summary.json').read_text())
 train=set(Path('frozen/training-decks.txt').read_text().splitlines())
 assert len(train)==12000
 previous=set()
-for rel in ('research/dolly-policy','research/dolly-policy/family','research/dolly-blend'):
+history=['research/dolly-policy','research/dolly-policy/family','research/dolly-blend']
+if CONFIRM:history.append('research/dolly-calibration')
+for rel in history:
     for file in Path(rel).glob('paired-*.csv'):
         for r in csv.DictReader(file.open()):
             previous.add(int(r['deal']))
-assert len(previous)==75000
+assert len(previous)==(110000 if CONFIRM else 75000)
 used={}
 pool=defaultdict(dict)
 for f in sorted(Path('observations').glob('*.csv')):
@@ -57,7 +59,7 @@ for f in sorted(Path('observations').glob('*.csv')):
                     'acpc' if k==-1 else 'both' if k==a==b else 'memory' if k==a else 'family')
             assert source==row['source']
             slot['vote']=[a,b,k,source]
-assert len(used)==len(set(used.values()))==35000
+assert len(used)==len(set(used.values()))==(50000 if CONFIRM else 35000)
 extra={'training_decks':len(train),'test_decks':len(used),'breakdown':{},'weighted':{}}
 deltas=defaultdict(list)
 for opp,items in pool.items():
