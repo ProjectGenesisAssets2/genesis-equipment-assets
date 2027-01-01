@@ -38,7 +38,8 @@ if MAIN=='calibrated':
             save=deepcopy(aa.snapshot())
             bb=Policy(2,'history',snapshot=save,mode=MAIN)
             args=([400,400],g,ids,'stable')
-            assert run((12700000000 if CONFIRM else 11600000000)+i,aa,*args)==run(11600000000+i,bb,*args)
+            replay_seed=(12700000000 if CONFIRM else 11600000000)+i
+            assert run(replay_seed,aa,*args)==run(replay_seed,bb,*args)
             assert aa.trials==min(i,48) and aa.weight==bb.weight
             assert aa.snapshot()==bb.snapshot()
         run((12700000060 if CONFIRM else 11600000060),aa,[400,400],g,['D','P2'],'stable')
