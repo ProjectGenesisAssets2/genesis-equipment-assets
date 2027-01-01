@@ -1,0 +1,195 @@
+{
+  "breakdown": {
+    "changing": {
+      "acpc": {
+        "BB": 59.8,
+        "BTN": 65.1
+      },
+      "blend": {
+        "BB": 175.82,
+        "BTN": 149.98
+      },
+      "count": {
+        "acpc": 32,
+        "both": 84,
+        "consensus": 2586,
+        "family": 2,
+        "memory": 1609,
+        "no_flop": 687
+      },
+      "difference_bb": {
+        "acpc": 0.0,
+        "both": 752.0,
+        "consensus": 0.0,
+        "family": -24.0,
+        "memory": 4294.5,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 92.68,
+        "BTN": 64.86
+      },
+      "memory": {
+        "BB": 177.1,
+        "BTN": 151.18
+      }
+    },
+    "final": {
+      "acpc": {
+        "BB": -12.12,
+        "BTN": 33.09
+      },
+      "blend": {
+        "BB": 63.5668,
+        "BTN": 58.6764
+      },
+      "count": {
+        "acpc": 33,
+        "both": 227,
+        "consensus": 4673,
+        "family": 6,
+        "memory": 4421,
+        "no_flop": 640
+      },
+      "difference_bb": {
+        "acpc": 0.0,
+        "both": 388.83,
+        "consensus": -21.0,
+        "family": 60.0,
+        "memory": 4631.33,
+        "no_flop": 4.5
+      },
+      "family": {
+        "BB": -3.15,
+        "BTN": 35.17
+      },
+      "memory": {
+        "BB": 64.2468,
+        "BTN": 58.4364
+      }
+    },
+    "holdem": {
+      "acpc": {
+        "BB": -54.74,
+        "BTN": -12.56
+      },
+      "blend": {
+        "BB": -67.66,
+        "BTN": -14.0266
+      },
+      "count": {
+        "acpc": 656,
+        "both": 155,
+        "consensus": 4326,
+        "family": 71,
+        "memory": 1003,
+        "no_flop": 3789
+      },
+      "difference_bb": {
+        "acpc": 0.0,
+        "both": 929.0,
+        "consensus": 0.0,
+        "family": 359.0,
+        "memory": -2007.33,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": -35.48,
+        "BTN": 1.56
+      },
+      "memory": {
+        "BB": -54.78,
+        "BTN": -25.32
+      }
+    },
+    "stable": {
+      "acpc": {
+        "BB": 153.22,
+        "BTN": 100.46
+      },
+      "blend": {
+        "BB": 225.84,
+        "BTN": 249.02
+      },
+      "count": {
+        "acpc": 53,
+        "both": 86,
+        "consensus": 2545,
+        "family": 7,
+        "memory": 1375,
+        "no_flop": 934
+      },
+      "difference_bb": {
+        "acpc": 0.0,
+        "both": 413.0,
+        "consensus": 0.0,
+        "family": 4.0,
+        "memory": 5112.5,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 158.06,
+        "BTN": 113.9
+      },
+      "memory": {
+        "BB": 242.28,
+        "BTN": 236.78
+      }
+    },
+    "unseen": {
+      "acpc": {
+        "BB": 87.1,
+        "BTN": 108.02
+      },
+      "blend": {
+        "BB": 169.86,
+        "BTN": 195.36
+      },
+      "count": {
+        "acpc": 58,
+        "both": 107,
+        "consensus": 2566,
+        "family": 9,
+        "memory": 1145,
+        "no_flop": 1115
+      },
+      "difference_bb": {
+        "acpc": 0.0,
+        "both": 1358.5,
+        "consensus": 0.0,
+        "family": -75.5,
+        "memory": 2969.5,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 111.46,
+        "BTN": 126.48
+      },
+      "memory": {
+        "BB": 173.62,
+        "BTN": 193.74
+      }
+    }
+  },
+  "primary": false,
+  "superiority": false,
+  "test_decks": 25000,
+  "training_decks": 96000,
+  "weighted": {
+    "blend-acpc": [
+      67.90666,
+      45.37909,
+      90.43423
+    ],
+    "blend-family": [
+      54.08966,
+      34.37658,
+      73.80274
+    ],
+    "blend-memory": [
+      -1.08466,
+      -5.95655,
+      3.78723
+    ]
+  }
+}
