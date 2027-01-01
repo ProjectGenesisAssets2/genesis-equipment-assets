@@ -62,7 +62,7 @@ def select(x,menu,mode,models):
 class Policy(Academic):
     def __init__(self,n,name,snapshot=None,mode='memory'):
         super().__init__(n,name,snapshot)
-        assert mode in (*MODES,'collect')
+        assert mode in (*MODES,'collect','blend')
         self.mode=mode
         self.force=None
 
@@ -70,6 +70,7 @@ class Policy(Academic):
         super().start(*args)
         self.probe=None
         self.edited=False
+        self.vote=(-1,-1,-1,'no_flop')
 
     def reviewed(self,h,b,f,c,targets,hist,minimum=None,public_events=()):
         key=super().reviewed(h,b,f,c,targets,hist,minimum,public_events)
@@ -77,10 +78,16 @@ class Policy(Academic):
         x=row(self,h,b,c,public_events,key)
         menu=options(key,c,targets,minimum)
         self.probe=(x,menu,c[self.seat]/self.bb,2*max(c)/self.bb)
-        if not menu:return key
+        if not menu:
+            self.vote=(-1,-1,-1,'consensus')
+            return key
         if self.mode=='collect':
             if self.force is None:return key
             choice,scores=self.force,{}
+        elif self.mode=='blend':
+            from dolly_blend import choose
+            choice,scores,self.vote=choose(x,menu)
+            if choice==-1:return key
         else:
             choice,scores=select(x,menu,self.mode,read(self.mode))
             if choice==-1:return key
