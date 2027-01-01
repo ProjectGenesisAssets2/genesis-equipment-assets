@@ -57,7 +57,10 @@ class G5:
 
 def player(arm):
     c=Candidate('final','matched')
-    if arm=='robust':c.bot=Robust21(2,'matched')
+    if arm in ('blend','calibrated'):
+        from dolly_policy import Policy
+        c.bot=Policy(2,'matched',mode=arm)
+    elif arm=='robust':c.bot=Robust21(2,'matched')
     elif arm=='d21':c.bot=Dolly21(2,'matched')
     elif arm=='downside':c.bot=Downside(2,'matched')
     elif arm=='acpc':
@@ -70,8 +73,8 @@ def session(arm,block,side,count,start):
     spec=GameSpec()
     assert (spec.stack,spec.big_blind,spec.small_blind)==(20000,100,50)
     a=player(arm)
-    a.bot.acpc_seed=8830000+block*2+side
-    rival=G5(4200100+block*2+side)
+    a.bot.acpc_seed=(508830000 if arm in ("blend","calibrated") else 8830000)+block*2+side
+    rival=G5((54200100 if arm in ('blend','calibrated') else 4200100)+block*2+side)
     total=0
     rows=[]
     for i in range(count):
@@ -95,7 +98,8 @@ def session(arm,block,side,count,start):
         if isinstance(a.bot,Dolly21):a.bot.observe_public(a.public_events(s))
         a.finish(net[p],events=s.history)
         pre=message(s,1-p,i).split(':')[3].split('/')[0]
-        rows.append(dict(arm=arm,block=block,side=side,seat=p,deal=deal,
+        extra=dict(edited=int(a.bot.edited),trials=a.bot.trials,raises=a.bot.raises,weight=a.bot.weight) if arm in ('blend','calibrated') else {}
+        rows.append(dict(**extra,arm=arm,block=block,side=side,seat=p,deal=deal,
             digest=hashlib.sha256(bytes(s.deck)).hexdigest(),bb=net[p]/100,pre=pre,
             decisions=sum(e['player']==p for e in s.history),translated=rival.translated-before,
             supervised=len(getattr(a.bot,'elicited',[]))))
