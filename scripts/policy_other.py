@@ -1,4 +1,5 @@
 """Fresh mirrored external comparisons using the same game rules and policy."""
+from policy_trial import ARMS,OFFSET
 import csv,hashlib,os,time
 from pathlib import Path
 from g5_match import player,message
@@ -21,13 +22,13 @@ rows=[]
 clock=time.monotonic()
 for block in range(part*5,part*5+5):
     for side in (0,1):
-        for arm in ('acpc','memory','blind'):
+        for arm in ARMS:
             a=player('acpc')
             if arm!='acpc':a.bot=Policy(2,'matched',mode=arm)
-            a.bot.acpc_seed=(91500000 if which=='holdem' else 91600000)+block*2+side
+            a.bot.acpc_seed=OFFSET+(91500000 if which=='holdem' else 91600000)+block*2+side
             if which=='final':other=player('final')
             for i in range(100):
-                seed=(8200000000 if which=='holdem' else 8300000000)+block*100+i
+                seed=OFFSET+(8200000000 if which=='holdem' else 8300000000)+block*100+i
                 p=(i+side)%2
                 s=HoldemState.new(seed,spec)
                 a.start(p,spec)
@@ -53,7 +54,7 @@ for block in range(part*5,part*5+5):
                     action=a.bot.risk[len([x for x in a.bot.risk if x['street']==0])]['slot'] if any(x['street'] for x in a.bot.risk) else -1,
                     first=next((k for k,v in a.bot.elicited[len([x for x in a.bot.risk if x['street']==0]):]),-1)))
     print(which,block,len(rows),time.monotonic()-clock,flush=True)
-assert len(rows)==3000
+assert len(rows)==1000*len(ARMS)
 with open(f'matches-{which}-{part}.csv','w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=list(rows[0]))
     w.writeheader()

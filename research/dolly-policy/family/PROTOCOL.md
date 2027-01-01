@@ -1,0 +1,7 @@
+# Réplica por familias
+
+La primera candidata no superó el criterio principal contra HoldemBot. En los 10.000 casos de ese examen, los cambios de tamaño de una subida ya propuesta a otra mayor o menor sumaron −940 BB de diferencia. Es un desglose descriptivo posterior al examen. La mejora contra Final y los sintéticos sugiere que mezclar los cuatro entornos puede ocultar costes en uno de ellos.
+
+Se mantienen los datos de entrenamiento originales, con comprobación de las 16 huellas y los mismos árboles e hiperparámetros. En lugar de dos mitades que mezclan todos los rivales, se ajustan por separado cuatro grupos de 16.000 manos. Se usa el menor valor estimado por acción. Un valor positivo requiere acuerdo de los cuatro grupos. Se mantiene una política común, sin identificar al rival durante el juego. La nueva división puede ser demasiado conservadora y da menos datos a cada estimador.
+
+Examen de réplica. Desplazar todas las semillas de mazos y decisiones propias en 1.000 millones, conservar los 5 entornos, tamaños, sesiones e intervalos originales. Control ACPC, primera candidata con memoria (memory), revisión por grupos con memoria (family) y misma revisión sin memoria (masked). El mismo criterio de avance se aplica a family. El contraste de memoria es family frente a masked. Los resultados del primer examen permanecen separados. Esta revisión usa el diagnóstico anterior y no constituye una confirmación con adversarios nunca vistos. Los dos intentos se presentan completos, con intervalos nominales sin corregir por comparaciones múltiples.

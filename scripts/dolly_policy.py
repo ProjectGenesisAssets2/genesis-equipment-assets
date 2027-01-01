@@ -7,7 +7,7 @@ from acpc_features import features
 from dolly_acpc import Academic, visible_history
 
 ROOT=Path(__file__).resolve().parents[1]/'research/dolly-policy'
-MODES=('memory','blind')
+MODES=('memory','blind','family','masked')
 
 def row(a,h,b,c,events,key):
     bb=a.bb
@@ -28,11 +28,14 @@ def options(key,c,targets,minimum):
         if amt<targets[3]:out[2]=(2,int(amt))
     return {j:k for j,k in out.items() if k!=key}
 
-@lru_cache(2)
+@lru_cache(4)
 def read(mode):
     import xgboost as xgb
-    meta=json.loads((ROOT/(mode+'.json')).read_text())
-    assert mode==meta['mode']
+    split=mode in ('family','masked')
+    folder=ROOT/'family' if split else ROOT
+    arm={'family':'memory','masked':'blind'}.get(mode,mode)
+    meta=json.loads((folder/(arm+'.json')).read_text())
+    assert arm==meta['mode']
     models={}
     for j,pair in meta['models'].items():
         engines=[]
@@ -42,15 +45,15 @@ def read(mode):
             m=xgb.Booster()
             m.load_model(bytearray(data))
             m.set_param({'nthread':1})
-            assert m.num_features()==(46 if mode=='memory' else 42)
+            assert m.num_features()==(46 if arm=='memory' else 42)
             engines.append(m)
-        assert len(engines)==2
+        assert len(engines)==(4 if split else 2)
         models[int(j)]=engines
     assert set(models)=={0,1,2}
     return models
 
 def select(x,menu,mode,models):
-    data=np.asarray([x if mode=='memory' else x[:42]],dtype=np.float32)
+    data=np.asarray([x if mode in ('memory','family') else x[:42]],dtype=np.float32)
     scores={-1:0.}
     for j in sorted(menu):
         scores[j]=min(float(m.inplace_predict(data)[0]) for m in models[j])

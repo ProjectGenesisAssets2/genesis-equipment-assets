@@ -1,4 +1,5 @@
 """Regression on independent seeds. No benchmark selection."""
+from policy_trial import MAIN,CONTROL,OFFSET
 import json
 from pathlib import Path
 from ev_host import run,fullgame,layout,shard,n
@@ -15,18 +16,18 @@ assert features((0,51),(1,2,4),1,[1,1],[])==features((51,0),(4,2,1),1,[1,1],[])
 assert options((1,None),[100,100],{1:None,3:400},102)=={}
 assert options((1,None),[50,50],{1:None,3:400},52)=={2:(2,200)}
 assert options((0,None),[10,200],{0:None,1:None,3:400},390)=={1:(1,None)}
-for mode in ('memory','blind'):read(mode)
+for mode in (MAIN,CONTROL):read(mode)
 stats=dict(seats=n,active=0,equivalent=0,stable=0,changing=0)
 for kind in ['stable','changing']:
     for j in range(64):
         stacks,ids,_=layout(25*j,940000+shard)
         if n==2 and j%2==0:stacks=[400,400]
         g=fullgame(stacks)
-        key=8500000000+1000*shard+int(kind=='changing')*100+j
-        a=Policy(n,'audit')
+        key=OFFSET+8500000000+1000*shard+int(kind=='changing')*100+j
+        a=Policy(n,'audit',mode=MAIN)
         cp=deepcopy(a.snapshot())
         r=run(key,a,stacks,g,ids,kind)
-        other=Policy(n,'audit',snapshot=cp)
+        other=Policy(n,'audit',snapshot=cp,mode=MAIN)
         assert r==run(key,other,stacks,g,ids,kind)
         assert a.risk==other.risk and a.snapshot()==other.snapshot()
         assert a.seat is None and a.observed

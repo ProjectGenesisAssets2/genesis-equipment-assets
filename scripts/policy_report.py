@@ -2,6 +2,7 @@
 from pathlib import Path
 from collections import defaultdict, Counter
 from statistics import mean, stdev
+from policy_trial import MAIN,CONTROL,ARMS,PAIRS,OFFSET
 import csv, sys, json, hashlib, math
 from scipy.stats import t
 
@@ -20,7 +21,7 @@ for n in range(2,11):
     assert item['seats']==n and item['stable']==item['changing']==64 and item['active']+item['equivalent']==128
     out['regression'].append(item)
 data=defaultdict(lambda:defaultdict(dict))
-arms=('acpc','memory','blind')
+arms=ARMS
 for path in files:
     for r in csv.DictReader(path.open()):
         kind=r.get('kind',path.name.split('-')[1])
@@ -34,7 +35,7 @@ blocks=[]
 for kind in ('holdem','final','stable','changing','unseen'):
     ext=kind in ('holdem','final')
     size,count=(200,50) if ext else (250,20)
-    start={'holdem':8200000000,'final':8300000000,'stable':8400000000,
+    start=OFFSET+{'holdem':8200000000,'final':8300000000,'stable':8400000000,
            'changing':8401000000,'unseen':8402000000}[kind]
     assert len(data[kind])==size*count
     for (block,side,deal),p in sorted(data[kind].items()):
@@ -71,12 +72,12 @@ for kind in ('holdem','final','stable','changing','unseen'):
             edits=sum(int(r['edited']) for r in rows),rate_ci=stats(values[arm]),
             transitions=dict(Counter(r['first']+'->'+r['action'] for r in rows if int(r['edited']))))
     for b in range(count):blocks.append(dict(opponent=kind,block=b,hands=size,**{a:round(values[a][b],6) for a in arms}))
-    for left,right in [('memory','acpc'),('blind','acpc'),('memory','blind')]:
+    for left,right in PAIRS:
         current[left+'-'+right]=stats([a-b for a,b in zip(values[left],values[right],strict=True)])
     print(kind,current)
 hold=out['results']['holdem']
-out['advance']=bool(hold['memory-acpc'][1]>0 and out['results']['final']['memory-acpc'][0]>=0)
-out['memory_supported']=bool(hold['memory-blind'][1]>0)
+out['advance']=bool(hold[MAIN+'-acpc'][1]>0 and out['results']['final'][MAIN+'-acpc'][0]>=0)
+out['memory_supported']=bool(hold[MAIN+'-'+CONTROL][1]>0)
 assert len(decks)==25000
 out['distinct_deals']=len(decks)
 Path('summary.json').write_text(json.dumps(out,sort_keys=True,indent=2))

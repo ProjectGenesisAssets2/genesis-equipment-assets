@@ -1,10 +1,13 @@
-"""Fit on disjoint session halves. No evaluation data are read."""
+"""Fit on disjoint session halves or opponent families. No evaluation data are read."""
 from pathlib import Path
 import json,hashlib,gzip,base64
 import numpy as np
 import xgboost as xgb
 from collections import Counter
 
+import os
+family_split=os.getenv('FAMILY_SPLIT')=='1'
+groups=4 if family_split else 2
 rows=[]
 decks=set()
 sizes=Counter()
@@ -23,14 +26,18 @@ for part in range(16):
         sizes['rollouts']+=sum(k!='0' for k in labels)
         for k,(alt,y) in labels.items():
             assert len(x)==46 and abs(alt)<=200 and abs((alt-bb)/(2*x[9])-y)<1e-6
-            rows.append((part%2,int(k),x,y))
+            rows.append((family if family_split else part%2,int(k),x,y))
 
 info=dict(sizes=sizes,files=files,targets={})
+if family_split:
+    frozen=json.loads(Path('research/dolly-policy/fit.json').read_text())
+    assert frozen['files']==files and frozen['sizes']==sizes
+    info['groups']=['stable','changing','random','acpc']
 for mode,d in [('memory',46),('blind',42)]:
     models={}
     for j in range(3):
         models[j]=[]
-        for half in (0,1):
+        for half in range(groups):
             a=[(x[:d],y) for k,t,x,y in rows if k==half and t==j]
             assert len(a)>300
             info['targets'][f'{j}/{half}']=len(a)
