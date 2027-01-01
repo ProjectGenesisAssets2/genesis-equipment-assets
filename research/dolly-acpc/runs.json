@@ -1,0 +1,134 @@
+[
+  {
+    "id": 53148482563,
+    "sha": "ba6de2d7ff4664601e971b08605b69b18c8437c8",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53148482563",
+    "name": "Dolly ACPC check hashes and recompute all paired scores",
+    "conclusion": "success",
+    "run": 53148482563,
+    "total": 1,
+    "success": 1,
+    "longest": 51
+  },
+  {
+    "id": 53148362761,
+    "sha": "3d04518b8a4247675b0722de05c60addfa43c269",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53148362761",
+    "name": "Dolly ACPC regression in 2 to 10 seats",
+    "conclusion": "success",
+    "run": 53148362761,
+    "total": 1,
+    "success": 1,
+    "longest": 59
+  },
+  {
+    "id": 53050963769,
+    "sha": "0512606344607d87d9bf3175be60e0b478589bdc",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050963769",
+    "name": "Dolly ACPC independent HoldemBot and Final",
+    "conclusion": "success",
+    "run": 53050963769,
+    "total": 20,
+    "success": 20,
+    "longest": 92
+  },
+  {
+    "id": 53050916895,
+    "sha": "5efdb3d017754624fd5b7b6888a026e144209f9d",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050916895",
+    "name": "Dolly ACPC G5 acpc mirrored 5k",
+    "conclusion": "success",
+    "run": 53050916895,
+    "total": 25,
+    "success": 25,
+    "longest": 294
+  },
+  {
+    "id": 53050668071,
+    "sha": "e919c2ddda5d4ee6e1131f4ccebcf1bb90584e2f",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050668071",
+    "name": "Dolly ACPC G5 robust corrected mirrored 5k",
+    "conclusion": "success",
+    "run": 53050668071,
+    "total": 25,
+    "success": 25,
+    "longest": 347
+  },
+  {
+    "id": 53050588275,
+    "sha": "f3ce7b75779df12256f5f18962e06e0a59dbee43",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050588275",
+    "name": "Dolly learn HU200 behavior from ACPC 2017",
+    "conclusion": "success",
+    "run": 53050588275,
+    "total": 1,
+    "success": 1,
+    "longest": 115
+  },
+  {
+    "id": 53050364794,
+    "sha": "685348f59dd96218e09d0b41318017b96578e625",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050364794",
+    "name": "Dolly ACPC G5 robust mirrored 5k",
+    "conclusion": "failure",
+    "run": 53050364794,
+    "total": 25,
+    "success": 8,
+    "longest": 390
+  },
+  {
+    "id": 53050235008,
+    "sha": "cb654e050f97c85941e8b8a06c6253143eb164c8",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53050235008",
+    "name": "Dolly ACPC audit 609k hands and partition by deck series",
+    "conclusion": "success",
+    "run": 53050235008,
+    "total": 1,
+    "success": 1,
+    "longest": 155
+  },
+  {
+    "id": 53049923119,
+    "sha": "748fef8922c045e29d0957a22335f4684a8f0d82",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53049923119",
+    "name": "Dolly ACPC G5 legal play smoke",
+    "conclusion": "success",
+    "run": 53049923119,
+    "total": 1,
+    "success": 1,
+    "longest": 164
+  },
+  {
+    "id": 53049793130,
+    "sha": "637ccd729a2922cda1d149af6dea98d118b2a484",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53049793130",
+    "name": "Dolly ACPC verify Slumbot 2017 source records",
+    "conclusion": "success",
+    "run": 53049793130,
+    "total": 1,
+    "success": 1,
+    "longest": 83
+  },
+  {
+    "id": 53049697323,
+    "sha": "bfe1446eac07cc3132c45ddec80ed1791c26a780",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53049697323",
+    "name": "Dolly ACPC compile G5 HU200 rival",
+    "conclusion": "success",
+    "run": 53049697323,
+    "total": 1,
+    "success": 1,
+    "longest": 60
+  },
+  {
+    "id": 53049557417,
+    "sha": "dccd053387619553e699feca4db7ee3416473862",
+    "url": "https://github.com/ProjectGenesisAssets2/genesis-equipment-assets/actions/runs/53049557417",
+    "name": "Dolly ACPC inspect archival index",
+    "conclusion": "success",
+    "run": 53049557417,
+    "total": 1,
+    "success": 1,
+    "longest": 59
+  }
+]

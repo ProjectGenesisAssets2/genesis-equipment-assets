@@ -1,0 +1,173 @@
+{
+  "g5": {
+    "robust": {
+      "hands": 5000,
+      "net": -6447.83,
+      "won": 6693.82,
+      "lost": 13141.65,
+      "bb100": -128.9566,
+      "large": 35,
+      "stacks": 21,
+      "decisions": 18502,
+      "all_in_calls_translated": 29,
+      "btn": 2500,
+      "limps": 2370,
+      "limp_raise_call": 285,
+      "open2": 0,
+      "openjam": 101,
+      "interval": {
+        "mean": -128.9566,
+        "lo": -175.7591565391739,
+        "hi": -82.15404346082614
+      },
+      "position": {
+        "BB": -146.5552,
+        "BTN": -111.358
+      }
+    },
+    "acpc": {
+      "hands": 5000,
+      "net": -1064.8,
+      "won": 14590.14,
+      "lost": 15654.94,
+      "bb100": -21.296,
+      "large": 76,
+      "stacks": 5,
+      "decisions": 13287,
+      "all_in_calls_translated": 5,
+      "btn": 2500,
+      "limps": 0,
+      "limp_raise_call": 0,
+      "open2": 2228,
+      "openjam": 0,
+      "interval": {
+        "mean": -21.296,
+        "lo": -61.18662812729671,
+        "hi": 18.59462812729671
+      },
+      "position": {
+        "BB": -29.354,
+        "BTN": -13.238
+      }
+    },
+    "change": {
+      "mean": 107.6606,
+      "lo": 39.30128572648893,
+      "hi": 176.01991427351106
+    }
+  },
+  "holdem": {
+    "robust": {
+      "hands": 10000,
+      "net": 11087.0,
+      "won": 48205.0,
+      "lost": 37118.0,
+      "bb100": 110.87,
+      "large": 140,
+      "stacks": 83,
+      "decisions": 34054,
+      "all_in_calls_translated": 0,
+      "btn": 5000,
+      "limps": 4705,
+      "limp_raise_call": 911,
+      "open2": 0,
+      "openjam": 185,
+      "interval": {
+        "mean": 110.87,
+        "lo": 58.182240457746104,
+        "hi": 163.5577595422539
+      },
+      "position": {
+        "BB": 69.46,
+        "BTN": 152.28
+      }
+    },
+    "acpc": {
+      "hands": 10000,
+      "net": 2491.51,
+      "won": 32567.67,
+      "lost": 30076.16,
+      "bb100": 24.9151,
+      "large": 146,
+      "stacks": 23,
+      "decisions": 27527,
+      "all_in_calls_translated": 0,
+      "btn": 5000,
+      "limps": 1,
+      "limp_raise_call": 0,
+      "open2": 4516,
+      "openjam": 0,
+      "interval": {
+        "mean": 24.9151,
+        "lo": -1.4917820243303908,
+        "hi": 51.32198202433039
+      },
+      "position": {
+        "BB": -37.12,
+        "BTN": 86.9502
+      }
+    },
+    "change": {
+      "mean": -85.9549,
+      "lo": -143.04995553318898,
+      "hi": -28.859844466811012
+    }
+  },
+  "final": {
+    "robust": {
+      "hands": 10000,
+      "net": -4927.0,
+      "won": 18877.0,
+      "lost": 23804.0,
+      "bb100": -49.27,
+      "large": 95,
+      "stacks": 73,
+      "decisions": 36505,
+      "all_in_calls_translated": 0,
+      "btn": 5000,
+      "limps": 4700,
+      "limp_raise_call": 7,
+      "open2": 112,
+      "openjam": 187,
+      "interval": {
+        "mean": -49.27,
+        "lo": -92.36568411783568,
+        "hi": -6.174315882164329
+      },
+      "position": {
+        "BB": -73.22,
+        "BTN": -25.32
+      }
+    },
+    "acpc": {
+      "hands": 10000,
+      "net": 2483.0,
+      "won": 29925.33,
+      "lost": 27442.33,
+      "bb100": 24.83,
+      "large": 108,
+      "stacks": 8,
+      "decisions": 36907,
+      "all_in_calls_translated": 0,
+      "btn": 5000,
+      "limps": 1,
+      "limp_raise_call": 0,
+      "open2": 4523,
+      "openjam": 0,
+      "interval": {
+        "mean": 24.83,
+        "lo": 2.559332451082387,
+        "hi": 47.10066754891761
+      },
+      "position": {
+        "BB": 22.2798,
+        "BTN": 27.3802
+      }
+    },
+    "change": {
+      "mean": 74.1,
+      "lo": 25.179877270034687,
+      "hi": 123.0201227299653
+    }
+  }
+}
