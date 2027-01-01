@@ -1,0 +1,220 @@
+{
+  "breakdown": {
+    "changing": {
+      "acpc": {
+        "BB": 50.9,
+        "BTN": 34.2
+      },
+      "blend": {
+        "BB": 123.7,
+        "BTN": 175.88
+      },
+      "calibrated": {
+        "BB": 123.96,
+        "BTN": 185.4
+      },
+      "count": {
+        "acpc": 12,
+        "both": 98,
+        "consensus": 2603,
+        "memory": 1546,
+        "no_flop": 741
+      },
+      "difference_bb": {
+        "acpc": 25.0,
+        "both": 18.0,
+        "consensus": -24.0,
+        "memory": 225.5,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 64.94,
+        "BTN": 46.6
+      },
+      "mean_weight": 0.006340948378520902,
+      "memory": {
+        "BB": 123.96,
+        "BTN": 183.96
+      }
+    },
+    "final": {
+      "acpc": {
+        "BB": 3.2434,
+        "BTN": 44.0668
+      },
+      "blend": {
+        "BB": 34.4602,
+        "BTN": 52.5532
+      },
+      "calibrated": {
+        "BB": 34.1268,
+        "BTN": 52.5932
+      },
+      "count": {
+        "acpc": 39,
+        "both": 246,
+        "consensus": 4712,
+        "family": 1,
+        "memory": 4364,
+        "no_flop": 638
+      },
+      "difference_bb": {
+        "acpc": -103.67,
+        "both": -6.0,
+        "consensus": -8.0,
+        "family": 0.0,
+        "memory": 103.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 15.0034,
+        "BTN": 44.6134
+      },
+      "mean_weight": 0.009880346942911884,
+      "memory": {
+        "BB": 35.7202,
+        "BTN": 53.6732
+      }
+    },
+    "holdem": {
+      "acpc": {
+        "BB": 13.270066666666667,
+        "BTN": -5.993266666666667
+      },
+      "blend": {
+        "BB": -0.3032666666666667,
+        "BTN": -8.206666666666667
+      },
+      "calibrated": {
+        "BB": 15.1234,
+        "BTN": 2.122333333333333
+      },
+      "count": {
+        "acpc": 4356,
+        "both": 740,
+        "consensus": 12897,
+        "family": 288,
+        "memory": 344,
+        "no_flop": 11375
+      },
+      "difference_bb": {
+        "acpc": 2939.35,
+        "both": -102.0,
+        "consensus": 292.0,
+        "family": 777.0,
+        "memory": -43.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 17.370066666666666,
+        "BTN": -1.011
+      },
+      "mean_weight": 0.8817222787388044,
+      "memory": {
+        "BB": 4.6222666666666665,
+        "BTN": -16.708866666666665
+      }
+    },
+    "stable": {
+      "acpc": {
+        "BB": 83.38,
+        "BTN": 104.96
+      },
+      "blend": {
+        "BB": 178.9,
+        "BTN": 254.96
+      },
+      "calibrated": {
+        "BB": 180.74,
+        "BTN": 256.16
+      },
+      "count": {
+        "acpc": 14,
+        "both": 104,
+        "consensus": 2555,
+        "memory": 1474,
+        "no_flop": 853
+      },
+      "difference_bb": {
+        "acpc": 57.0,
+        "both": -4.0,
+        "consensus": -8.0,
+        "memory": 31.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 111.14,
+        "BTN": 127.76
+      },
+      "mean_weight": 0.004404606579908222,
+      "memory": {
+        "BB": 180.42,
+        "BTN": 256.24
+      }
+    },
+    "unseen": {
+      "acpc": {
+        "BB": 6.24,
+        "BTN": -32.06
+      },
+      "blend": {
+        "BB": 64.78,
+        "BTN": -16.46
+      },
+      "calibrated": {
+        "BB": 67.38,
+        "BTN": -4.28
+      },
+      "count": {
+        "acpc": 25,
+        "both": 111,
+        "consensus": 2481,
+        "memory": 1227,
+        "no_flop": 1156
+      },
+      "difference_bb": {
+        "acpc": 134.0,
+        "both": 2.0,
+        "consensus": -27.5,
+        "memory": 261.0,
+        "no_flop": 0.0
+      },
+      "family": {
+        "BB": 29.42,
+        "BTN": -42.86
+      },
+      "mean_weight": 0.00870411669173878,
+      "memory": {
+        "BB": 70.34,
+        "BTN": -9.9
+      }
+    }
+  },
+  "primary": true,
+  "retained": true,
+  "superiority": false,
+  "test_decks": 35000,
+  "training_decks": 12000,
+  "weighted": {
+    "calibrated-acpc": [
+      61.11187,
+      35.04834,
+      87.1754
+    ],
+    "calibrated-blend": [
+      5.30623,
+      0.52802,
+      10.08443
+    ],
+    "calibrated-family": [
+      50.03499,
+      25.99925,
+      74.07073
+    ],
+    "calibrated-memory": [
+      3.09989,
+      -0.25846,
+      6.45825
+    ]
+  }
+}
