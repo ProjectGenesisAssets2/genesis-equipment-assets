@@ -1,0 +1,220 @@
+{
+  "blocks": 50,
+  "calibrated": {
+    "actions": 26770,
+    "btn_net": -1743.19,
+    "edited_hands": 0,
+    "edits": 0,
+    "loss30": 137,
+    "lost": 28796.86,
+    "n": 10000,
+    "net": 100.14,
+    "rate": [
+      1.0014,
+      -30.58168,
+      32.58448
+    ],
+    "stacks": 16,
+    "translations": 0,
+    "won": 28897
+  },
+  "changed": [
+    -13.08,
+    -27.02218,
+    0.86218
+  ],
+  "delta": [
+    -16.82,
+    -32.26656,
+    -1.37344
+  ],
+  "divergences": {
+    "distinct": 1361,
+    "sessions": 100
+  },
+  "first": {
+    "4_check": {
+      "actual": 0.5089,
+      "c": 48,
+      "f": 57,
+      "immediate_bb": 156,
+      "incremental_bb": 252,
+      "n": 112,
+      "predicted": 0.6703,
+      "r": 7
+    },
+    "4_face": {
+      "actual": 0.4085,
+      "c": 73,
+      "f": 87,
+      "immediate_bb": -570,
+      "incremental_bb": -686,
+      "n": 213,
+      "predicted": 0.6225,
+      "r": 53
+    },
+    "4_lead": {
+      "actual": 0.4027,
+      "c": 95,
+      "f": 91,
+      "immediate_bb": 70,
+      "incremental_bb": 726,
+      "n": 226,
+      "predicted": 0.4743,
+      "r": 40
+    },
+    "5_check": {
+      "actual": 0.7278,
+      "c": 46,
+      "f": 131,
+      "immediate_bb": 1199.32,
+      "incremental_bb": 1199.32,
+      "n": 180,
+      "predicted": 0.7647,
+      "r": 3
+    },
+    "5_face": {
+      "actual": 0.2482,
+      "c": 29,
+      "f": 34,
+      "immediate_bb": -2096,
+      "incremental_bb": -2208,
+      "n": 137,
+      "predicted": 0.6879,
+      "r": 74
+    },
+    "5_lead": {
+      "actual": 0.681,
+      "c": 77,
+      "f": 286,
+      "immediate_bb": 3171.68,
+      "incremental_bb": 3279.68,
+      "n": 420,
+      "predicted": 0.5887,
+      "r": 57
+    }
+  },
+  "others": [
+    -3.74,
+    -7.46955,
+    -0.01045
+  ],
+  "positive": 23,
+  "pressure": {
+    "actions": 26786,
+    "btn_net": -4713.87,
+    "edited_hands": 1288,
+    "edits": 1412,
+    "loss30": 247,
+    "lost": 34604.2,
+    "n": 10000,
+    "net": -1581.86,
+    "rate": [
+      -15.8186,
+      -46.67561,
+      15.03841
+    ],
+    "stacks": 19,
+    "translations": 0,
+    "won": 33022.34
+  },
+  "prior_blocks": [],
+  "response": {
+    "4_check": {
+      "actual": 0.5089,
+      "c": 48,
+      "f": 57,
+      "immediate_bb": 156,
+      "incremental_bb": 252,
+      "n": 112,
+      "predicted": 0.6703,
+      "r": 7
+    },
+    "4_face": {
+      "actual": 0.4085,
+      "c": 73,
+      "f": 87,
+      "immediate_bb": -570,
+      "incremental_bb": -686,
+      "n": 213,
+      "predicted": 0.6225,
+      "r": 53
+    },
+    "4_lead": {
+      "actual": 0.4027,
+      "c": 95,
+      "f": 91,
+      "immediate_bb": 70,
+      "incremental_bb": 726,
+      "n": 226,
+      "predicted": 0.4743,
+      "r": 40
+    },
+    "5_check": {
+      "actual": 0.6897,
+      "c": 66,
+      "f": 160,
+      "immediate_bb": 1527.32,
+      "incremental_bb": 1527.32,
+      "n": 232,
+      "predicted": 0.7672,
+      "r": 6
+    },
+    "5_face": {
+      "actual": 0.2437,
+      "c": 31,
+      "f": 39,
+      "immediate_bb": -2652,
+      "incremental_bb": -2764,
+      "n": 160,
+      "predicted": 0.6931,
+      "r": 90
+    },
+    "5_lead": {
+      "actual": 0.6695,
+      "c": 86,
+      "f": 314,
+      "immediate_bb": 3353.68,
+      "incremental_bb": 3477.68,
+      "n": 469,
+      "predicted": 0.5913,
+      "r": 69
+    },
+    "all": {
+      "actual": 0.5297,
+      "c": 399,
+      "f": 748,
+      "immediate_bb": 1885,
+      "incremental_bb": 2533,
+      "n": 1412,
+      "predicted": 0.624,
+      "r": 265
+    },
+    "early": {
+      "actual": 0.5367,
+      "c": 189,
+      "f": 366,
+      "immediate_bb": 1202,
+      "incremental_bb": 1266,
+      "n": 682,
+      "predicted": 0.6271,
+      "r": 127
+    },
+    "late": {
+      "actual": 0.5233,
+      "c": 210,
+      "f": 382,
+      "immediate_bb": 683,
+      "incremental_bb": 1267,
+      "n": 730,
+      "predicted": 0.621,
+      "r": 138
+    }
+  },
+  "sensitivity": [
+    -16.82,
+    -32.26656,
+    -1.37344
+  ],
+  "ties": 0
+}

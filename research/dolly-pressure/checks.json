@@ -1,0 +1,65 @@
+[
+  {
+    "active": 78,
+    "changing": 64,
+    "equivalent": 50,
+    "seats": 2,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 3,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 4,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 5,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 6,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 7,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 8,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 9,
+    "stable": 64
+  },
+  {
+    "active": 0,
+    "changing": 64,
+    "equivalent": 128,
+    "seats": 10,
+    "stable": 64
+  }
+]

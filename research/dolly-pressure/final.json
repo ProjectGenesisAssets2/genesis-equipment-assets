@@ -1,0 +1,210 @@
+{
+  "blocks": 50,
+  "calibrated": {
+    "actions": 35140,
+    "btn_net": 4262.14,
+    "edited_hands": 0,
+    "edits": 0,
+    "loss30": 157,
+    "lost": 31855.51,
+    "n": 10000,
+    "net": 7976.23,
+    "rate": [
+      79.7623,
+      55.37098,
+      104.15362
+    ],
+    "stacks": 23,
+    "translations": 0,
+    "won": 39831.74
+  },
+  "changed": [
+    -2.94,
+    -5.10735,
+    -0.77265
+  ],
+  "delta": [
+    0.28,
+    -3.86415,
+    4.42415
+  ],
+  "divergences": {
+    "distinct": 86,
+    "sessions": 55
+  },
+  "first": {
+    "4_check": {
+      "actual": 0.1429,
+      "c": 6,
+      "f": 1,
+      "immediate_bb": -16,
+      "incremental_bb": -4,
+      "n": 7,
+      "predicted": 0.5988,
+      "r": 0
+    },
+    "4_face": {
+      "actual": 0,
+      "c": 0,
+      "f": 0,
+      "immediate_bb": -30,
+      "incremental_bb": -30,
+      "n": 2,
+      "predicted": 0.5858,
+      "r": 2
+    },
+    "4_lead": {
+      "actual": 0,
+      "c": 1,
+      "f": 0,
+      "immediate_bb": -6,
+      "incremental_bb": 18,
+      "n": 1,
+      "predicted": 0.3897,
+      "r": 0
+    },
+    "5_check": {
+      "actual": 0.3125,
+      "c": 11,
+      "f": 5,
+      "immediate_bb": 4,
+      "incremental_bb": 12,
+      "n": 16,
+      "predicted": 0.6986,
+      "r": 0
+    },
+    "5_face": {
+      "actual": 0,
+      "c": 2,
+      "f": 0,
+      "immediate_bb": -180,
+      "incremental_bb": -180,
+      "n": 4,
+      "predicted": 0.6805,
+      "r": 2
+    },
+    "5_lead": {
+      "actual": 0.2432,
+      "c": 24,
+      "f": 9,
+      "immediate_bb": 0,
+      "incremental_bb": 0,
+      "n": 37,
+      "predicted": 0.5176,
+      "r": 4
+    }
+  },
+  "others": [
+    3.22,
+    0.0291,
+    6.4109
+  ],
+  "positive": 12,
+  "pressure": {
+    "actions": 35141,
+    "btn_net": 4226.14,
+    "edited_hands": 67,
+    "edits": 71,
+    "loss30": 160,
+    "lost": 32163.51,
+    "n": 10000,
+    "net": 8004.23,
+    "rate": [
+      80.0423,
+      55.30793,
+      104.77667
+    ],
+    "stacks": 23,
+    "translations": 0,
+    "won": 40167.74
+  },
+  "prior_blocks": [],
+  "response": {
+    "4_check": {
+      "actual": 0.1429,
+      "c": 6,
+      "f": 1,
+      "immediate_bb": -16,
+      "incremental_bb": -4,
+      "n": 7,
+      "predicted": 0.5988,
+      "r": 0
+    },
+    "4_face": {
+      "actual": 0,
+      "c": 0,
+      "f": 0,
+      "immediate_bb": -30,
+      "incremental_bb": -30,
+      "n": 2,
+      "predicted": 0.5858,
+      "r": 2
+    },
+    "4_lead": {
+      "actual": 0,
+      "c": 1,
+      "f": 0,
+      "immediate_bb": -6,
+      "incremental_bb": 18,
+      "n": 1,
+      "predicted": 0.3897,
+      "r": 0
+    },
+    "5_check": {
+      "actual": 0.3684,
+      "c": 12,
+      "f": 7,
+      "immediate_bb": 32,
+      "incremental_bb": 40,
+      "n": 19,
+      "predicted": 0.7048,
+      "r": 0
+    },
+    "5_face": {
+      "actual": 0,
+      "c": 2,
+      "f": 0,
+      "immediate_bb": -220,
+      "incremental_bb": -220,
+      "n": 5,
+      "predicted": 0.6868,
+      "r": 3
+    },
+    "5_lead": {
+      "actual": 0.2432,
+      "c": 24,
+      "f": 9,
+      "immediate_bb": 0,
+      "incremental_bb": 0,
+      "n": 37,
+      "predicted": 0.5176,
+      "r": 4
+    },
+    "all": {
+      "actual": 0.2394,
+      "c": 45,
+      "f": 17,
+      "immediate_bb": -240,
+      "incremental_bb": -196,
+      "n": 71,
+      "predicted": 0.5877,
+      "r": 9
+    },
+    "early": {
+      "actual": 0.2394,
+      "c": 45,
+      "f": 17,
+      "immediate_bb": -240,
+      "incremental_bb": -196,
+      "n": 71,
+      "predicted": 0.5877,
+      "r": 9
+    }
+  },
+  "sensitivity": [
+    0.28,
+    -3.86415,
+    4.42415
+  ],
+  "ties": 9
+}
