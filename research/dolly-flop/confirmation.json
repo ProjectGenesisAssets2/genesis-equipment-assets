@@ -1,0 +1,183 @@
+{
+  "blocks": 20,
+  "by_proposal": {
+    "0": {
+      "c": {
+        "above_fold": 12,
+        "loss30": 0,
+        "lost": 14,
+        "n": 2,
+        "net": 0,
+        "stacks": 0,
+        "won": 14
+      },
+      "raise_c": {
+        "above_fold": -30,
+        "loss30": 0,
+        "lost": 168,
+        "n": 9,
+        "net": -84,
+        "stacks": 0,
+        "won": 84
+      },
+      "raise_f": {
+        "above_fold": 520,
+        "loss30": 0,
+        "lost": 0,
+        "n": 26,
+        "net": 364,
+        "stacks": 0,
+        "won": 364
+      },
+      "raise_r": {
+        "above_fold": -83.57,
+        "loss30": 0,
+        "lost": 308,
+        "n": 12,
+        "net": -155.57,
+        "stacks": 0,
+        "won": 152.43
+      }
+    },
+    "1": {}
+  },
+  "calibrated": {
+    "actions": {
+      "c": 52,
+      "f": 108,
+      "r": 28
+    },
+    "btn": -2047.48,
+    "decisions": 13070,
+    "interventions": 0,
+    "loss30": 93,
+    "lost": 16923.81,
+    "n": 5000,
+    "net": -2207.58,
+    "node_net": -816.09,
+    "rate": [
+      -44.1516,
+      -82.81613,
+      -5.48707
+    ],
+    "stacks": 7,
+    "threebets": 531,
+    "translated": 8,
+    "trials": 188,
+    "won": 14716.23
+  },
+  "changed_hands_delta_bb": 418.43,
+  "changes": {
+    "0->1": 2,
+    "0->2": 47,
+    "divergent": 345,
+    "prior": 13,
+    "sessions": 31
+  },
+  "ci97_5": [
+    -25.02117,
+    28.76357
+  ],
+  "csv_sha256": "a1b3055e2b4594353c152a64f5d7eff876312aa30173a125525f053dd3a30216",
+  "delta": [
+    1.8712,
+    -21.25917,
+    25.00157
+  ],
+  "first_clean": {
+    "delta_bb": 464.43,
+    "n": 31
+  },
+  "outside_changed_hands": [
+    -6.4974,
+    -28.66238,
+    15.66758
+  ],
+  "positive": 12,
+  "prior_blocks": [
+    11
+  ],
+  "replaced_folds": {
+    "contribution": [
+      8.3686,
+      -0.46366,
+      17.20086
+    ],
+    "loss30": 0,
+    "lost": 490,
+    "n": 49,
+    "net": 124.43,
+    "recovered_bb": 418.43,
+    "stacks": 0,
+    "won": 614.43
+  },
+  "replies": {
+    "c": {
+      "above_fold": 12,
+      "loss30": 0,
+      "lost": 14,
+      "n": 2,
+      "net": 0,
+      "stacks": 0,
+      "won": 14
+    },
+    "raise_c": {
+      "above_fold": -30,
+      "loss30": 0,
+      "lost": 168,
+      "n": 9,
+      "net": -84,
+      "stacks": 0,
+      "won": 84
+    },
+    "raise_f": {
+      "above_fold": 520,
+      "loss30": 0,
+      "lost": 0,
+      "n": 26,
+      "net": 364,
+      "stacks": 0,
+      "won": 364
+    },
+    "raise_r": {
+      "above_fold": -83.57,
+      "loss30": 0,
+      "lost": 308,
+      "n": 12,
+      "net": -155.57,
+      "stacks": 0,
+      "won": 152.43
+    }
+  },
+  "restricted": {
+    "actions": {
+      "c": 51,
+      "f": 25,
+      "r": 73
+    },
+    "btn": -2082.28,
+    "decisions": 13153,
+    "interventions": 49,
+    "loss30": 94,
+    "lost": 17530.91,
+    "n": 5000,
+    "net": -2114.02,
+    "node_net": -426.33,
+    "rate": [
+      -42.2804,
+      -85.27584,
+      0.71504
+    ],
+    "stacks": 9,
+    "threebets": 531,
+    "translated": 8,
+    "trials": 149,
+    "won": 15416.89
+  },
+  "sensitivity": [
+    1.66779,
+    -22.80162,
+    26.1372
+  ],
+  "zero": 1
+}

@@ -1,0 +1,168 @@
+{
+  "first": {
+    "by_arm": {
+      "calibrated": {
+        "calls": {
+          "loss30": 15,
+          "lost": 3392.61,
+          "n": 336,
+          "net": -583.67,
+          "stacks": 5,
+          "won": 2808.94
+        },
+        "first_flop": {
+          "c": {
+            "loss30": 3,
+            "lost": 855.33,
+            "n": 124,
+            "net": 641.64,
+            "stacks": 0,
+            "won": 1496.97
+          },
+          "r1400": {
+            "loss30": 12,
+            "lost": 2537.28,
+            "n": 212,
+            "net": -1225.31,
+            "stacks": 5,
+            "won": 1311.97
+          }
+        },
+        "other": {
+          "loss30": 62,
+          "lost": 13453.47,
+          "n": 4664,
+          "net": -1558.3,
+          "stacks": 4,
+          "won": 11895.17
+        }
+      },
+      "flop": {
+        "calls": {
+          "loss30": 21,
+          "lost": 3805.29,
+          "n": 336,
+          "net": -244.84,
+          "stacks": 5,
+          "won": 3560.45
+        },
+        "first_flop": {
+          "c": {
+            "loss30": 7,
+            "lost": 1317.32,
+            "n": 212,
+            "net": 853.32,
+            "stacks": 0,
+            "won": 2170.64
+          },
+          "r1400": {
+            "loss30": 14,
+            "lost": 2487.97,
+            "n": 124,
+            "net": -1098.16,
+            "stacks": 5,
+            "won": 1389.81
+          }
+        },
+        "other": {
+          "loss30": 63,
+          "lost": 13058.11,
+          "n": 4664,
+          "net": -1230.16,
+          "stacks": 3,
+          "won": 11827.95
+        }
+      }
+    },
+    "matched_flop_bet_count_delta": -88,
+    "matched_flop_bet_delta_per100": [
+      -1.76,
+      -2.62623,
+      -0.89377
+    ],
+    "pre_changed": 0
+  },
+  "second": {
+    "by_arm": {
+      "calibrated": {
+        "calls": {
+          "loss30": 12,
+          "lost": 2549.37,
+          "n": 272,
+          "net": -1088.45,
+          "stacks": 2,
+          "won": 1460.92
+        },
+        "first_flop": {
+          "c": {
+            "loss30": 4,
+            "lost": 953.99,
+            "n": 84,
+            "net": -272.36,
+            "stacks": 1,
+            "won": 681.63
+          },
+          "r1400": {
+            "loss30": 8,
+            "lost": 1595.38,
+            "n": 188,
+            "net": -816.09,
+            "stacks": 1,
+            "won": 779.29
+          }
+        },
+        "other": {
+          "loss30": 81,
+          "lost": 14374.44,
+          "n": 4728,
+          "net": -1119.13,
+          "stacks": 5,
+          "won": 13255.31
+        }
+      },
+      "restricted": {
+        "calls": {
+          "loss30": 15,
+          "lost": 2945.36,
+          "n": 272,
+          "net": -753,
+          "stacks": 3,
+          "won": 2192.36
+        },
+        "first_flop": {
+          "c": {
+            "loss30": 6,
+            "lost": 1162.65,
+            "n": 123,
+            "net": -326.67,
+            "stacks": 1,
+            "won": 835.98
+          },
+          "r1400": {
+            "loss30": 9,
+            "lost": 1782.71,
+            "n": 149,
+            "net": -426.33,
+            "stacks": 2,
+            "won": 1356.38
+          }
+        },
+        "other": {
+          "loss30": 79,
+          "lost": 14585.55,
+          "n": 4728,
+          "net": -1361.02,
+          "stacks": 6,
+          "won": 13224.53
+        }
+      }
+    },
+    "matched_flop_bet_count_delta": -39,
+    "matched_flop_bet_delta_per100": [
+      -0.78,
+      -1.18958,
+      -0.37042
+    ],
+    "pre_changed": 1
+  }
+}
