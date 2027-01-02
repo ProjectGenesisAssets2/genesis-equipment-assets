@@ -1,0 +1,222 @@
+{
+  "blocks": 50,
+  "calibrated": {
+    "actions": 26759,
+    "btn_net": 1619,
+    "edited_hands": 0,
+    "edits": 0,
+    "loss30": 132,
+    "lost": 27381.34,
+    "n": 10000,
+    "net": -383.82,
+    "rate": [
+      -3.8382,
+      -33.95699,
+      26.28059
+    ],
+    "stacks": 20,
+    "translations": 0,
+    "withheld": 0,
+    "won": 26997.52
+  },
+  "changed": [
+    11.09,
+    3.24652,
+    18.93348
+  ],
+  "delta": [
+    9.15,
+    0.22773,
+    18.07227
+  ],
+  "divergences": {
+    "distinct": 1146,
+    "sessions": 100
+  },
+  "first": {
+    "4_check": {
+      "actual": 0.5385,
+      "c": 53,
+      "f": 70,
+      "immediate_bb": 394,
+      "incremental_bb": 802,
+      "n": 130,
+      "predicted": 0.6693,
+      "r": 7
+    },
+    "4_face": {
+      "actual": 0.3333,
+      "c": 7,
+      "f": 4,
+      "immediate_bb": -28,
+      "incremental_bb": -252,
+      "n": 12,
+      "predicted": 0.6076,
+      "r": 1
+    },
+    "4_lead": {
+      "actual": 0.4224,
+      "c": 95,
+      "f": 117,
+      "immediate_bb": 76,
+      "incremental_bb": 782,
+      "n": 277,
+      "predicted": 0.4788,
+      "r": 65
+    },
+    "5_check": {
+      "actual": 0.7711,
+      "c": 45,
+      "f": 155,
+      "immediate_bb": 1856,
+      "incremental_bb": 2000,
+      "n": 201,
+      "predicted": 0.7599,
+      "r": 1
+    },
+    "5_face": {
+      "actual": 0.0714,
+      "c": 4,
+      "f": 1,
+      "immediate_bb": -456,
+      "incremental_bb": -456,
+      "n": 14,
+      "predicted": 0.6722,
+      "r": 9
+    },
+    "5_lead": {
+      "actual": 0.6076,
+      "c": 106,
+      "f": 271,
+      "immediate_bb": 1872,
+      "incremental_bb": 1920,
+      "n": 446,
+      "predicted": 0.6013,
+      "r": 69
+    }
+  },
+  "others": [
+    -1.94,
+    -6.64128,
+    2.76128
+  ],
+  "positive": 32,
+  "pressure": {
+    "actions": 26531,
+    "btn_net": 1857,
+    "edited_hands": 1080,
+    "edits": 1172,
+    "loss30": 163,
+    "lost": 28576.34,
+    "n": 10000,
+    "net": 531.18,
+    "rate": [
+      5.3118,
+      -26.23207,
+      36.85567
+    ],
+    "stacks": 20,
+    "translations": 0,
+    "withheld": 313,
+    "won": 29107.52
+  },
+  "prior_blocks": [],
+  "response": {
+    "4_check": {
+      "actual": 0.5385,
+      "c": 53,
+      "f": 70,
+      "immediate_bb": 394,
+      "incremental_bb": 802,
+      "n": 130,
+      "predicted": 0.6693,
+      "r": 7
+    },
+    "4_face": {
+      "actual": 0.3333,
+      "c": 7,
+      "f": 4,
+      "immediate_bb": -28,
+      "incremental_bb": -252,
+      "n": 12,
+      "predicted": 0.6076,
+      "r": 1
+    },
+    "4_lead": {
+      "actual": 0.4224,
+      "c": 95,
+      "f": 117,
+      "immediate_bb": 76,
+      "incremental_bb": 782,
+      "n": 277,
+      "predicted": 0.4788,
+      "r": 65
+    },
+    "5_check": {
+      "actual": 0.7456,
+      "c": 57,
+      "f": 170,
+      "immediate_bb": 2100,
+      "incremental_bb": 2244,
+      "n": 228,
+      "predicted": 0.764,
+      "r": 1
+    },
+    "5_face": {
+      "actual": 0.0526,
+      "c": 4,
+      "f": 1,
+      "immediate_bb": -736,
+      "incremental_bb": -736,
+      "n": 19,
+      "predicted": 0.6796,
+      "r": 14
+    },
+    "5_lead": {
+      "actual": 0.6047,
+      "c": 123,
+      "f": 306,
+      "immediate_bb": 2194,
+      "incremental_bb": 2242,
+      "n": 506,
+      "predicted": 0.603,
+      "r": 77
+    },
+    "all": {
+      "actual": 0.57,
+      "c": 339,
+      "f": 668,
+      "immediate_bb": 4000,
+      "incremental_bb": 5082,
+      "n": 1172,
+      "predicted": 0.6136,
+      "r": 165
+    },
+    "early": {
+      "actual": 0.576,
+      "c": 164,
+      "f": 326,
+      "immediate_bb": 1916,
+      "incremental_bb": 2212,
+      "n": 566,
+      "predicted": 0.6192,
+      "r": 76
+    },
+    "late": {
+      "actual": 0.5644,
+      "c": 175,
+      "f": 342,
+      "immediate_bb": 2084,
+      "incremental_bb": 2870,
+      "n": 606,
+      "predicted": 0.6083,
+      "r": 89
+    }
+  },
+  "sensitivity": [
+    9.15,
+    0.22773,
+    18.07227
+  ],
+  "ties": 0
+}

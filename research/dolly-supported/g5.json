@@ -1,0 +1,229 @@
+{
+  "blocks": 20,
+  "calibrated": {
+    "actions": 13189,
+    "btn_net": -197.72,
+    "edited_hands": 0,
+    "edits": 0,
+    "loss30": 68,
+    "lost": 15526.23,
+    "n": 5000,
+    "net": -658.66,
+    "rate": [
+      -13.1732,
+      -49.8794,
+      23.533
+    ],
+    "stacks": 6,
+    "translations": 7,
+    "withheld": 0,
+    "won": 14867.57
+  },
+  "changed": [
+    66.499,
+    40.14598,
+    92.85202
+  ],
+  "cohorts": [
+    [
+      69.3622,
+      26.21751,
+      112.50689
+    ]
+  ],
+  "delta": [
+    69.3622,
+    26.21751,
+    112.50689
+  ],
+  "divergences": {
+    "distinct": 1341,
+    "sessions": 40
+  },
+  "first": {
+    "4_check": {
+      "actual": 0.8462,
+      "c": 4,
+      "f": 187,
+      "immediate_bb": 1607.78,
+      "incremental_bb": 2006.46,
+      "n": 221,
+      "predicted": 0.7946,
+      "r": 30
+    },
+    "4_face": {
+      "actual": 0.7455,
+      "c": 11,
+      "f": 41,
+      "immediate_bb": 39.21,
+      "incremental_bb": -130.8,
+      "n": 55,
+      "predicted": 0.7842,
+      "r": 3
+    },
+    "4_lead": {
+      "actual": 0.536,
+      "c": 7,
+      "f": 67,
+      "immediate_bb": 222.62,
+      "incremental_bb": 382.39,
+      "n": 125,
+      "predicted": 0.4908,
+      "r": 51
+    },
+    "5_check": {
+      "actual": 0.7538,
+      "c": 11,
+      "f": 49,
+      "immediate_bb": 373.44,
+      "incremental_bb": 238.76,
+      "n": 65,
+      "predicted": 0.8446,
+      "r": 5
+    },
+    "5_face": {
+      "actual": 0.7667,
+      "c": 2,
+      "f": 23,
+      "immediate_bb": 504.96,
+      "incremental_bb": 504.96,
+      "n": 30,
+      "predicted": 0.8289,
+      "r": 5
+    },
+    "5_lead": {
+      "actual": 0.7812,
+      "c": 19,
+      "f": 100,
+      "immediate_bb": 1820.24,
+      "incremental_bb": 1796.13,
+      "n": 128,
+      "predicted": 0.6071,
+      "r": 9
+    }
+  },
+  "others": [
+    2.8632,
+    -42.79078,
+    48.51718
+  ],
+  "positive": 17,
+  "pressure": {
+    "actions": 12798,
+    "btn_net": 1852.05,
+    "edited_hands": 624,
+    "edits": 642,
+    "loss30": 79,
+    "lost": 14209.63,
+    "n": 5000,
+    "net": 2809.45,
+    "rate": [
+      56.189,
+      16.23201,
+      96.14599
+    ],
+    "stacks": 5,
+    "translations": 3,
+    "withheld": 202,
+    "won": 17019.08
+  },
+  "prior_blocks": [],
+  "response": {
+    "4_check": {
+      "actual": 0.8462,
+      "c": 4,
+      "f": 187,
+      "immediate_bb": 1607.78,
+      "incremental_bb": 2006.46,
+      "n": 221,
+      "predicted": 0.7946,
+      "r": 30
+    },
+    "4_face": {
+      "actual": 0.7455,
+      "c": 11,
+      "f": 41,
+      "immediate_bb": 39.21,
+      "incremental_bb": -130.8,
+      "n": 55,
+      "predicted": 0.7842,
+      "r": 3
+    },
+    "4_lead": {
+      "actual": 0.536,
+      "c": 7,
+      "f": 67,
+      "immediate_bb": 222.62,
+      "incremental_bb": 382.39,
+      "n": 125,
+      "predicted": 0.4908,
+      "r": 51
+    },
+    "5_check": {
+      "actual": 0.75,
+      "c": 12,
+      "f": 54,
+      "immediate_bb": 468.88,
+      "incremental_bb": 334.2,
+      "n": 72,
+      "predicted": 0.8448,
+      "r": 6
+    },
+    "5_face": {
+      "actual": 0.7941,
+      "c": 2,
+      "f": 27,
+      "immediate_bb": 691.47,
+      "incremental_bb": 691.47,
+      "n": 34,
+      "predicted": 0.8321,
+      "r": 5
+    },
+    "5_lead": {
+      "actual": 0.763,
+      "c": 21,
+      "f": 103,
+      "immediate_bb": 1886.43,
+      "incremental_bb": 1862.32,
+      "n": 135,
+      "predicted": 0.6086,
+      "r": 11
+    },
+    "all": {
+      "actual": 0.7461,
+      "c": 57,
+      "f": 479,
+      "immediate_bb": 4916.39,
+      "incremental_bb": 5146.04,
+      "n": 642,
+      "predicted": 0.7031,
+      "r": 106
+    },
+    "early": {
+      "actual": 0.7492,
+      "c": 26,
+      "f": 239,
+      "immediate_bb": 2537.48,
+      "incremental_bb": 2595.57,
+      "n": 319,
+      "predicted": 0.7046,
+      "r": 54
+    },
+    "late": {
+      "actual": 0.743,
+      "c": 31,
+      "f": 240,
+      "immediate_bb": 2378.91,
+      "incremental_bb": 2550.47,
+      "n": 323,
+      "predicted": 0.7016,
+      "r": 52
+    }
+  },
+  "sensitivity": [
+    69.3622,
+    26.21751,
+    112.50689
+  ],
+  "ties": 0
+}
