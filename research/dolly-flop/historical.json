@@ -1,0 +1,19 @@
+{
+  "n": 10000,
+  "net": -3681,
+  "rate": -36.81,
+  "ci95": [
+    -66.99074634802884,
+    -6.629253651971169
+  ],
+  "gross_won": 28639.5,
+  "gross_lost": 32320.5,
+  "large": 100,
+  "stacks": 12,
+  "decisions": 42888,
+  "risk": {
+    "unchanged": 42390,
+    "expensive-call": 498
+  },
+  "unchanged_pct": 98.8388360380526
+}

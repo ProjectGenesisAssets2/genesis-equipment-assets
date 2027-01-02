@@ -1,0 +1,61 @@
+{
+  "blocks": 50,
+  "calibrated": {
+    "actions": {},
+    "btn": 3630.99,
+    "decisions": 35412,
+    "interventions": 0,
+    "loss30": 158,
+    "lost": 34171.2,
+    "n": 10000,
+    "net": 6821.46,
+    "node_net": 0,
+    "rate": [
+      68.2146,
+      41.18923,
+      95.23997
+    ],
+    "stacks": 28,
+    "threebets": 15,
+    "translated": 0,
+    "trials": 0,
+    "won": 40992.66
+  },
+  "changed_hands_delta_bb": 0,
+  "changes": {},
+  "delta": [
+    0,
+    0,
+    0
+  ],
+  "flop": {
+    "actions": {},
+    "btn": 3630.99,
+    "decisions": 35412,
+    "interventions": 0,
+    "loss30": 158,
+    "lost": 34171.2,
+    "n": 10000,
+    "net": 6821.46,
+    "node_net": 0,
+    "rate": [
+      68.2146,
+      41.18923,
+      95.23997
+    ],
+    "stacks": 28,
+    "threebets": 15,
+    "translated": 0,
+    "trials": 0,
+    "won": 40992.66
+  },
+  "positive": 0,
+  "prior_blocks": [],
+  "replies": {},
+  "sensitivity": [
+    0,
+    0,
+    0
+  ],
+  "zero": 50
+}
