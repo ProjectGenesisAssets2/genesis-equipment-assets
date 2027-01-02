@@ -1,0 +1,41 @@
+name: Flop | Fit and validate
+on:
+  push:
+    branches: [research-dolly-flop-20270101]
+    paths: ['.github/workflows/flop-fit.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONHASHSEED: '0'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONPATH: reference:scripts
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53227584806
+          pattern: 'flop-roll-*'
+          merge-multiple: true
+          path: raw
+      - run: python -m pip install numpy==2.4.6
+      - run: timeout 600 python scripts/flop_fit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitted
+          path: |
+            model.json
+            fit.json
+          if-no-files-found: error
