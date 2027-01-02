@@ -1,6 +1,11 @@
 import os,csv,random
 from mesa import Mesa,STACK
-from ev_host import fullgame,n,view
+import pyspiel
+from ev_host import n,view
+def fullgame(stacks):
+    return pyspiel.load_game('universal_poker',dict(numPlayers=n,betting='nolimit',stack=' '.join(map(str,stacks)),blind='100 50' if n==2 else ' '.join(map(str,[50,100]+[0]*(n-2))),numRounds=4,firstPlayer='2 1 1 1' if n==2 else '3 1 1 1',numSuits=4,numRanks=13,numHoleCards=2,numBoardCards='0 3 1 1',bettingAbstraction='fullgame'))
+
+
 rng=random.Random(7191+n)
 sheets=[]
 m=Mesa(n,192840+n)
