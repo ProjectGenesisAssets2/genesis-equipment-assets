@@ -1,4 +1,4 @@
-name: Dolly | Table vs OpenSpiel
+name: Dolly | Reconcile table with OpenSpiel
 on:
   push:
     branches: [research-dolly-playable-20270102]

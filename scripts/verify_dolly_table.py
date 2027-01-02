@@ -16,7 +16,7 @@ for index in range(80 if n==2 else 24):
         p=m.actor
         assert not s.is_terminal() and s.current_player()==p
         h,b,c=view(s,p)
-        assert set(h)==set(m.hole(p)) and set(b)==set(m.board) and c==m.paid
+        assert set(h)==set(m.hole(p)) and set(b)==set(m.board) and list(c)==m.paid,(p,h,m.hole(p),b,m.board,c,m.paid,m.events)
         info=m.view()
         assert all((len(z['cards'])==2)==(z['id']==0) for z in info['players'])
         if m.order[p]!=0:m.ai()
