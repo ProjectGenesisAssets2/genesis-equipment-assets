@@ -27,3 +27,17 @@ jobs:
         working-directory: dist/Dolly
         run: |
           .\motor\python.exe -B -c "from supported_policy import Supported; from dolly_acpc import model; from dolly_policy import read; print(model().num_features(),len(read('memory')),len(read('family'))); print([Supported(n,'prueba').n for n in range(2,11)])"
+      - name: Test portable table with Chrome
+        run: |
+          python -m pip install playwright
+          python scripts/test_dolly_windows.py
+      - name: Check release files and write manifest
+        run: |
+          python -c "from pathlib import Path;import hashlib;d=Path('dist/Dolly');f=sorted(p for p in d.rglob('*') if p.is_file());print('Portable files:',len(f),'bytes:',sum(p.stat().st_size for p in f));(d/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(d).as_posix()+chr(10) for p in f),encoding='utf-8')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dolly-Windows-x64
+          path: dist/Dolly/
+          retention-days: 90
+          compression-level: 7
+          if-no-files-found: error

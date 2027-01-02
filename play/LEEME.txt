@@ -1,0 +1,12 @@
+DOLLY · TEXAS HOLD’EM | Práctica sin dinero
+Windows x64 · Versión experimental del 2 de enero de 2027
+
+1. Extraé el ZIP completo en una carpeta corta, por ejemplo C:\Juegos\Dolly.
+2. Hacé doble clic en JUGAR.cmd y dejá la consola abierta.
+3. Se abre el navegador con una mesa privada. Si no se abre, copiá el enlace que muestra la consola en el navegador de esa misma computadora.
+4. Nueva mesa permite elegir entre 2 y 10 asientos. Jugás abajo, los rivales llevan la marca IA.
+5. Descargá CSV o JSON antes de salir o cambiar de mesa. El botón Salir cierra el servidor. Si solo cerraste la pestaña, podés reabrir el enlace de la consola o cerrar la consola.
+
+Cada mano comienza con 200 BB y rota el botón. Una BB equivale a 100 unidades enteras. Es una práctica por manos con saldo acumulado, sin eliminación, premios ni dinero real. Al subir se indica el total de la calle. Las cartas descartadas de los rivales no se revelan. El saldo se paga en unidades enteras y los restos se asignan desde la izquierda del botón.
+
+La política Supported proviene de eca1db0a8dfef3203b90f0459e8d9e7aa3f3030a. La corrección de presión de turn y river solo se activa en el mano a mano de 200 BB. La arquitectura compartida cubre también de 3 a 10 jugadores. No hay conexión a servidores externos. El navegador se comunica con el motor incluido por 127.0.0.1 y un enlace de sesión privado. No se requieren credenciales, Python ni instalación de paquetes. No compartas el enlace de sesión.
