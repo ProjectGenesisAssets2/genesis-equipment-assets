@@ -1,0 +1,5 @@
+# Segundo ensayo, hipótesis posterior al primero
+
+El primer contraste de 20 bloques resultó inconcluyente. De las 75 intervenciones, 30 sustituyeron pagos por subidas. Terminaron en −591,99 BB. El pago no observado no se puede valorar por esa cifra. En cambio, una propuesta de abandono permite calcular una alternativa exacta de −6 BB en la propia mano. La segunda prueba restringe la intervención a ese caso identificable. Se conservan los pagos y las subidas originales. Se mantiene fijo el modelo, margen y resto del juego. Se compara contra Calibrada. No se está contrastando directamente con la primera candidata.
+
+20 bloques nuevos, dos sesiones de 125 manos por versión y bloque con posiciones invertidas. Barajas consecutivas desde 15600000000, semillas Dolly desde 718830000 y rival desde 75200100. Resultado principal en BB/100, diferencia por bloque e IC95 t bilateral. También IC97,5 % bilateral para considerar las dos búsquedas. No mezclar las dos muestras de variantes distintas ni escoger la mejor por saldo. Sin promoción automática. El nuevo ensayo no resuelve la falta de cobertura en rivales cuyo árbol de apuestas nunca visita la situación.

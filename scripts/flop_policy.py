@@ -36,6 +36,7 @@ def decide(x,origin,fit):
     return a if float(gain.min())>fit['margin'] else origin
 
 class Defense(Policy):
+    preserve_calls=False
     def __init__(self,n,name,snapshot=None):
         super().__init__(n,name,snapshot,mode='calibrated')
     def start(self,*args):
@@ -47,7 +48,7 @@ class Defense(Policy):
         if not self.supervised or not node(self.bb,self.seat,b,c,public_events):return base
         self.flop_before=self.flop_choice=base[0]
         # Never replace an existing raise whose size we did not value.
-        if base[0]>=2:return base
+        if base[0]>=2 or (self.preserve_calls and base[0]==1):return base
         choice=decide(design(h,b),base[0],fitted())
         if choice==base[0]:return base
         if choice<2 and choice not in targets:return base
