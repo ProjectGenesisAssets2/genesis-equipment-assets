@@ -1,4 +1,4 @@
-name: Dolly Pressure | g51
+name: Dolly Pressure replay | g51
 on:
   push:
     branches: [research-dolly-pressure-20270102]

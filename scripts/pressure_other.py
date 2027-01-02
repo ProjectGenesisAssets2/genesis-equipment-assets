@@ -51,7 +51,7 @@ for block in assigned:
                 a.finish(net[p],events=s.history)
                 if which=='final':other.finish(net[1-p],events=s.history)
                 pre=message(s,1-p,i).split(':')[3].split('/')[0]
-                rows.append(dict(line=message(s,1-p,i).split(':')[3],change=len(getattr(a.bot,'pressure',[])),trace=json.dumps(getattr(a.bot,'pressure',[]),separators=(',',':')),
+                rows.append(dict(line=message(s,1-p,i).split(':')[3],change=len(getattr(a.bot,'late_pressure_trace',[])),trace=json.dumps(getattr(a.bot,'late_pressure_trace',[]),separators=(',',':')),
                     supervised=len(a.bot.elicited),arm=arm,block=block,side=side,seat=p,deal=seed,
                     digest=hashlib.sha256(bytes(s.deck)).hexdigest(),bb=net[p]/100,pre=pre,
                     decisions=sum(e['player']==p for e in s.history),translated=0,

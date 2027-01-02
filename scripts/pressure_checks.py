@@ -58,7 +58,7 @@ if n==2:
             assert aa.trials==min(i,48) and aa.weight==bb.weight
             assert aa.snapshot()==bb.snapshot()
         run(16700000060,aa,[400,400],g,['D','P2'],'stable')
-        assert aa.trials==0 and aa.weight==.5 and set(aa.past)=={'P2'} and len(aa.past['P2'])==1
+        assert aa.trials==0 and aa.weight==.5 and set(aa.late_pressure_memory)=={'P2'} and len(aa.late_pressure_memory['P2'])==1
 stats=dict(seats=n,active=0,equivalent=0,stable=0,changing=0)
 for kind in ['stable','changing']:
     for j in range(64):

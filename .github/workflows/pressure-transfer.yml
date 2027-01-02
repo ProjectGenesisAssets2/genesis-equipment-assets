@@ -1,4 +1,4 @@
-name: Dolly Pressure | transfer
+name: Dolly Pressure replay | transfer
 on:
   push:
     branches: [research-dolly-pressure-20270102]

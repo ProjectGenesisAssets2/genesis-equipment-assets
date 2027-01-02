@@ -19,7 +19,7 @@ with open(f'synthetic-{shard}.csv','w',newline='') as out:
                 r=run(seed,bot,stacks,g,ids,kind)
                 results[arm]=r
                 row=dict(n=n,kind=kind,block=block,seed=seed,arm=arm,pattern=pattern,
-                         edit=len(getattr(bot,'pressure',[])),**r)
+                         edit=len(getattr(bot,'late_pressure_trace',[])),**r)
                 if writer is None:
                     writer=csv.DictWriter(out,fieldnames=list(row),lineterminator='\n')
                     writer.writeheader()
