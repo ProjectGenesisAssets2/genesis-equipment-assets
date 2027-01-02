@@ -1,4 +1,4 @@
-name: Flop | G5 calibrated
+name: Flop | G5 calibrated replay
 on:
   push:
     branches: [research-dolly-flop-20270101]
