@@ -30,6 +30,13 @@ jobs:
           pattern: 'slumbot10k-*'
           merge-multiple: false
           path: raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52353009957
+          name: 'slumbot10k-0'
+          merge-multiple: true
+          path: raw/slumbot10k-0
       - run: timeout 360 python scripts/flop_history.py
       - uses: actions/upload-artifact@v4
         with:
