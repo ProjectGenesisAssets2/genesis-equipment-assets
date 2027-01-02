@@ -43,6 +43,8 @@ class Pressure(Policy):
             uid=self.ids[1-self.seat]
             result=observation(self.seat,[e[:3] for e in events])
             self.late_pressure_memory[uid]=(self.late_pressure_memory[uid]+[result])[-48:]
+    def supported_raise(self,risk,pot):
+        return True
     def reviewed(self,h,b,f,c,targets,hist,minimum=None,public_events=()):
         base=super().reviewed(h,b,f,c,targets,hist,minimum,public_events)
         if not self.supervised or len(b)<4 or minimum is None or 3 not in targets:return base
@@ -60,6 +62,7 @@ class Pressure(Policy):
         prob,reference=estimate(x,kind)
         edge=quote(prob,reference,target-paid,sum(c))
         if edge<=0:return base
+        if need and not self.supported_raise(target-paid,sum(c)):return base
         self.late_pressure_trace.append([len(public_events),len(b),kind,base[0],target,paid,
                               round(prob,6),round(reference,6),round(edge,6)])
         self.risk[-1].update(reason='pressure',proposal=base,slot=2,target=target)
