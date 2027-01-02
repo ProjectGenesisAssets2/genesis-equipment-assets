@@ -40,12 +40,12 @@ class Defense(Policy):
         super().__init__(n,name,snapshot,mode='calibrated')
     def start(self,*args):
         super().start(*args)
-        self.change=False
-        self.before=self.choice=''
+        self.flop_changed=False
+        self.flop_before=self.flop_choice=''
     def reviewed(self,h,b,f,c,targets,hist,minimum=None,public_events=()):
         base=super().reviewed(h,b,f,c,targets,hist,minimum,public_events)
         if not self.supervised or not node(self.bb,self.seat,b,c,public_events):return base
-        self.before=self.choice=base[0]
+        self.flop_before=self.flop_choice=base[0]
         # Never replace an existing raise whose size we did not value.
         if base[0]>=2:return base
         choice=decide(design(h,b),base[0],fitted())
@@ -53,7 +53,7 @@ class Defense(Policy):
         if choice<2 and choice not in targets:return base
         amount=28*self.bb if choice==2 else None
         if choice==2 and (minimum is None or not minimum<=amount<targets.get(3,0)):return base
-        self.change=True
-        self.choice=choice
+        self.flop_changed=True
+        self.flop_choice=choice
         self.risk[-1].update(reason='paired_defense',proposal=base,slot=choice,target=amount)
         return choice,amount

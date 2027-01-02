@@ -37,8 +37,8 @@ def session(arm,block,side,count,start):
         a.finish(net[p],events=s.history)
         pre=message(s,1-p,i).split(':')[3].split('/')[0]
         extra=dict(edited=int(a.bot.edited),trials=a.bot.trials,raises=a.bot.raises,weight=a.bot.weight)
-        extra.update(line=message(s,1-p,i).split(':')[3],change=int(bool(getattr(a.bot,'change',False))),
-                     before=getattr(a.bot,'before',''),choice=getattr(a.bot,'choice',''))
+        extra.update(line=message(s,1-p,i).split(':')[3],change=int(bool(getattr(a.bot,'flop_changed',False))),
+                     before=getattr(a.bot,'flop_before',''),choice=getattr(a.bot,'flop_choice',''))
         rows.append(dict(**extra,arm=arm,block=block,side=side,seat=p,deal=deal,
             digest=hashlib.sha256(bytes(s.deck)).hexdigest(),bb=net[p]/100,pre=pre,
             decisions=sum(e['player']==p for e in s.history),translated=rival.translated-before,
